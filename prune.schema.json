@@ -1,0 +1,213 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "studio.prune.plan/1"
+    },
+    "dry_run": {
+      "const": true
+    },
+    "execution_supported": {
+      "const": true
+    },
+    "edit": {
+      "type": "string"
+    },
+    "archive_root": {
+      "type": "string"
+    },
+    "keep_last": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "edit_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "index_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "feedback_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "edit_sha256",
+        "index_sha256",
+        "feedback_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "retained": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "version",
+          "reasons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "device_id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inode": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "link_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "path": {
+            "type": "string"
+          },
+          "relative_path": {
+            "type": "string"
+          },
+          "allocated_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "mtime_ns": {
+            "type": "integer"
+          },
+          "ctime_ns": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "size_bytes",
+          "device_id",
+          "inode",
+          "link_count",
+          "path",
+          "relative_path",
+          "allocated_bytes",
+          "mtime_ns",
+          "ctime_ns"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "file_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "logical_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_file_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allocated_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fully_unlinked_block_upper_bound_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "inodes_with_remaining_links": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "file_count",
+        "logical_bytes",
+        "unique_file_bytes",
+        "allocated_bytes",
+        "fully_unlinked_block_upper_bound_bytes",
+        "inodes_with_remaining_links"
+      ],
+      "additionalProperties": false
+    },
+    "unverified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plan_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "dry_run",
+    "execution_supported",
+    "edit",
+    "archive_root",
+    "keep_last",
+    "inputs",
+    "retained",
+    "candidates",
+    "totals",
+    "unverified",
+    "plan_id"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

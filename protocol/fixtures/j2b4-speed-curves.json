@@ -1,0 +1,8 @@
+{
+  "cases": [
+    {"name":"linear","keys":[{"frame":0,"value":0.5},{"frame":4,"value":2},{"frame":8,"value":1}],"offsets":[0,0,1,2,4,6,8,9,10,11]},
+    {"name":"holds","keys":[{"frame":0,"value":0.5,"interp":"hold"},{"frame":3,"value":2,"interp":"hold"},{"frame":6,"value":0.25}],"offsets":[0,0,1,1,3,5,7,7,8,8]},
+    {"name":"boundary","keys":[{"frame":0,"value":1},{"frame":4,"value":3}],"offsets":[0,1,2,4,7,10]},
+    {"name":"fractional-segment","keys":[{"frame":0,"value":1},{"frame":3,"value":2}],"offsets":[0,1,2,4,6,8]}
+  ]
+}

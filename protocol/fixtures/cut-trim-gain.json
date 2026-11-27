@@ -1,0 +1,12 @@
+{
+  "schema": "oep.fixture/0.1",
+  "rate": {"num": 25, "den": 1},
+  "source": {"frames": 40, "size": [96, 64], "picture": "frame-coded grayscale, 5+5*i", "audio_hz": 440},
+  "cue": {"id": "cue_tone", "hz": 880, "duration_frames": 10},
+  "initial_shots": [{"id":"shot_a","source_start":0,"duration":10},{"id":"shot_b","source_start":20,"duration":10}],
+  "operations": [
+    {"op":"gain","target":"cue_tone","gain_db":-6},
+    {"op":"trim","target":"shot_b","source_start":{"value":22,"rate":{"num":25,"den":1}},"duration":{"value":8,"rate":{"num":25,"den":1}},"ripple":true}
+  ],
+  "expected": {"source_frames":[0,1,2,3,4,5,6,7,8,9,22,23,24,25,26,27,28,29],"frames":18,"duration_s":0.72,"gain_db":-6,"pixel_tolerance":5,"gain_tolerance_db":1}
+}

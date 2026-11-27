@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Implemented OEP capability slice",
+  "type": "object",
+  "required": [
+    "schema",
+    "engine",
+    "experimental",
+    "features",
+    "runtime_health",
+    "unverified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oep.capabilities/0.1"
+    },
+    "engine": {
+      "enum": ["zoetro", "studio"]
+    },
+    "experimental": {
+      "const": true
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "support",
+          "conditions"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "support": {
+            "enum": [
+              "native",
+              "partial",
+              "baked",
+              "unsupported"
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "runtime_health": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "unverified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

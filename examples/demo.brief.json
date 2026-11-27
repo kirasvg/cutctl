@@ -1,0 +1,10 @@
+{
+  "purpose": "Demonstrate deterministic titles and a cut",
+  "audience": "Editors testing a local install",
+  "platform": "any",
+  "tone": "Quiet technical example",
+  "length_s": 2.4,
+  "must_include": [],
+  "never_include": [],
+  "names": []
+}

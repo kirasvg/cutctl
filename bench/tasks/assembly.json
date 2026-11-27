@@ -1,0 +1,51 @@
+{
+  "schema": "studio.bench.task/1",
+  "id": "assembly",
+  "family": "assembly",
+  "brief": "Assemble the three marked source ranges in chronological order: 0–9, 20–29, 40–49. Keep each range ten frames.",
+  "action": "reorder",
+  "expected": {
+    "shots": [
+      [
+        "a",
+        0,
+        10
+      ],
+      [
+        "b",
+        20,
+        10
+      ],
+      [
+        "c",
+        40,
+        10
+      ]
+    ],
+    "size": [
+      96,
+      64
+    ],
+    "gain_db": 0
+  },
+  "initial_order": [
+    "b",
+    "a",
+    "c"
+  ],
+  "tolerances": {
+    "frame_mae": 5,
+    "gain_db": 1
+  },
+  "verification_scope": [
+    "document validity",
+    "decoded frame sequence and geometry",
+    "relative cue gain",
+    "operation or feedback evidence when required"
+  ],
+  "unverified": [
+    "creative quality",
+    "human acceptance",
+    "model performance"
+  ]
+}

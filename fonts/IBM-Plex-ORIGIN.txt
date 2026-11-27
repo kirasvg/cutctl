@@ -1,0 +1,29 @@
+IBM Plex Sans and IBM Plex Mono by IBM
+Upstream https://github.com/IBM/plex
+License SIL Open Font License 1.1. The font and license bytes are unchanged.
+The pinned Mono license is byte-identical to the existing bundled Mono notice.
+
+IBMPlexSans-Regular.ttf
+https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf
+207768 bytes
+SHA-256 b47ebd72b5ce53b60f909033ff84d6fc12358cc147e2981f8c321ad3f36246b6
+
+IBMPlexSans-Medium.ttf
+https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Medium.ttf
+209592 bytes
+SHA-256 a494d5a69fa094f7071a9ffbc98e86c85337d1a29f3fc1ff7c2e1c46161ddf27
+
+IBMPlexMono-Regular.ttf
+https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-mono/fonts/complete/ttf/IBMPlexMono-Regular.ttf
+173052 bytes
+SHA-256 7c6fbddca4b700be918f5f6183d9bd4464fa427fe435f0b480d77fe2bb8c5a43
+
+OFL-ibmplexsans.txt
+https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans/LICENSE.txt
+4456 bytes
+SHA-256 7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da
+
+OFL-ibmplexmono.txt
+https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-mono/LICENSE.txt
+4456 bytes
+SHA-256 7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da

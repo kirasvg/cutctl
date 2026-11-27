@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.studio-cache/
+.studio-tmp/
+.studio-jobs/
+.venv/
+dist/
+evals/frames/
+*.revisions/
+*.notes/
+*.lock
+/tools/.build/
+.studio-activity.jsonl
+.studio-live.jpg*
+*.revisions.json

@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OEP opt-in diagnostics",
+  "type": "object",
+  "required": [
+    "schema",
+    "document",
+    "status",
+    "findings",
+    "unverified",
+    "acceptance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oep.diagnostics/0.1"
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "path",
+        "revision"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "error"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "severity"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          }
+        }
+      }
+    },
+    "unverified": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "scope",
+          "message"
+        ]
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "level",
+          "actor",
+          "method",
+          "scope",
+          "revision"
+        ],
+        "properties": {
+          "level": {
+            "enum": [
+              "measured"
+            ]
+          },
+          "actor": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

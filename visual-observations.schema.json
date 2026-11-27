@@ -1,0 +1,339 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Saved advisory visual observations; not probe/compact/error envelopes",
+  "type": "object",
+  "required": [
+    "schema",
+    "status",
+    "advisory",
+    "sources",
+    "profile",
+    "samples",
+    "counts",
+    "top_k",
+    "provenance",
+    "unverified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "studio.visual-observations/1"
+    },
+    "status": {
+      "enum": [
+        "observed",
+        "partial",
+        "unavailable"
+      ]
+    },
+    "advisory": {
+      "const": true
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256",
+          "kind",
+          "sampling"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "kind": {
+            "enum": [
+              "still",
+              "video"
+            ]
+          },
+          "sampling": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "proxy_size",
+        "feature_request",
+        "feature_revision",
+        "aesthetics_revision",
+        "model_asset_revision"
+      ],
+      "properties": {
+        "proxy_size": {
+          "const": [
+            512,
+            512
+          ]
+        },
+        "feature_revision": {
+          "const": 2
+        },
+        "aesthetics_revision": {
+          "const": 1
+        },
+        "model_asset_revision": {
+          "type": "null"
+        }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "source_index",
+          "nominal_frame",
+          "t_s",
+          "proxy_sha256",
+          "feature",
+          "aesthetics"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nominal_frame": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "t_s": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "proxy_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "feature": {
+            "type": "object",
+            "required": [
+              "index",
+              "status"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "unavailable",
+                  "not-attempted"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "self_distance": {
+                "type": "number",
+                "minimum": 0
+              },
+              "feature_sha256": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              },
+              "element_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "neighbours": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "index",
+                    "distance"
+                  ],
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "distance": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "observed"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "self_distance",
+                    "feature_sha256",
+                    "element_count",
+                    "neighbours"
+                  ]
+                },
+                "else": {
+                  "required": [
+                    "reason"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "self_distance"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "feature_sha256"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "element_count"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "neighbours"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "aesthetics": {
+            "type": "object",
+            "required": [
+              "index",
+              "status"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "unavailable",
+                  "not-attempted"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "overall_score": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "is_utility": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "observed"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "overall_score",
+                    "is_utility"
+                  ]
+                },
+                "else": {
+                  "required": [
+                    "reason"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "overall_score"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "is_utility"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "features",
+        "aesthetics",
+        "samples"
+      ],
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 64
+      }
+    },
+    "top_k": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "unverified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

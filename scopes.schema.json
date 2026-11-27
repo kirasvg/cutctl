@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "K1 sampled SDR signal observation",
+  "type": "object",
+  "required": ["schema", "status", "source", "signal", "sampling", "statistics", "provenance", "findings", "unverified", "artifacts"],
+  "properties": {
+    "schema": {"const": "studio.scopes/1"},
+    "status": {"const": "observed"},
+    "source": {"type":"object","required":["path","sha256","role_declared","stream_index","stream_tags"],
+      "properties":{"path":{"type":"string"},"sha256":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"role_declared":{"enum":["source","rendered","unknown"]}}},
+    "signal": {"type":"object","required":["range","assumed_fields","domain","y_nominal","chroma_scale","bit_depth"],
+      "properties":{"range":{"enum":["limited","full"]},"bit_depth":{"const":8},"assumed_fields":{"type":"array","items":{"type":"string"}}}},
+    "sampling": {"type":"object","required":["requested_span","fps","frames","analysis_size","coded_size","exhaustive","time_base"],
+      "properties":{"frames":{"type":"integer","minimum":1,"maximum":300},"exhaustive":{"const":false},"fps":{"type":"number","minimum":0.1,"maximum":12}}},
+    "statistics":{"type":"object","required":["frames","pixels","counts","fractions","rgb_below_nominal_fraction","rgb_above_nominal_fraction","interpretation"],
+      "properties":{"frames":{"type":"integer","minimum":1},"pixels":{"type":"integer","minimum":1},"fractions":{"type":"object","additionalProperties":{"type":"number","minimum":0,"maximum":1}}}},
+    "provenance":{"type":"object","required":["ffmpeg","implementation_sha256","filter","backend","decode_and_accumulate_s"]},
+    "findings":{"type":"array","maxItems":0},
+    "unverified":{"type":"array","items":{"type":"string"}},
+    "artifacts":{"type":"object","required":["bins.npz","scopes.png"]}
+  },
+  "additionalProperties": false
+}

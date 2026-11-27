@@ -1,0 +1,29 @@
+{
+  "title": "First cut",
+  "canvas": {"width": 720, "height": 720, "fps": 25},
+  "seed": 3,
+  "profile": "neutral",
+  "platform": "1:1",
+  "shots": [
+    {
+      "name": "Title",
+      "note": "The rule moves below the title to establish the direction of travel.",
+      "frames": 38,
+      "background": {"color": "#14273a"},
+      "layers": [
+        {"type": "text", "font": "inter", "text": "Zoetro", "fit": 0.62, "color": "#f6eee4", "at": [0.5, 0.42]},
+        {"type": "rect", "size": [0.35, 0.027], "color": "#ff9278", "at": {"from": [0.30, 0.59], "to": [0.69, 0.59], "over": 37}}
+      ]
+    },
+    {
+      "name": "Cut",
+      "note": "Place the rule above the lower title after the cut.",
+      "frames": 37,
+      "background": {"color": "#283e42"},
+      "layers": [
+        {"type": "rect", "size": [0.37, 0.027], "color": "#82d3c4", "at": {"from": [0.69, 0.37], "to": [0.30, 0.37], "over": 36}},
+        {"type": "text", "font": "inter", "text": "First cut", "fit": 0.59, "color": "#f6eee4", "at": [0.5, 0.55]}
+      ]
+    }
+  ]
+}

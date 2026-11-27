@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "studio.brief/1",
+ "title": "studio brief",
+ "type": "object",
+ "required": [
+  "purpose",
+  "audience",
+  "tone",
+  "platform",
+  "length_s",
+  "must_include",
+  "never_include",
+  "names"
+ ],
+ "properties": {
+  "purpose": {
+   "type": "string",
+   "minLength": 1
+  },
+  "audience": {
+   "type": "string",
+   "minLength": 1
+  },
+  "tone": {
+   "type": "string",
+   "minLength": 1
+  },
+  "platform": {
+   "enum": [
+    "any",
+    "reels",
+    "shorts",
+    "tiktok",
+    "16:9",
+    "1:1",
+    "4:5"
+   ]
+  },
+  "length_s": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "must_include": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "never_include": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "names": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ }
+}

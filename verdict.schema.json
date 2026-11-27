@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "studio.verdict/1"
+    },
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "actor": {
+      "const": "person"
+    },
+    "decision": {
+      "enum": [
+        "accept",
+        "fix",
+        "reject"
+      ],
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "picture",
+        "sound",
+        "picture_sound"
+      ],
+      "type": "string"
+    },
+    "edit_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "edit_digest_kind": {
+      "const": "studio.project/1: edit plus planning"
+    },
+    "media_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "sidecar_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "head_revision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "revision",
+            "shot"
+          ],
+          "type": "string"
+        },
+        "shot_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "rate": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "num": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "den": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "num",
+            "den"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "shot_id",
+        "frames",
+        "rate"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "recorded_at": {
+      "type": "string"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "const": "studio-review"
+        },
+        "session": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "surface",
+        "session"
+      ]
+    },
+    "overrides_floor": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "actor",
+    "decision",
+    "scope",
+    "edit_digest",
+    "edit_digest_kind",
+    "media_digest",
+    "sidecar_digest",
+    "head_revision",
+    "target",
+    "reason",
+    "recorded_at",
+    "supersedes",
+    "provenance",
+    "overrides_floor"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "studio.bench.task/1",
+  "id": "cue-gain",
+  "family": "operation",
+  "brief": "Set cue_tone to −12 dB absolute using guarded gain. Preserve source ranges and duration.",
+  "action": "gain",
+  "expected": {
+    "shots": [
+      [
+        "a",
+        0,
+        10
+      ],
+      [
+        "b",
+        20,
+        10
+      ]
+    ],
+    "size": [
+      96,
+      64
+    ],
+    "gain_db": -12
+  },
+  "initial_order": [
+    "a",
+    "b"
+  ],
+  "tolerances": {
+    "frame_mae": 5,
+    "gain_db": 1
+  },
+  "verification_scope": [
+    "document validity",
+    "decoded frame sequence and geometry",
+    "relative cue gain",
+    "operation or feedback evidence when required"
+  ],
+  "unverified": [
+    "creative quality",
+    "human acceptance",
+    "model performance"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "profile": "resolve-native-cuts-v1",
+  "m1_report_sha256": "74fb817b6036f9a7ba2619a95b738f981bab65d64b9cad790870fb3fae69eb55",
+  "resolve_version": "DaVinci Resolve 21.2.0.6",
+  "fps": 25,
+  "format": "ProRes 422 HQ",
+  "source_cut_timing": {
+    "present": "verified",
+    "accepted": "verified",
+    "readback": "verified",
+    "visual": "verified",
+    "persists": "verified"
+  }
+}

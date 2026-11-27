@@ -1,0 +1,84 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "studio.concept/1",
+ "title": "studio concept",
+ "type": "object",
+ "required": [
+  "spine",
+  "feeling",
+  "ideas",
+  "shots"
+ ],
+ "properties": {
+  "spine": {
+   "type": "string",
+   "minLength": 1
+  },
+  "feeling": {
+   "type": "string",
+   "minLength": 1
+  },
+  "ideas": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 1,
+   "uniqueItems": true
+  },
+  "shots": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "ideas"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "ideas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "oneOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "object",
+         "required": [
+          "idea",
+          "callback"
+         ],
+         "properties": {
+          "idea": {
+           "type": "string",
+           "minLength": 1
+          },
+          "callback": {
+           "const": true
+          }
+         },
+         "additionalProperties": false
+        }
+       ]
+      }
+     },
+     "includes": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   }
+  }
+ }
+}

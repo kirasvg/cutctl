@@ -1,0 +1,45 @@
+{
+  "schema": "studio.bench.task/1",
+  "id": "beat-trim",
+  "family": "operation",
+  "brief": "At 25 fps, a 150 BPM beat is ten frames. Keep shot A ten frames; trim shot B to source frames 30–49 (two beats), ripple:true. Do not add edit.bpm.",
+  "action": "trim",
+  "expected": {
+    "shots": [
+      [
+        "a",
+        0,
+        10
+      ],
+      [
+        "b",
+        30,
+        20
+      ]
+    ],
+    "size": [
+      96,
+      64
+    ],
+    "gain_db": 0
+  },
+  "initial_order": [
+    "a",
+    "b"
+  ],
+  "tolerances": {
+    "frame_mae": 5,
+    "gain_db": 1
+  },
+  "verification_scope": [
+    "document validity",
+    "decoded frame sequence and geometry",
+    "relative cue gain",
+    "operation or feedback evidence when required"
+  ],
+  "unverified": [
+    "creative quality",
+    "human acceptance",
+    "model performance"
+  ]
+}

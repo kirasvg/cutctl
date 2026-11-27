@@ -1,0 +1,90 @@
+"""Small dependency-free PEP 517 backend for this single pure-Python distribution.
+
+Explicit files only: no personal footage/projects, helper binaries, caches or collab.
+Archives carry the Zoetro distribution name and bundled license notice.
+"""
+import base64
+import csv
+import hashlib
+import io
+from pathlib import Path
+import tarfile
+import zipfile
+
+ROOT=Path(__file__).resolve().parent
+NAME='zoetro';VERSION='0.1.0';DIST=NAME+'-'+VERSION;INFO=DIST+'.dist-info'
+
+
+def assets():
+    patterns=['web/*.html','guides/*.md','profiles/*.json','*.schema.json','fonts/*.ttf','fonts/*.txt','fonts/hershey/*',
+              'protocol/*.md','protocol/fixtures/*.json','protocol/fixtures/asr/*','protocol/fixtures/native/*','recipes/*.md','sounds/README.md','tools/*.swift','tools/check_oep_spec.py','tools/check_asr.py','tools/compare_asr.py','tools/compose_tracks.py','tools/index_observations.py','tools/check_public_tree.py','tools/public-tree-policy.json','bench/tasks/*.json','vendor/gl-transitions/*',
+              'requirements/visual-search-macos-arm64-py312.txt']
+    found={ROOT/'AGENTS.md',ROOT/'README.md',ROOT/'studio',ROOT/'THIRD_PARTY_NOTICES.md'}
+    if (ROOT/'LICENSE').is_file():
+        found.add(ROOT/'LICENSE')
+    for pattern in patterns:found.update(p for p in ROOT.glob(pattern) if p.is_file())
+    for path in sorted(found):
+        if ROOT not in path.resolve().parents:raise ValueError('Package asset escapes source tree: '+str(path))
+        yield path
+
+
+def files():
+    yield ROOT/'packaging_root/__init__.py','studio_runtime/__init__.py'
+    for p in sorted((ROOT/'lib').glob('*.py')):yield p,'studio_runtime/lib/'+p.name
+    for p in assets():yield p,'studio_runtime/'+p.relative_to(ROOT).as_posix()
+
+
+def metadata():
+    return (f'Metadata-Version: 2.1\nName: {NAME}\nVersion: {VERSION}\nSummary: Local editing tools for agents\n'
+            'Requires-Python: >=3.9\nRequires-Dist: numpy>=1.23\nRequires-Dist: Pillow>=9\n'
+            'License: Apache-2.0\n\nLocal video editing tools for agents.\n')
+
+
+def meta_files():
+    return {INFO+'/METADATA':metadata().encode(),INFO+'/WHEEL':b'Wheel-Version: 1.0\nGenerator: studio-local-backend\nRoot-Is-Purelib: true\nTag: py3-none-any\n',
+            INFO+'/entry_points.txt':b'[console_scripts]\nzoetro = studio_runtime:main\nstudio = studio_runtime:main\n'}
+
+
+def get_requires_for_build_wheel(config_settings=None):return []
+def get_requires_for_build_sdist(config_settings=None):return []
+
+
+def prepare_metadata_for_build_wheel(metadata_directory,config_settings=None):
+    root=Path(metadata_directory);(root/INFO).mkdir(parents=True,exist_ok=True)
+    for name,raw in meta_files().items():(root/name).write_bytes(raw)
+    return INFO
+
+
+def build_wheel(wheel_directory,config_settings=None,metadata_directory=None):
+    directory=Path(wheel_directory);directory.mkdir(parents=True,exist_ok=True);name=DIST+'-py3-none-any.whl';records=[]
+    with zipfile.ZipFile(directory/name,'w',compression=zipfile.ZIP_DEFLATED) as archive:
+        def write_member(target,raw):
+            entry=zipfile.ZipInfo(target,date_time=(2026,1,1,0,0,0))
+            entry.compress_type=zipfile.ZIP_DEFLATED
+            entry.external_attr=(0o755 if target.endswith("/studio") else 0o644)<<16
+            archive.writestr(entry,raw)
+
+        contents={name:path.read_bytes() for path,name in files()};contents.update(meta_files())
+        for target,raw in sorted(contents.items()):
+            write_member(target,raw)
+            digest=base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).rstrip(b'=').decode()
+            records.append([target,'sha256='+digest,str(len(raw))])
+        record=INFO+'/RECORD';records.append([record,'','']);stream=io.StringIO();csv.writer(stream,lineterminator='\n').writerows(records)
+        write_member(record,stream.getvalue())
+    return name
+
+
+def build_sdist(sdist_directory,config_settings=None):
+    directory=Path(sdist_directory);directory.mkdir(parents=True,exist_ok=True);name=DIST+'.tar.gz'
+    source={p for p,_ in files()}|{ROOT/'build_backend.py',ROOT/'pyproject.toml'}
+    source.update(ROOT/name for name in ('evals/golden.json','tools/hooks/pre-commit','CLAUDE.md','GEMINI.md','.gitignore'))
+    generated_examples=('README.md','first-cut.brief.json','first-cut.concept.json','first-cut.edit.json','demo.brief.json','demo.concept.json','demo.edit.json')
+    for name_example in generated_examples:
+        example=ROOT/'examples'/name_example
+        if example.is_file():
+            if ROOT not in example.resolve().parents:
+                raise ValueError('Generated example escapes source tree: '+str(example))
+            source.add(example)
+    with tarfile.open(directory/name,'w:gz') as archive:
+        for p in sorted(source):archive.add(p,arcname=DIST+'/'+p.relative_to(ROOT).as_posix(),recursive=False)
+    return name

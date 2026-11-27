@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+import os, sys
+
+# Let Pillow's bundled libraqm find Homebrew's FriBiDi, which complex scripts such as
+# Devanagari need for correct text shaping. /usr/bin/python3 drops DYLD_* variables, so
+# re-launch the real interpreter once with the fallback library path set.
+HB = "/opt/homebrew/lib"
+if sys.platform == "darwin" and os.path.isdir(HB) and HB not in os.environ.get("DYLD_FALLBACK_LIBRARY_PATH", ""):
+    env = dict(os.environ)
+    env["DYLD_FALLBACK_LIBRARY_PATH"] = ":".join(p for p in (env.get("DYLD_FALLBACK_LIBRARY_PATH"), HB,
+                                                             "/usr/local/lib", "/usr/lib") if p)
+    os.execve(sys.executable, [sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env)
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.workspace import entry
+
+if __name__ == "__main__":
+    sys.exit(entry(sys.argv[1:]))

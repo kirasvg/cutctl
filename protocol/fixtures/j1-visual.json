@@ -1,0 +1,452 @@
+{
+  "schema": "studio.j1.fixture/1",
+  "document": {
+    "canvas": {
+      "width": 160,
+      "height": 90,
+      "fps": 25
+    },
+    "profile": "neutral",
+    "shots": [
+      {
+        "id": "shot_a",
+        "name": "one",
+        "frames": 25,
+        "background": {
+          "color": "#123456"
+        },
+        "layers": [
+          {
+            "id": "title",
+            "type": "text",
+            "text": "HELLO",
+            "font": "inter",
+            "color": "#ffffff",
+            "fit": 0.5
+          },
+          {
+            "id": "plate",
+            "type": "rect",
+            "size": [
+              0.5,
+              0.5
+            ],
+            "color": "#ff0000"
+          }
+        ],
+        "fx": [
+          {
+            "id": "grade",
+            "type": "grade",
+            "exposure": 1
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "text_leaf",
+      "ops": [
+        {
+          "op": "set",
+          "target": "title",
+          "field": "text",
+          "value": "EDITED"
+        }
+      ],
+      "expected": {
+        "/shots/0/layers/0/text": "EDITED"
+      }
+    },
+    {
+      "id": "grade_leaf",
+      "ops": [
+        {
+          "op": "set",
+          "target": "grade",
+          "field": "exposure",
+          "value": 1.25
+        }
+      ],
+      "expected": {
+        "/shots/0/fx/0/exposure": 1.25
+      }
+    },
+    {
+      "id": "typed_insert",
+      "ops": [
+        {
+          "op": "insert",
+          "operation_id": "request_plate",
+          "parent": "shot_a",
+          "collection": "layers",
+          "before": "title",
+          "entity": {
+            "id": "new_plate",
+            "type": "rect",
+            "size": [
+              0.2,
+              0.2
+            ],
+            "color": "#00ff00"
+          }
+        }
+      ],
+      "expected": {
+        "/shots/0/layers": [
+          {
+            "id": "new_plate",
+            "type": "rect",
+            "size": [
+              0.2,
+              0.2
+            ],
+            "color": "#00ff00"
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "text": "HELLO",
+            "font": "inter",
+            "color": "#ffffff",
+            "fit": 0.5
+          },
+          {
+            "id": "plate",
+            "type": "rect",
+            "size": [
+              0.5,
+              0.5
+            ],
+            "color": "#ff0000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "derived_insert",
+      "ops": [
+        {
+          "op": "insert",
+          "operation_id": "request_grade",
+          "parent": "shot_a",
+          "collection": "fx",
+          "before": null,
+          "entity": {
+            "type": "grade",
+            "contrast": 1.1
+          }
+        }
+      ],
+      "expected": {
+        "/shots/0/fx": [
+          {
+            "id": "grade",
+            "type": "grade",
+            "exposure": 1
+          },
+          {
+            "type": "grade",
+            "contrast": 1.1,
+            "id": "effect_427c66558c51e1b5d8e3fa91814f305ba6e4b4f736a0fb2d892e37ec118518fa"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sibling_move",
+      "ops": [
+        {
+          "op": "move",
+          "target": "plate",
+          "before": "title"
+        }
+      ],
+      "expected": {
+        "/shots/0/layers": [
+          {
+            "id": "plate",
+            "type": "rect",
+            "size": [
+              0.5,
+              0.5
+            ],
+            "color": "#ff0000"
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "text": "HELLO",
+            "font": "inter",
+            "color": "#ffffff",
+            "fit": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed_remove",
+      "ops": [
+        {
+          "op": "remove",
+          "target": "plate"
+        }
+      ],
+      "expected": {
+        "/shots/0/layers": [
+          {
+            "id": "title",
+            "type": "text",
+            "text": "HELLO",
+            "font": "inter",
+            "color": "#ffffff",
+            "fit": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair_invalid_leaf",
+      "ops": [
+        {
+          "op": "set",
+          "target": "title",
+          "field": "color",
+          "value": "#00ffff"
+        }
+      ],
+      "expected": {
+        "/shots/0/layers/0/color": "#00ffff"
+      },
+      "base_patch": {
+        "/shots/0/layers/0/color": "invalid"
+      }
+    },
+    {
+      "id": "temporal_field",
+      "ops": [
+        {
+          "op": "set",
+          "target": "shot_a",
+          "field": "frames",
+          "value": 3
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "identity_field",
+      "ops": [
+        {
+          "op": "set",
+          "target": "title",
+          "field": "id",
+          "value": "new_id"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "bool_number",
+      "ops": [
+        {
+          "op": "set",
+          "target": "grade",
+          "field": "exposure",
+          "value": true
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "wrong_target",
+      "ops": [
+        {
+          "op": "set",
+          "target": "missing",
+          "field": "color",
+          "value": "#ffffff"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "cross_collection",
+      "ops": [
+        {
+          "op": "move",
+          "target": "plate",
+          "before": "grade"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "duplicate_identity",
+      "ops": [
+        {
+          "op": "insert",
+          "operation_id": "duplicate",
+          "parent": "shot_a",
+          "collection": "layers",
+          "before": null,
+          "entity": {
+            "id": "title",
+            "type": "rect",
+            "size": [
+              0.2,
+              0.2
+            ],
+            "color": "#00ff00"
+          }
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "unsupported_sibling",
+      "ops": [
+        {
+          "op": "move",
+          "target": "plate",
+          "before": "title"
+        }
+      ],
+      "expected": null,
+      "base_patch": {
+        "/shots/0/layers/0/start": 2
+      }
+    },
+    {
+      "id": "partial_batch_refused",
+      "ops": [
+        {
+          "op": "set",
+          "target": "title",
+          "field": "text",
+          "value": "MUST NOT PUBLISH"
+        },
+        {
+          "op": "set",
+          "target": "shot_a",
+          "field": "in_s",
+          "value": 10
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "resolved_reference",
+      "ops": [
+        {
+          "op": "remove",
+          "target": "plate"
+        }
+      ],
+      "expected": null,
+      "feedback": {
+        "notes": [
+          {
+            "id": 1,
+            "status": "resolved",
+            "anchor": {
+              "layer_id": "plate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "keep_guard",
+      "ops": [
+        {
+          "op": "set",
+          "target": "title",
+          "field": "text",
+          "value": "PROTECTED"
+        }
+      ],
+      "expected": null,
+      "feedback": {
+        "notes": [
+          {
+            "status": "open",
+            "intent": "keep"
+          }
+        ]
+      }
+    },
+    {
+      "id": "question_guard",
+      "ops": [
+        {
+          "op": "set",
+          "target": "title",
+          "field": "text",
+          "value": "QUESTION"
+        }
+      ],
+      "expected": null,
+      "feedback": {
+        "asks": [
+          {
+            "answer": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid_final",
+      "ops": [
+        {
+          "op": "set",
+          "target": "title",
+          "field": "text",
+          "value": "STILL INVALID"
+        }
+      ],
+      "expected": null,
+      "base_patch": {
+        "/shots/0/frames": 0
+      }
+    },
+    {
+      "id": "otio_format",
+      "ops": [
+        {
+          "op": "set",
+          "target": "title",
+          "field": "text",
+          "value": "UNSUPPORTED"
+        }
+      ],
+      "expected": null,
+      "base_patch": {
+        "/OTIO_SCHEMA": "Timeline.1"
+      }
+    },
+    {
+      "id": "generated_owner",
+      "ops": [
+        {
+          "op": "move",
+          "target": "plate",
+          "before": "title"
+        }
+      ],
+      "expected": null,
+      "base_patch": {
+        "/shots/0/recipe": "title_slam",
+        "/shots/0/recipe_params": {
+          "text": "GENERATED"
+        }
+      }
+    },
+    {
+      "id": "empty_batch",
+      "ops": [],
+      "expected": null
+    }
+  ]
+}

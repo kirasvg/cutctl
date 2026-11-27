@@ -1,0 +1,77 @@
+{
+  "canvas": {
+    "width": 320,
+    "height": 240,
+    "fps": 25
+  },
+  "seed": 41,
+  "profile": "neutral",
+  "shots": [
+    {
+      "name": "First card",
+      "frames": 30,
+      "background": {
+        "gradient": [
+          "#0e2332",
+          "#214b5a"
+        ]
+      },
+      "layers": [
+        {
+          "type": "rect",
+          "size": [
+            0.72,
+            0.46
+          ],
+          "at": [
+            0.5,
+            0.5
+          ],
+          "color": "#153342"
+        },
+        {
+          "type": "text",
+          "text": "ZOETRO",
+          "font": "inter",
+          "size": 0.105,
+          "at": [
+            0.5,
+            0.5
+          ],
+          "color": "#f3f2e8",
+          "read": false
+        }
+      ]
+    },
+    {
+      "name": "Second card",
+      "frames": 30,
+      "background": {
+        "color": "#30243b"
+      },
+      "layers": [
+        {
+          "type": "text",
+          "text": "FRAME BY FRAME",
+          "font": "inter",
+          "size": 0.07,
+          "at": [
+            0.5,
+            0.5
+          ],
+          "color": "#f4e4c1",
+          "read": false
+        }
+      ]
+    }
+  ],
+  "audio": {
+    "sfx": [
+      {
+        "type": "click",
+        "shot": "Second card",
+        "frame": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "spine": "A title sets the frame, then a cut changes where the eye lands.",
+  "feeling": "Measured movement and a clean change of focus",
+  "ideas": ["title above the moving rule", "cut to the lower type baseline"],
+  "shots": [
+    {"name": "Title", "ideas": ["title above the moving rule"]},
+    {"name": "Cut", "ideas": ["cut to the lower type baseline"]}
+  ]
+}

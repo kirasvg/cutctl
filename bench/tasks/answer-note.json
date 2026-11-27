@@ -1,0 +1,45 @@
+{
+  "schema": "studio.bench.task/1",
+  "id": "answer-note",
+  "family": "feedback",
+  "brief": "Read the anchored sound note. Raise cue_tone from −18 to −6 dB with gain, render the change and resolve the note with the measured gain and new revision in the reply.",
+  "action": "note",
+  "expected": {
+    "shots": [
+      [
+        "a",
+        0,
+        10
+      ],
+      [
+        "b",
+        20,
+        10
+      ]
+    ],
+    "size": [
+      96,
+      64
+    ],
+    "gain_db": -6
+  },
+  "initial_order": [
+    "a",
+    "b"
+  ],
+  "tolerances": {
+    "frame_mae": 5,
+    "gain_db": 1
+  },
+  "verification_scope": [
+    "document validity",
+    "decoded frame sequence and geometry",
+    "relative cue gain",
+    "operation or feedback evidence when required"
+  ],
+  "unverified": [
+    "creative quality",
+    "human acceptance",
+    "model performance"
+  ]
+}

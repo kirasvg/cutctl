@@ -1,0 +1,377 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Studio agent review notes v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "edit",
+    "latest_revision",
+    "notes",
+    "questions",
+    "next_command",
+    "visual_review"
+  ],
+  "properties": {
+    "schema": {
+      "const": "studio.notes.agent/1"
+    },
+    "edit": {
+      "type": "string"
+    },
+    "latest_revision": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/note"
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "next_command": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "visual_review": {
+      "type": "string"
+    },
+    "unavailable_revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "media_state"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "media_state": {
+            "enum": [
+              "pruning",
+              "pruned",
+              "missing"
+            ]
+          }
+        }
+      }
+    },
+    "human_verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "schema",
+          "actor",
+          "decision",
+          "scope",
+          "revision",
+          "edit_digest",
+          "media_digest",
+          "state"
+        ],
+        "properties": {
+          "schema": {
+            "const": "studio.verdict/1"
+          },
+          "actor": {
+            "const": "person"
+          },
+          "decision": {
+            "enum": [
+              "accept",
+              "fix",
+              "reject"
+            ]
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "superseded",
+              "unverified"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "command": {
+      "type": "object",
+      "required": [
+        "stage",
+        "argv",
+        "command",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "enum": [
+            "check",
+            "stills",
+            "render",
+            "critic",
+            "resolve"
+          ]
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        },
+        "command": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        },
+        "requires_reply": {
+          "const": true
+        }
+      }
+    },
+    "todo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actionable",
+        "pointers",
+        "pointer_policy",
+        "mapping",
+        "mapping_message",
+        "frames",
+        "context",
+        "suggested_moves",
+        "verify",
+        "resolve",
+        "needs_human_review"
+      ],
+      "properties": {
+        "actionable": {
+          "type": "boolean"
+        },
+        "pointers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(id:[A-Za-z][A-Za-z0-9_.:-]{0,127}|(shots\\[\\d+\\](\\.(layers\\[\\d+\\]|recipe))?|audio\\.sfx\\[\\d+\\]))$"
+          }
+        },
+        "pointer_policy": {
+          "type": "string"
+        },
+        "mapping": {
+          "enum": [
+            "current",
+            "remapped",
+            "unmapped"
+          ]
+        },
+        "mapping_message": {
+          "type": "string"
+        },
+        "frames": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          ]
+        },
+        "context": {
+          "type": "object"
+        },
+        "suggested_moves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "move",
+              "matched_words",
+              "advisory"
+            ],
+            "properties": {
+              "move": {
+                "enum": [
+                  "quieter",
+                  "bolder",
+                  "retime",
+                  "clarify",
+                  "typeset",
+                  "regrade",
+                  "recut",
+                  "distill",
+                  "hook",
+                  "resound",
+                  "polish"
+                ]
+              },
+              "matched_words": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "advisory": {
+                "const": true
+              }
+            }
+          }
+        },
+        "verify": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/command"
+          }
+        },
+        "resolve": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/command"
+            }
+          ]
+        },
+        "needs_human_review": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "actionable": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verify": {
+                "maxItems": 0
+              },
+              "resolve": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "id",
+        "text",
+        "status",
+        "todo"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "resolved",
+            "wontfix"
+          ]
+        },
+        "intent": {
+          "type": "string"
+        },
+        "todo": {
+          "$ref": "#/definitions/todo"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "intent"
+            ],
+            "properties": {
+              "intent": {
+                "const": "keep"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "todo": {
+                "properties": {
+                  "actionable": {
+                    "const": false
+                  },
+                  "pointers": {
+                    "maxItems": 0
+                  },
+                  "suggested_moves": {
+                    "maxItems": 0
+                  },
+                  "verify": {
+                    "maxItems": 0
+                  },
+                  "resolve": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

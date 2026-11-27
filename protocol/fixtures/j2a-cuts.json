@@ -1,0 +1,238 @@
+{
+  "schema": "studio.j2a.fixture/1",
+  "fps": 25,
+  "source_frames": 60,
+  "cases": [
+    {
+      "id": "split",
+      "ops": [
+        {
+          "op": "split",
+          "target": "shot_a",
+          "operation_id": "cut_a",
+          "at": {
+            "value": 4,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          }
+        }
+      ],
+      "mute_a": true,
+      "ranges": [
+        [
+          5,
+          4,
+          false
+        ],
+        [
+          9,
+          6,
+          false
+        ],
+        [
+          25,
+          15,
+          true
+        ]
+      ],
+      "ids": [
+        "shot_a",
+        "shot_84e34e83e5347ee8fa7ce1b8723853396aeb38ba049a996b6ff1a1ed4a9487d3",
+        "shot_b"
+      ]
+    },
+    {
+      "id": "slip",
+      "ops": [
+        {
+          "op": "slip",
+          "target": "shot_a",
+          "delta": {
+            "value": 3,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          }
+        }
+      ],
+      "ranges": [
+        [
+          8,
+          10,
+          true
+        ],
+        [
+          25,
+          15,
+          true
+        ]
+      ],
+      "ids": [
+        "shot_a",
+        "shot_b"
+      ]
+    },
+    {
+      "id": "slip_negative",
+      "ops": [
+        {
+          "op": "slip",
+          "target": "shot_a",
+          "delta": {
+            "value": -2,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          }
+        }
+      ],
+      "ranges": [
+        [
+          3,
+          10,
+          true
+        ],
+        [
+          25,
+          15,
+          true
+        ]
+      ],
+      "ids": [
+        "shot_a",
+        "shot_b"
+      ]
+    },
+    {
+      "id": "trim",
+      "ops": [
+        {
+          "op": "trim",
+          "target": "shot_a",
+          "source_start": {
+            "value": 7,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          },
+          "duration": {
+            "value": 6,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          },
+          "ripple": true
+        }
+      ],
+      "ranges": [
+        [
+          7,
+          6,
+          true
+        ],
+        [
+          25,
+          15,
+          true
+        ]
+      ],
+      "ids": [
+        "shot_a",
+        "shot_b"
+      ]
+    },
+    {
+      "id": "ripple_delete",
+      "ops": [
+        {
+          "op": "ripple_delete",
+          "target": "shot_a"
+        }
+      ],
+      "ranges": [
+        [
+          25,
+          15,
+          true
+        ]
+      ],
+      "ids": [
+        "shot_b"
+      ]
+    },
+    {
+      "id": "combined",
+      "mute_a": true,
+      "ops": [
+        {
+          "op": "split",
+          "target": "shot_a",
+          "operation_id": "cut_a",
+          "at": {
+            "value": 4,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          }
+        },
+        {
+          "op": "slip",
+          "target": "shot_84e34e83e5347ee8fa7ce1b8723853396aeb38ba049a996b6ff1a1ed4a9487d3",
+          "delta": {
+            "value": 2,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          }
+        },
+        {
+          "op": "trim",
+          "target": "shot_a",
+          "source_start": {
+            "value": 4,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          },
+          "duration": {
+            "value": 3,
+            "rate": {
+              "num": 25,
+              "den": 1
+            }
+          },
+          "ripple": true
+        },
+        {
+          "op": "ripple_delete",
+          "target": "shot_b"
+        }
+      ],
+      "ranges": [
+        [
+          4,
+          3,
+          false
+        ],
+        [
+          11,
+          6,
+          false
+        ]
+      ],
+      "ids": [
+        "shot_a",
+        "shot_84e34e83e5347ee8fa7ce1b8723853396aeb38ba049a996b6ff1a1ed4a9487d3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "description": "Speech-led work: no forced cuts, score, SFX or novel treatment per shot; common safety and legibility checks still apply.",
+  "min_short_side": 720,
+  "fps": [
+    23.9,
+    60.1
+  ],
+  "lufs": [
+    -24,
+    -9
+  ],
+  "true_peak_max_db": -1.0,
+  "require_audio": false,
+  "max_black_s": 0.5,
+  "max_silence_s": 3.0,
+  "max_tail_db": -30.0,
+  "target_lufs": -14,
+  "taste": {
+    "score": false,
+    "sfx": false,
+    "repeated_treatment": false,
+    "craft": false
+  }
+}

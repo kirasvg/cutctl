@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_sha256",
+    "time_base",
+    "status",
+    "actor",
+    "reviewer",
+    "reviewed_labels",
+    "reviewed_spans",
+    "events"
+  ],
+  "properties": {
+    "schema": {
+      "const": "studio.sound-labels/1"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "time_base": {
+      "const": "decoded_audio_local"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "complete"
+      ]
+    },
+    "actor": {
+      "enum": [
+        null,
+        "person",
+        "fixture"
+      ]
+    },
+    "reviewer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewed_labels": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "reviewed_spans": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "start_s",
+          "end_s"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "start_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_s": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "instructions": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "complete"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "actor": {
+            "enum": [
+              "person",
+              "fixture"
+            ]
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewed_labels": {
+            "minItems": 1
+          },
+          "reviewed_spans": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "read_floor_s": 0.8,
+  "description": "High-energy vertical short (Reels, Shorts, TikTok) cut to music. Titles may be as short as two beats at 150 BPM (0.8 s), so read_min_s is below the usual 1 s floor.",
+  "aspect": "9:16",
+  "min_short_side": 1080,
+  "fps": [
+    23.9,
+    60.1
+  ],
+  "lufs": [
+    -16,
+    -9
+  ],
+  "true_peak_max_db": -1.0,
+  "require_audio": true,
+  "max_shot_s": 3.0,
+  "median_shot_max_s": 2.0,
+  "max_freeze_s": 1.5,
+  "max_black_s": 0.25,
+  "max_silence_s": 1.0,
+  "max_tail_db": -30.0,
+  "min_tempo_confidence": 1.5,
+  "sync_lock_pass": 0.6,
+  "sync_lock_warn": 0.35,
+  "hook_window_s": 1.5,
+  "hook_min_events": 2,
+  "read_s_per_word": 0.3,
+  "read_min_s": 0.8,
+  "text_min_px": 60,
+  "safe_zones": {
+    "top": 0.13,
+    "bottom": 0.21,
+    "left": 0.04,
+    "right": 0.12
+  },
+  "target_lufs": -11,
+  "taste": {
+    "score": true,
+    "sfx": true,
+    "repeated_treatment": true,
+    "craft": true
+  }
+}

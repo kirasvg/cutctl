@@ -1,0 +1,16 @@
+[build-system]
+requires = []
+build-backend = "build_backend"
+backend-path = ["."]
+
+[project]
+name = "zoetro"
+version = "0.1.0"
+description = "Local video editing tools and guarded operations for agents"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.23", "Pillow>=9"]
+license = {file = "LICENSE"}
+
+[project.scripts]
+zoetro = "studio_runtime:main"
+studio = "studio_runtime:main"

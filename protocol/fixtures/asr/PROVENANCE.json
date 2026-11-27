@@ -1,0 +1,86 @@
+{
+  "source": "https://openslr.trmal.net/resources/12/test-clean.tar.gz",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "LibriSpeech: Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur (ICASSP 2015), derived from LibriVox audiobooks",
+  "documentation": "https://www.openslr.org/12",
+  "compressed_prefix_bytes": 3645440,
+  "compressed_prefix_sha256": "36c42f7b1914c21914686df273d55aaa0a0606150c95530f18ca15411b7cb0f9",
+  "archive_checksum_verified": false,
+  "checksum_note": "Only a bounded compressed prefix fetched, not a full archive checksum. Each consumed original FLAC member is hashed.",
+  "members": [
+    {
+      "id": "6930-75918-0000",
+      "archive_member": "LibriSpeech/test-clean/6930/75918/6930-75918-0000.flac",
+      "bytes": 74138,
+      "sha256": "9ce35224156f071ab58eb7feb8a5ceae600f6f9f353da2a6cbf797b6b1ac8a23",
+      "frames": 56080
+    },
+    {
+      "id": "6930-75918-0007",
+      "archive_member": "LibriSpeech/test-clean/6930/75918/6930-75918-0007.flac",
+      "bytes": 65106,
+      "sha256": "059969de8f6b780e1a4982805e977c3e73e40d3759c8fa8cb0cb8fabd9eb5b27",
+      "frames": 53040
+    },
+    {
+      "id": "6930-75918-0006",
+      "archive_member": "LibriSpeech/test-clean/6930/75918/6930-75918-0006.flac",
+      "bytes": 120849,
+      "sha256": "4bed112ebfdba58ec061abd3fe013f89946863e9c51e8a83b50a5eb7afb9ce65",
+      "frames": 93600
+    },
+    {
+      "id": "6930-75918-0005",
+      "archive_member": "LibriSpeech/test-clean/6930/75918/6930-75918-0005.flac",
+      "bytes": 261183,
+      "sha256": "ccc0da025ef4f4596a4e70fbde291527d140364166d19d9bb516a48407b3491e",
+      "frames": 210560
+    },
+    {
+      "id": "6930-75918-0004",
+      "archive_member": "LibriSpeech/test-clean/6930/75918/6930-75918-0004.flac",
+      "bytes": 217640,
+      "sha256": "e1c4755c2febfc6b77fde418821c57e2e980d84d4c79a73ff60c6e6dfc794eac",
+      "frames": 177040
+    },
+    {
+      "id": "6930-75918-0002",
+      "archive_member": "LibriSpeech/test-clean/6930/75918/6930-75918-0002.flac",
+      "bytes": 104971,
+      "sha256": "74ecfd628f49dca71995972c075fcc9904df804d49a4eb5b11fb712b3584f789",
+      "frames": 80400
+    },
+    {
+      "id": "6930-75918-0011",
+      "archive_member": "LibriSpeech/test-clean/6930/75918/6930-75918-0011.flac",
+      "bytes": 69623,
+      "sha256": "20e49ab7c5b418f379e775f2966616d1bd60fa6ef5d1ffc6d99de5b075e75284",
+      "frames": 51120
+    },
+    {
+      "id": "6930-75918-0015",
+      "archive_member": "LibriSpeech/test-clean/6930/75918/6930-75918-0015.flac",
+      "bytes": 125093,
+      "sha256": "93618408931cd8bcc83f064b61bf2413a0fbbed356f006ccfe80131d9966cf6d",
+      "frames": 102080
+    }
+  ],
+  "output": {
+    "path": "librispeech-60s.wav",
+    "size_bytes": 1920044,
+    "sha256": "2c78e9dbdeabe7cb80a327e579ece29ea2f6e554c30d26b4f406d7621e565961"
+  },
+  "changes": {
+    "whole_utterances_frames": 823920,
+    "trailing_silence_frames": 136080,
+    "format": "mono PCM s16le 16 kHz, 60 s",
+    "no_word_alignment": true
+  },
+  "limits": "Single chapter/speaker, clean read English, not representative of noisy multilingual editing footage.",
+  "truth": {
+    "path": "truth.json",
+    "size_bytes": 1047,
+    "sha256": "9ff9d7bf9db62b68c2e95c42961844def86457e752dfd1b230eb04826c54ba6a"
+  }
+}

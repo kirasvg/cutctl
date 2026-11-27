@@ -1,0 +1,22 @@
+{
+  "spine": "The opening wordmark cuts to a second title",
+  "feeling": "Clear and deliberate",
+  "ideas": [
+    "wordmark",
+    "cut marker"
+  ],
+  "shots": [
+    {
+      "name": "First card",
+      "ideas": [
+        "wordmark"
+      ]
+    },
+    {
+      "name": "Second card",
+      "ideas": [
+        "cut marker"
+      ]
+    }
+  ]
+}

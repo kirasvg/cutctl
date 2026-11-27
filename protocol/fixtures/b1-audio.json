@@ -1,0 +1,11 @@
+{
+ "schema":"studio.b1.fixture/1",
+ "fps":25,
+ "picture_cut":40,
+ "total_frames":80,
+ "cases":[
+  {"name":"j-cut","timeline_start":28,"source_start":20,"duration":50,"timeline_samples":[53760,149760],"source_samples":[38400,134400]},
+  {"name":"l-cut","timeline_start":24,"source_start":10,"duration":54,"timeline_samples":[46080,149760],"source_samples":[19200,122880]},
+  {"name":"slip","timeline_start":40,"source_start":30,"duration":38,"timeline_samples":[76800,149760],"source_samples":[57600,130560]}
+ ]
+}
