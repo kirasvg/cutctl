@@ -95,7 +95,20 @@ def run(tmp,check,skip):
         cache=Path(os.environ.get('STUDIO_APPLE_BENCH_TEST_CACHE',str(Path(tmp)/'apple-cache')))
         with patch.dict(os.environ,STUDIO_CACHE_DIR=str(cache)):
             probe=A.probe();exe=probe['provenance']['helper_path'];data,_=A.native.execute([exe,'--schema'],20);schema=json.loads(data)
-        valid=probe['model_called'] is False and schema['model_called'] is False and schema['status']=='schema-ready' and schema['schema']['properties']['steps']['maxItems']==6
+        variants = schema['schema']['$defs']['Step']['anyOf']
+        fields = {
+            variant['properties']['kind']['anyOf'][0]['enum'][0]: set(variant['required'])
+            for variant in variants
+        }
+        expected = {'roll': {'kind', 'target', 'previous', 'deltaFrames'},
+                    'keyframe_add': {'kind', 'target', 'frame', 'value'},
+                    'text_edit': {'kind', 'target', 'text'}}
+        valid = (probe['model_called'] is False and schema['model_called'] is False
+                 and schema['status'] == 'schema-ready'
+                 and schema['schema']['properties']['steps']['maxItems'] == 6
+                 and len(variants) == 3 and fields == expected
+                 and all(not variant['additionalProperties']
+                         and set(variant['properties']) == set(variant['required']) for variant in variants))
         ok &= check('P1a native schema/probe: bounded guided fields; zero generation calls',valid,json.dumps({'availability':probe['status'],'model_called':False,'max_steps':6,'compile_seconds':probe['provenance']['compile_seconds']}))
     except (OSError,ValueError,TypeError,KeyError) as exc:skip('P1a native guided schema/availability',str(exc))
     return ok

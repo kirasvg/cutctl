@@ -199,7 +199,7 @@ code,kbd,.chk .fx{font:12px var(--mono)}
 #tlTip{z-index:28;pointer-events:none;max-width:min(380px,calc(100vw - 16px));white-space:pre-wrap;font:12px var(--mono)}
 #toast{right:16px;top:64px;display:none;gap:8px;align-items:center;z-index:9}
 kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding:0 4px;color:var(--text2)}
-.keyboard-hint,.shortcut-list{display:none}
+.keyboard-hint{display:none}
 #help{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:30}
 #help .box{background:var(--s1);border:1px solid var(--rule2);border-radius:var(--panel);padding:16px;width:min(640px,calc(100vw - 24px));max-height:90dvh;overflow:auto}
 #help h3{margin:0;font-size:20px;font-weight:500}
@@ -210,7 +210,6 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
 #help p{color:var(--text2)}
 @media(hover:hover) and (pointer:fine){
   .keyboard-hint{display:inline}
-  .shortcut-list{display:table}
 }
 @media(max-width:1100px){#app:not(.panel-closed):not(.focus-mode){--side:320px}.tcwrap .where{display:none}}
 @media(max-width:900px){
@@ -402,7 +401,7 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
 <div id="toast"><span id="toastTxt"></span><button class="btn go" id="toastBtn">View</button><button class="btn sq" id="toastX" aria-label="Dismiss"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="box">
   <div class="head"><h3 id="helpTitle">Review help</h3><button class="btn" id="helpClose">Close</button></div>
-  <table class="shortcut-list">
+  <table>
     <tr><td><kbd>Space</kbd> / <kbd>K</kbd></td><td>Play / pause</td></tr>
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>One frame (with <kbd>Shift</kbd>: one second)</td></tr>
     <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Previous / next cut</td></tr>

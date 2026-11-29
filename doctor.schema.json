@@ -20,7 +20,7 @@
       "const": "Zoetro"
     },
     "version": {
-      "const": "0.1.0"
+      "const": "0.1.1"
     },
     "status": {
       "enum": [

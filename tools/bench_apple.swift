@@ -2,14 +2,22 @@ import Foundation
 import FoundationModels
 
 func planSchema() throws -> GenerationSchema {
-    let step = DynamicGenerationSchema(name:"Step", properties:[
-        .init(name:"kind",schema:.init(name:"Kind",anyOf:["roll","keyframe_add","text_edit"])),
-        .init(name:"target",schema:.init(type:String.self)),
-        .init(name:"previous",schema:.init(type:String.self),isOptional:true),
-        .init(name:"deltaFrames",schema:.init(type:Int.self,guides:[.range(-10...10)]),isOptional:true),
-        .init(name:"frame",schema:.init(type:Int.self,guides:[.range(0...29)]),isOptional:true),
-        .init(name:"value",schema:.init(type:Double.self,guides:[.range(0...4)]),isOptional:true),
-        .init(name:"text",schema:.init(type:String.self),isOptional:true)])
+    let target = DynamicGenerationSchema.Property(name:"target",schema:.init(type:String.self))
+    let roll = DynamicGenerationSchema(name:"RollStep", properties:[
+        .init(name:"kind",schema:.init(name:"RollKind",anyOf:["roll"])),
+        target,
+        .init(name:"previous",schema:.init(type:String.self)),
+        .init(name:"deltaFrames",schema:.init(type:Int.self,guides:[.range(-10...10)]))])
+    let keyframe = DynamicGenerationSchema(name:"KeyframeStep", properties:[
+        .init(name:"kind",schema:.init(name:"KeyframeKind",anyOf:["keyframe_add"])),
+        target,
+        .init(name:"frame",schema:.init(type:Int.self,guides:[.range(0...29)])),
+        .init(name:"value",schema:.init(type:Double.self,guides:[.range(0...4)]))])
+    let text = DynamicGenerationSchema(name:"TextStep", properties:[
+        .init(name:"kind",schema:.init(name:"TextKind",anyOf:["text_edit"])),
+        target,
+        .init(name:"text",schema:.init(type:String.self))])
+    let step = DynamicGenerationSchema(name:"Step", anyOf:[roll,keyframe,text])
     return try GenerationSchema(root:.init(name:"Plan",properties:[
         .init(name:"decision",schema:.init(name:"Decision",anyOf:["proposal","blocked"])),
         .init(name:"steps",schema:.init(arrayOf:step,minimumElements:0,maximumElements:6)),

@@ -12,7 +12,7 @@ import tarfile
 import zipfile
 
 ROOT=Path(__file__).resolve().parent
-NAME='zoetro';VERSION='0.1.0';DIST=NAME+'-'+VERSION;INFO=DIST+'.dist-info'
+NAME='zoetro';VERSION='0.1.1';DIST=NAME+'-'+VERSION;INFO=DIST+'.dist-info'
 
 
 def assets():

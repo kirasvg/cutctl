@@ -1,4 +1,4 @@
-# Agent quick start (v0.1.0)
+# Agent quick start (v0.1.1)
 
 Zoetro runs locally with Python 3.9+, NumPy, Pillow, FFmpeg and ffprobe. No model
 API, model download or paid service is required for the first edit. Install the private `zoetro` package to use the
