@@ -52,7 +52,18 @@ def metadata():
           f'Project-URL: Changelog, {URL}/blob/main/CHANGELOG.md',
           'Requires-Python: >=3.9','Requires-Dist: numpy>=1.23','Requires-Dist: Pillow>=9',
           *('Classifier: '+c for c in CLASSIFIERS),'Description-Content-Type: text/markdown']
-    return '\n'.join(head)+'\n\n'+(ROOT/'README.md').read_text()
+    return '\n'.join(head)+'\n\n'+pypi_readme((ROOT/'README.md').read_text())
+
+
+def pypi_readme(text):
+    """PyPI has no repository files, so point relative links and images at GitHub."""
+    def absolute(match):
+        bang, label, target = match.groups()
+        if re.match(r'[a-z][a-z0-9+.-]*:|#|/', target):
+            return match.group(0)
+        base = 'https://raw.githubusercontent.com/kirasvg/cutctl/main/' if bang else URL + '/blob/main/'
+        return f'{bang}[{label}]({base}{target})'
+    return re.sub(r'(!?)\[([^\]]*)\]\(([^)\s]+)\)', absolute, text)
 
 
 def meta_files():
