@@ -6,6 +6,10 @@ contact sheets. The agent writes the edit as one JSON timeline, cutctl renders i
 deterministically with audio stems, and a critic checks the export before anyone sees it.
 Everything runs on your own machine. There are no cloud calls and no generated video.
 
+![An agent runs cutctl demo, the critic checks the render, a wrong edit comes back with its fix, and a person's note on the review page reaches the agent](docs/demo.gif)
+
+<sub>Made with cutctl from a real render, the real critic report and the real review page. Source: [docs/demo](docs/demo). Project page: [kirasvg.github.io/cutctl](https://kirasvg.github.io/cutctl/)</sub>
+
 ```sh
 pip install cutctl          # or: uvx cutctl demo
 cutctl demo                 # render, critique and review a bundled edit (about a minute)

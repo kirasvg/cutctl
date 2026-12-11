@@ -3,59 +3,339 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>cutctl: local video editing for AI agents</title>
-<meta name="description" content="cutctl is a local, deterministic video editing engine and MCP server for AI agents: guarded edits with byte-exact undo, an automated critic, browser review and DaVinci Resolve handoff.">
+<title>cutctl · video editing for AI agents</title>
+<meta name="description" content="Agents can't watch video. cutctl is a local, deterministic video editing engine and MCP server: the agent measures footage, writes a JSON timeline, renders it, and a critic checks the export before you watch it.">
 <link rel="canonical" href="https://kirasvg.github.io/cutctl/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="cutctl · video editing for AI agents">
+<meta property="og:description" content="A local, deterministic video editing engine and MCP server. Guarded edits, byte-exact undo, a critic on every export, and review in the browser.">
+<meta property="og:url" content="https://kirasvg.github.io/cutctl/">
+<meta property="og:image" content="https://kirasvg.github.io/cutctl/demo-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161618'/%3E%3Cpath d='M7 21c5-2 12-2 18-1' stroke='%23ff6a3d' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#f7f6f3;--surface:#fff;--text:#1b1b1d;--muted:#5f5f66;--line:rgba(27,27,29,.1);--accent:#c2410c;--code:#efede8}
-@media (prefers-color-scheme:dark){:root{--bg:#121214;--surface:#19191c;--text:#ededed;--muted:#a1a1a6;--line:rgba(237,237,237,.09);--accent:#ff7a45;--code:#202024}}
+@font-face{font-family:"Plex Sans";src:url(fonts/IBMPlexSans-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url(fonts/IBMPlexSans-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/IBMPlexMono-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+
+:root{
+  --bg:#0f0f10; --raised:#141415; --panel:#19191b; --well:#232325;
+  --line:rgba(237,237,237,.08); --line-strong:rgba(237,237,237,.14);
+  --text:#ededed; --soft:#a1a1a6; --muted:#85858b;
+  --marker:#ff6a3d; --pass:#4cc38a; --warn:#e2b340; --fail:#e5484d;
+  --sans:"Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:760px;margin:0 auto;padding:64px 20px 80px}
-h1{font-size:40px;line-height:1.1;font-weight:600;margin:0 0 16px;letter-spacing:-.01em}
-h2{font-size:20px;font-weight:600;margin:48px 0 12px}
-p{margin:0 0 16px;color:var(--muted)}
-p.lead{font-size:19px;color:var(--text)}
-pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0 0 16px}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
-ul{padding-left:20px;margin:0 0 16px;color:var(--muted)}
-li{margin:6px 0}
-li strong{color:var(--text);font-weight:600}
-a{color:var(--accent)}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
-.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--text);background:var(--surface);font-weight:500}
-.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
-footer{margin-top:64px;font-size:14px;color:var(--muted)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--marker);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+
+/* Navigation */
+nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.mark{font-weight:500;font-size:18px;text-decoration:none;letter-spacing:-.005em}
+.navlinks{display:flex;gap:24px;align-items:center;font-size:14px;color:var(--soft)}
+.navlinks a{text-decoration:none;transition:color .15s var(--ease)}
+.navlinks a:hover{color:var(--text)}
+.version{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* Hero */
+.hero{padding:48px 0 0}
+.hero-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end;margin-bottom:48px}
+h1{font-weight:500;font-size:56px;line-height:1.08;letter-spacing:-.02em;margin:0}
+.under{position:relative;white-space:nowrap}
+.under svg{position:absolute;left:-2%;bottom:-.2em;width:104%;height:.42em;overflow:visible}
+.under path{fill:none;stroke:var(--marker);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;animation:draw .7s .35s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.lede{font-size:18px;line-height:1.6;color:var(--soft);margin:0 0 24px;max-width:30em}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.install{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 8px 0 16px;border-radius:8px;background:var(--text);color:var(--bg);font-family:var(--mono);font-size:15px;border:0;cursor:pointer;transition:transform .12s var(--ease)}
+.install:active{transform:scale(.98)}
+.install .copy{font-family:var(--sans);font-size:12px;padding:4px 8px;border-radius:4px;background:rgba(15,15,16,.08);color:#3a3a3e}
+.ghost{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line-strong);text-decoration:none;font-size:15px;color:var(--text);transition:background .15s var(--ease)}
+.ghost:hover{background:var(--panel)}
+.fineprint{margin:16px 0 0;font-size:13px;color:var(--muted)}
+
+/* The monitor */
+.monitor{margin:0;background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:12px}
+.screen{position:relative;border-radius:4px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.screen video,.screen img{display:block;width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(15,15,16,.72);color:var(--text);font-size:0;cursor:pointer;display:none}
+.play::before{content:"";position:absolute;left:26px;top:21px;border-left:16px solid currentColor;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.tape{display:flex;align-items:center;gap:12px;padding:12px 4px 0;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tape .tc{color:var(--text);font-size:13px;letter-spacing:.02em}
+.scrub{flex:1;height:2px;background:var(--well);border-radius:1px;overflow:hidden}
+.scrub i{display:block;height:100%;width:100%;background:var(--muted);transform-origin:left;transform:scaleX(0)}
+.monitor figcaption{padding:8px 4px 0;font-size:13px;color:var(--muted)}
+.hero + section{border-top:0}
+
+/* Sections */
+section{padding:96px 0;border-top:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--muted);margin:0 0 12px}
+h2{font-weight:500;font-size:32px;line-height:1.2;letter-spacing:-.01em;margin:0 0 16px}
+.intro{color:var(--soft);font-size:17px;max-width:40em;margin:0 0 40px}
+
+/* EDL */
+.edl{background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:14px}
+.edl-head{display:flex;flex-wrap:wrap;gap:8px 32px;padding:16px 20px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.edl ol{list-style:none;margin:0;padding:8px 0}
+.edl li{display:grid;grid-template-columns:48px 112px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:12px 20px;transition:background .15s var(--ease)}
+.edl li:hover{background:var(--panel)}
+.edl .n{color:var(--muted)}
+.edl .cmd{color:var(--text)}
+.edl .what{color:var(--soft);font-family:var(--sans);font-size:15px}
+.edl .out{color:var(--muted);font-size:12px;white-space:nowrap}
+.edl .note{color:var(--marker)}
+
+/* Agents */
+.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:start}
+.split>*,.hero-top>*{min-width:0}
+pre{margin:0;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:20px 24px;overflow-x:auto;font:400 14px/1.75 var(--mono);color:var(--soft)}
+pre .k{color:var(--muted)} pre .s{color:var(--text)} pre .g{color:var(--pass)} pre .r{color:var(--fail)}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:28px}
+.facts strong{display:block;font-weight:500;font-size:17px;margin-bottom:4px}
+.facts span{color:var(--soft);font-size:15px}
+.figure{font-family:var(--mono);font-size:28px;color:var(--text);display:block;line-height:1.2;margin-bottom:6px}
+
+/* Critic: a report sheet, like the critic's own report.md */
+.sheet{background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sheet-head{display:flex;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.sheet dl{margin:0;display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto}
+.sheet dt,.sheet dd{margin:0;padding:14px 20px;border-top:1px solid var(--line)}
+.sheet dl > :nth-child(-n+3){border-top:0}
+.sheet dt{font-weight:500;font-size:15px}
+.sheet dd{color:var(--soft);font-size:15px}
+.sheet dd.limit{font-family:var(--mono);font-size:13px;color:var(--text);text-align:right;white-space:nowrap}
+
+/* Start */
+.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.tab{height:36px;padding:0 14px;border-radius:6px;border:1px solid transparent;background:none;color:var(--soft);font:500 14px var(--sans);cursor:pointer;transition:background .15s var(--ease),color .15s var(--ease)}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--text)}
+.cmd-row{position:relative}
+.cmd-row pre{padding-right:96px}
+.copybtn{position:absolute;top:12px;right:12px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--panel);color:var(--soft);font:500 13px var(--sans);cursor:pointer}
+.copybtn:hover{color:var(--text)}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:32px}
+
+footer{border-top:1px solid var(--line);padding:40px 0 56px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer a{text-decoration:none;color:var(--soft)}
+footer a:hover{color:var(--text)}
+footer nav{height:auto;gap:24px;justify-content:flex-start}
+
+@media (max-width:960px){
+  .hero-top{grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+  h1{font-size:44px}
+  .split{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  h1{font-size:36px}
+  .hero{padding-top:24px}
+  .hero-top{margin-bottom:32px}
+  .monitor{padding:8px;border-radius:12px}
+  .monitor figcaption{display:none}
+  h2{font-size:26px}
+  .navlinks .hide-sm{display:none}
+  .edl li{grid-template-columns:36px minmax(0,1fr);gap:4px 12px}
+  .edl .what{grid-column:2}
+  .edl .out{grid-column:2;white-space:normal}
+  .sheet dl{grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:row dense}
+  .sheet dt{grid-column:1;border-top:1px solid var(--line);padding:16px 0 4px 16px}
+  .sheet dd.limit{grid-column:2;border-top:1px solid var(--line);padding:16px 16px 4px 12px;font-size:12px}
+  .sheet dd:not(.limit){grid-column:1 / -1;border-top:0;padding:0 16px 16px;font-size:14px}
+  .sheet dl > :nth-child(-n+3){border-top:0}
+  .sheet-head{padding:12px 16px}
+  section{padding:64px 0}
+  pre{font-size:13px;padding:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .under path{stroke-dashoffset:0}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>cutctl</h1>
-<p class="lead">A local video editing engine and MCP server for AI agents. Agents can't watch video, so cutctl gives them measurements, renders a JSON timeline deterministically, and checks the export with a critic before anyone sees it.</p>
-<div class="actions">
-<a class="btn primary" href="https://github.com/kirasvg/cutctl">View on GitHub</a>
-<a class="btn" href="https://github.com/kirasvg/cutctl/blob/main/AGENTS.md">Read the agent guide</a>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="mark" href="./">cutctl</a>
+    <div class="navlinks">
+      <a class="hide-sm" href="https://github.com/kirasvg/cutctl/blob/main/AGENTS.md">Agent guide</a>
+      <a class="hide-sm" href="https://github.com/kirasvg/cutctl/tree/main/recipes">Recipes</a>
+      <a href="https://github.com/kirasvg/cutctl">GitHub</a>
+      <span class="version">v0.2.2</span>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-top">
+      <h1>Agents can't watch video. cutctl lets them edit it <span class="under">anyway<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 40 6, 80 15, 118 9 S 172 7, 197 11"/></svg></span>.</h1>
+      <div>
+        <p class="lede">A local video editing engine and MCP server. The agent measures your footage, writes the edit as one JSON timeline and renders it frame-exact. A critic checks the export before you press play.</p>
+        <div class="actions">
+          <button class="install" type="button" data-copy="pip install cutctl" aria-label="Copy the install command: pip install cutctl">pip install cutctl <span class="copy">Copy</span></button>
+          <a class="ghost" href="https://github.com/kirasvg/cutctl">View on GitHub</a>
+        </div>
+        <p class="fineprint">Runs on your machine. No cloud calls, no generated video</p>
+      </div>
+    </div>
+
+    <figure class="monitor">
+      <div class="screen">
+        <video id="reel" src="demo.mp4" poster="demo-poster.jpg" muted loop playsinline preload="metadata"
+               aria-label="Demo: an agent runs cutctl demo, the critic checks the render, a bad edit comes back with its fix, and a person's note on the review page reaches the agent."></video>
+        <button class="play" id="play" type="button" aria-label="Play the demo">Play</button>
+      </div>
+      <div class="tape" aria-hidden="true">
+        <span class="tc" id="tc">00:00:00:00</span>
+        <span class="scrub"><i id="scrub"></i></span>
+        <span>readme.edit.json</span>
+      </div>
+      <figcaption>Cut with cutctl from a real render, the real critic report and the real review page.</figcaption>
+    </figure>
+  </header>
 </div>
 
-<h2>Try it</h2>
-<pre>pip install cutctl
-cutctl demo                 # render, critique and review a bundled edit
-cutctl init my-project      # folders, plus the MCP command for your agents</pre>
-<pre>claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project</pre>
+<section aria-labelledby="how">
+  <div class="wrap">
+    <p class="eyebrow">How an edit happens</p>
+    <h2 id="how">An edit decision list, run by the agent</h2>
+    <p class="intro">Every step is a command or an MCP tool call. Each writes plain files you can open, diff and hand to another editor.</p>
+    <div class="edl">
+      <div class="edl-head"><span>TITLE: AN EDIT</span><span>FCM: NON-DROP FRAME</span><span>EVENTS: 006</span></div>
+      <ol>
+        <li><span class="n">001</span><span class="cmd">perceive</span><span class="what">Footage becomes shots, motion peaks, people, loudness, beat and a transcript, plus contact sheets</span><span class="out">footage.json</span></li>
+        <li><span class="n">002</span><span class="cmd">check</span><span class="what">The edit is validated before anything renders. Mistakes come back with their fix</span><span class="out">edit.json</span></li>
+        <li><span class="n">003</span><span class="cmd">render</span><span class="what">Deterministic frames with grades, type and masks, and the score, effects and location sound as stems</span><span class="out">export.mp4</span></li>
+        <li><span class="n">004</span><span class="cmd">critic</span><span class="what">Flashing, reading time, text size, contrast, safe zones, loudness and pace, measured on the export</span><span class="out">report.json</span></li>
+        <li><span class="n">005</span><span class="cmd">review</span><span class="what">You watch in the browser and mark frames. <span class="note">Keep</span> notes lock what you love</span><span class="out">notes.json</span></li>
+        <li><span class="n">006</span><span class="cmd">deliver</span><span class="what">Reels, TikTok, Shorts, YouTube, a ProRes master, SRT and a cover. Or hand off to DaVinci Resolve</span><span class="out">delivery/</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
 
-<h2>What it does</h2>
-<ul>
-<li><strong>Understands footage:</strong> cuts, motion peaks, people, loudness, beat and speech, plus contact sheets.</li>
-<li><strong>Guarded edits:</strong> atomic operations checked against the revision they were based on, with byte-exact undo.</li>
-<li><strong>A critic on every export:</strong> flashing (WCAG 2.3.1), reading time, text size, contrast, platform safe zones, loudness and pace.</li>
-<li><strong>Review in the browser:</strong> mark frames, leave notes, and lock the moments you love so agents leave them alone.</li>
-<li><strong>Hand off and deliver:</strong> OpenTimelineIO to DaVinci Resolve, and encodes for Reels, TikTok, Shorts, YouTube and a ProRes master.</li>
-</ul>
+<section aria-labelledby="agents">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Built for any agent</p>
+      <h2 id="agents">Wrong edits come back with the fix</h2>
+      <p class="intro">A small local model can't guess a font list. So a refused edit names the field, the allowed values and a corrected operation the agent can send next. Every edit is checked against the revision it was based on, and undo restores the exact bytes.</p>
+<pre aria-label="Example repair payload"><span class="k">› apply_batch</span> <span class="s">text_edit font: "Arial"</span>
+<span class="r">× refused</span>
+{
+  <span class="k">"error_path":</span>   <span class="s">"ops[0].changes.font"</span>,
+  <span class="k">"allowed":</span>      <span class="s">["inter", "plex_mono", "anton", …]</span>,
+  <span class="k">"did_you_mean":</span> <span class="g">"inter"</span>,
+  <span class="k">"example_fix":</span>  <span class="s">{ "op": "text_edit", "changes": { "font": "inter" } }</span>
+}</pre>
+    </div>
+    <ul class="facts">
+      <li><span class="figure">14 of 58</span><strong>Tools listed by default</strong><span>The core editing loop. Add packs for shorts, multicam or Resolve when you need them.</span></li>
+      <li><span class="figure">7 KB</span><strong>Schema an agent loads at start</strong><span>Down from 118 KB in 0.1, so local models keep their context for the edit.</span></li>
+      <li><span class="figure">600 s</span><strong>Longest a call can block</strong><span>Then it stops with a structured timeout. Long renders run as background jobs.</span></li>
+    </ul>
+  </div>
+</section>
 
-<h2>Made for any agent</h2>
-<p>The default MCP server lists 14 core tools in about 7 KB of schema, so small local models stay accurate. Refused edits return the failing path, the allowed values and a corrected operation. Long calls stop with a structured timeout instead of hanging.</p>
+<section aria-labelledby="critic">
+  <div class="wrap">
+    <p class="eyebrow">The critic</p>
+    <h2 id="critic">Nothing ships unchecked</h2>
+    <p class="intro">The agent can't see the picture or hear the mix, so cutctl measures the export and says what failed and how to fix it. It never judges the idea; that part is yours.</p>
+    <div class="sheet">
+      <div class="sheet-head"><span>report.md · profile hype · platform reels</span><span>limit</span></div>
+      <dl>
+        <dt>Flashing</dt><dd>Flashes over a large part of the frame (WCAG 2.3.1)</dd><dd class="limit">≤ 3 a second</dd>
+        <dt>Reading time</dt><dd>Each line counted only while it is on screen and stands out</dd><dd class="limit">0.3 s a word</dd>
+        <dt>Text size</dt><dd>Every text layer, measured from the render</dd><dd class="limit">≥ 60 px at 1080</dd>
+        <dt>Contrast</dt><dd>Text against the picture behind it, frame by frame</dd><dd class="limit">per layer</dd>
+        <dt>Safe zones</dt><dd>Text and faces clear of each app's buttons and captions</dd><dd class="limit">per platform</dd>
+        <dt>Loudness</dt><dd>EBU R128 loudness and true peak, plus a phone-speaker check</dd><dd class="limit">−11 LUFS, −1 dBTP</dd>
+        <dt>Pace and hook</dt><dd>Longest shot, cuts per 10 seconds, events in the opening seconds</dd><dd class="limit">per profile</dd>
+      </dl>
+    </div>
+  </div>
+</section>
 
-<footer>Apache-2.0. Runs locally on macOS, with core features on Linux and Windows. No cloud calls, no generated video.</footer>
-</main>
+<section aria-labelledby="start">
+  <div class="wrap">
+    <p class="eyebrow">Start</p>
+    <h2 id="start">From install to a first cut</h2>
+    <div class="steps">
+      <div class="cmd-row"><pre><span class="s">pip install cutctl</span>
+<span class="s">cutctl demo</span>               <span class="k"># render, critique and review a bundled edit</span>
+<span class="s">cutctl init my-project</span>    <span class="k"># folders, plus the MCP command for your agents</span></pre><button class="copybtn" type="button" data-copy="pip install cutctl&#10;cutctl demo">Copy</button></div>
+      <div>
+        <div class="tabs" role="tablist" aria-label="Agent">
+          <button class="tab" role="tab" aria-selected="true" data-cmd="claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Claude Code</button>
+          <button class="tab" role="tab" aria-selected="false" data-cmd="codex mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Codex</button>
+          <button class="tab" role="tab" aria-selected="false" data-cmd="gemini mcp add cutctl uvx cutctl mcp --workspace ~/my-project">Gemini CLI</button>
+        </div>
+        <div class="cmd-row" role="tabpanel"><pre><span class="s" id="agentcmd">claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project</span></pre><button class="copybtn" type="button" id="agentcopy" data-copy="claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Copy</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>cutctl is Apache-2.0. Runs locally; picture always comes from your footage.</span>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/kirasvg/cutctl">GitHub</a>
+      <a href="https://pypi.org/project/cutctl/">PyPI</a>
+      <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.kirasvg/cutctl">MCP Registry</a>
+      <a href="https://github.com/kirasvg/cutctl/blob/main/CHANGELOG.md">Changelog</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Copy buttons: say "Copied" briefly; fall back quietly where the clipboard is blocked.
+  document.querySelectorAll("[data-copy]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var label = button.querySelector(".copy") || button, before = label.textContent;
+      var done = function () { label.textContent = "Copied"; setTimeout(function () { label.textContent = before; }, 1400); };
+      if (navigator.clipboard) navigator.clipboard.writeText(button.getAttribute("data-copy")).then(done, function () {});
+    });
+  });
+
+  // Agent tabs.
+  var tabs = document.querySelectorAll(".tab"), cmd = document.getElementById("agentcmd"), copy = document.getElementById("agentcopy");
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t === tab)); });
+      cmd.textContent = tab.dataset.cmd;
+      copy.setAttribute("data-copy", tab.dataset.cmd);
+    });
+  });
+
+  // The monitor: tape timecode at the edit's 30 fps, and a scrub line.
+  var video = document.getElementById("reel"), tc = document.getElementById("tc"), scrub = document.getElementById("scrub"), play = document.getElementById("play");
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+  function tick() {
+    var t = video.currentTime || 0, f = Math.floor(t * 30);
+    tc.textContent = "00:" + pad(Math.floor(f / 1800)) + ":" + pad(Math.floor(f / 30) % 60) + ":" + pad(f % 30);
+    if (video.duration) scrub.style.transform = "scaleX(" + (t / video.duration).toFixed(4) + ")";
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) {
+    play.style.display = "block";
+  } else {
+    video.autoplay = true;
+    video.play().catch(function () { play.style.display = "block"; });
+  }
+  play.addEventListener("click", function () { play.style.display = "none"; video.play(); });
+})();
+</script>
 </body>
 </html>

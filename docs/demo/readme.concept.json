@@ -1,0 +1,12 @@
+{
+  "spine": "An agent can't watch video, so it works from measurements on the left while the person sees the real picture on the right.",
+  "feeling": "A grading suite at night: graphite surround, quiet type, one grease-pencil mark where the person speaks.",
+  "ideas": ["real render appears", "critic checklist", "repair hint", "person's note ringed in grease pencil", "install line"],
+  "shots": [
+    {"name": "render", "ideas": ["real render appears"], "includes": ["a real render"]},
+    {"name": "critic", "ideas": ["critic checklist"], "includes": ["the critic's checks"]},
+    {"name": "repair", "ideas": ["repair hint"], "includes": ["a repair hint"]},
+    {"name": "review", "ideas": ["person's note ringed in grease pencil"], "includes": ["the review page with a note"]},
+    {"name": "end card", "ideas": ["install line"], "includes": ["install line"]}
+  ]
+}

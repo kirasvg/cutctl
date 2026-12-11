@@ -1,0 +1,1846 @@
+{
+ "title": "cutctl README demo",
+ "canvas": {
+  "width": 1280,
+  "height": 720,
+  "fps": 30
+ },
+ "seed": 11,
+ "profile": "readme.profile.json",
+ "platform": "16:9",
+ "sources": {
+  "first_cut": "assets/first-cut.mp4",
+  "sheet": "assets/safe_zones.jpg",
+  "review": "assets/review-crop.png"
+ },
+ "shots": [
+  {
+   "name": "render",
+   "note": "The real first-cut render appears as the agent's command finishes.",
+   "frames": 108,
+   "background": {
+    "color": "#0f0f10"
+   },
+   "layers": [
+    {
+     "type": "rect",
+     "size": [
+      0.3984375,
+      0.7527777777777778
+     ],
+     "color": "#26262a",
+     "radius": 0.009375,
+     "at": [
+      0.2296875,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.396875,
+      0.75
+     ],
+     "color": "#161618",
+     "radius": 0.00859375,
+     "at": [
+      0.2296875,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.396875,
+      0.001388888888888889
+     ],
+     "color": "#222225",
+     "at": [
+      0.2296875,
+      0.14166666666666666
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "terminal",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.078125,
+      0.11875
+     ]
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.5234375,
+      0.7527777777777778
+     ],
+     "color": "#26262a",
+     "radius": 0.009375,
+     "at": [
+      0.7078125,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.521875,
+      0.75
+     ],
+     "color": "#161618",
+     "radius": 0.00859375,
+     "at": [
+      0.7078125,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.521875,
+      0.001388888888888889
+     ],
+     "color": "#222225",
+     "at": [
+      0.7078125,
+      0.14166666666666666
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "preview",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.490234,
+      0.120833
+     ]
+    },
+    {
+     "type": "text",
+     "text": "$ ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#6e6e73",
+     "at": [
+      0.059375,
+      0.183333
+     ],
+     "read": false,
+     "start": 6,
+     "in": {
+      "type": "type",
+      "frames": 3
+     }
+    },
+    {
+     "type": "text",
+     "text": "cutctl demo",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.120313,
+      0.182639
+     ],
+     "start": 9,
+     "in": {
+      "type": "type",
+      "frames": 19
+     }
+    },
+    {
+     "type": "text",
+     "text": "· checking the edit",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.139063,
+      0.235417
+     ],
+     "start": 34,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "· rendering 3 s at 720 × 720, 25 fps",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.21875,
+      0.285417
+     ],
+     "start": 44,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "· running the critic",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.14375,
+      0.335417
+     ],
+     "start": 78,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "no render yet",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.707812,
+      0.505556
+     ],
+     "read": false,
+     "end": 44
+    },
+    {
+     "type": "panel",
+     "source": "first_cut",
+     "box": [
+      0.539844,
+      0.195833,
+      0.335938,
+      0.597222
+     ],
+     "start": 44,
+     "in_s": 0
+    },
+    {
+     "type": "text",
+     "text": "1/4",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.041797,
+      0.900694
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Agents can't watch video. cutctl renders edits they can measure.",
+     "font": "IBMPlexSans-Medium.ttf",
+     "size": 0.034028,
+     "color": "#ededed",
+     "at": [
+      0.342969,
+      0.903472
+     ],
+     "in": {
+      "type": "fade",
+      "frames": 6
+     }
+    },
+    {
+     "type": "text",
+     "text": "pip install cutctl",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.905469,
+      0.901389
+     ]
+    }
+   ]
+  },
+  {
+   "name": "critic",
+   "note": "The critic's real checks for this render, read from report.json.",
+   "frames": 132,
+   "background": {
+    "color": "#0f0f10"
+   },
+   "layers": [
+    {
+     "type": "rect",
+     "size": [
+      0.3984375,
+      0.7527777777777778
+     ],
+     "color": "#26262a",
+     "radius": 0.009375,
+     "at": [
+      0.2296875,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.396875,
+      0.75
+     ],
+     "color": "#161618",
+     "radius": 0.00859375,
+     "at": [
+      0.2296875,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.396875,
+      0.001388888888888889
+     ],
+     "color": "#222225",
+     "at": [
+      0.2296875,
+      0.14166666666666666
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "terminal",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.078125,
+      0.11875
+     ]
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.5234375,
+      0.7527777777777778
+     ],
+     "color": "#26262a",
+     "radius": 0.009375,
+     "at": [
+      0.7078125,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.521875,
+      0.75
+     ],
+     "color": "#161618",
+     "radius": 0.00859375,
+     "at": [
+      0.7078125,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.521875,
+      0.001388888888888889
+     ],
+     "color": "#222225",
+     "at": [
+      0.7078125,
+      0.14166666666666666
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "critic report",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.511328,
+      0.120833
+     ]
+    },
+    {
+     "type": "text",
+     "text": "$ ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#6e6e73",
+     "at": [
+      0.059375,
+      0.183333
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "cutctl demo",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.120313,
+      0.182639
+     ]
+    },
+    {
+     "type": "text",
+     "text": "· checking the edit",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.139063,
+      0.235417
+     ]
+    },
+    {
+     "type": "text",
+     "text": "· rendering 3 s at 720 × 720, 25 fps",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.21875,
+      0.285417
+     ]
+    },
+    {
+     "type": "text",
+     "text": "· running the critic",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.14375,
+      0.335417
+     ]
+    },
+    {
+     "type": "text",
+     "text": "critic  ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.0875,
+      0.433333
+     ],
+     "start": 8,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "11 pass",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#4cc38a",
+     "at": [
+      0.157812,
+      0.436111
+     ],
+     "start": 8,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  ·  ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#6e6e73",
+     "at": [
+      0.214062,
+      0.4375
+     ],
+     "read": false,
+     "start": 8,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "1 warn",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#e2b340",
+     "at": [
+      0.265625,
+      0.433333
+     ],
+     "start": 8,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  loudness −70 LUFS (silent example)",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.21875,
+      0.485417
+     ],
+     "start": 22,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "panel",
+     "source": "sheet",
+     "read": false,
+     "box": [
+      0.465625,
+      0.175,
+      0.484375,
+      0.143056
+     ]
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "inter",
+     "size": 0.024306,
+     "color": "#4cc38a",
+     "at": [
+      0.471484,
+      0.380556
+     ],
+     "read": false,
+     "start": 14,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "flashing      ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.545398,
+      0.381944
+     ],
+     "start": 14,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "≤ 3 flashes a second (WCAG 2.3.1)",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.732776,
+      0.38125
+     ],
+     "start": 14,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "inter",
+     "size": 0.024306,
+     "color": "#4cc38a",
+     "at": [
+      0.471484,
+      0.430556
+     ],
+     "read": false,
+     "start": 20,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "reading time  ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.545398,
+      0.431944
+     ],
+     "start": 20,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "every line on screen ≥ 1 s",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.704651,
+      0.431944
+     ],
+     "start": 20,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "inter",
+     "size": 0.024306,
+     "color": "#4cc38a",
+     "at": [
+      0.471484,
+      0.480556
+     ],
+     "read": false,
+     "start": 26,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "text size     ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.545398,
+      0.479861
+     ],
+     "start": 26,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "≥ 60 px at 1080 wide",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.680823,
+      0.481944
+     ],
+     "start": 26,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "inter",
+     "size": 0.024306,
+     "color": "#4cc38a",
+     "at": [
+      0.471484,
+      0.530556
+     ],
+     "read": false,
+     "start": 32,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "contrast      ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.545398,
+      0.530556
+     ],
+     "start": 32,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "2 of 2 text layers stand out",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.712854,
+      0.531944
+     ],
+     "start": 32,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "inter",
+     "size": 0.024306,
+     "color": "#4cc38a",
+     "at": [
+      0.471484,
+      0.580556
+     ],
+     "read": false,
+     "start": 38,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "frame rate    ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.545398,
+      0.579861
+     ],
+     "start": 38,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "25 fps, constant",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.664807,
+      0.581944
+     ],
+     "start": 38,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "!  ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#e2b340",
+     "at": [
+      0.477734,
+      0.630556
+     ],
+     "read": false,
+     "start": 44,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "loudness      ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.545398,
+      0.629861
+     ],
+     "start": 44,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "−70 LUFS, silent example",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.696838,
+      0.631944
+     ],
+     "start": 44,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "2/4",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.041797,
+      0.900694
+     ]
+    },
+    {
+     "type": "text",
+     "text": "A critic checks every export before a person sees it.",
+     "font": "IBMPlexSans-Medium.ttf",
+     "size": 0.034028,
+     "color": "#ededed",
+     "at": [
+      0.287109,
+      0.903472
+     ],
+     "in": {
+      "type": "fade",
+      "frames": 6
+     }
+    },
+    {
+     "type": "text",
+     "text": "pip install cutctl",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.905469,
+      0.901389
+     ]
+    }
+   ]
+  },
+  {
+   "name": "repair",
+   "note": "Exact repair payload cutctl returns for a bad font value.",
+   "frames": 165,
+   "background": {
+    "color": "#0f0f10"
+   },
+   "layers": [
+    {
+     "type": "rect",
+     "size": [
+      0.3984375,
+      0.7527777777777778
+     ],
+     "color": "#26262a",
+     "radius": 0.009375,
+     "at": [
+      0.2296875,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.396875,
+      0.75
+     ],
+     "color": "#161618",
+     "radius": 0.00859375,
+     "at": [
+      0.2296875,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.396875,
+      0.001388888888888889
+     ],
+     "color": "#222225",
+     "at": [
+      0.2296875,
+      0.14166666666666666
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "agent · cutctl mcp",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.113281,
+      0.120833
+     ]
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.5234375,
+      0.7527777777777778
+     ],
+     "color": "#26262a",
+     "radius": 0.009375,
+     "at": [
+      0.7078125,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.521875,
+      0.75
+     ],
+     "color": "#161618",
+     "radius": 0.00859375,
+     "at": [
+      0.7078125,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.521875,
+      0.001388888888888889
+     ],
+     "color": "#222225",
+     "at": [
+      0.7078125,
+      0.14166666666666666
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "what the agent gets back",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.55,
+      0.120833
+     ]
+    },
+    {
+     "type": "text",
+     "text": "› ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#6e6e73",
+     "at": [
+      0.059375,
+      0.186111
+     ],
+     "read": false,
+     "start": 6,
+     "in": {
+      "type": "type",
+      "frames": 2
+     }
+    },
+    {
+     "type": "text",
+     "text": "apply_batch  text_edit  font: ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.209375,
+      0.185417
+     ],
+     "start": 7,
+     "in": {
+      "type": "type",
+      "frames": 17
+     }
+    },
+    {
+     "type": "text",
+     "text": "\"Arial\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.382812,
+      0.182639
+     ],
+     "start": 24,
+     "in": {
+      "type": "type",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "× refused  ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#e5484d",
+     "at": [
+      0.101562,
+      0.232639
+     ],
+     "start": 32,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "ops[0].changes.font",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.242188,
+      0.235417
+     ],
+     "start": 32,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  did you mean  ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.125,
+      0.285417
+     ],
+     "start": 44,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "\"inter\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.232813,
+      0.282639
+     ],
+     "start": 44,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "› ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#6e6e73",
+     "at": [
+      0.059375,
+      0.336111
+     ],
+     "read": false,
+     "start": 62,
+     "in": {
+      "type": "type",
+      "frames": 2
+     }
+    },
+    {
+     "type": "text",
+     "text": "apply_batch  text_edit  font: ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.209375,
+      0.335417
+     ],
+     "start": 63,
+     "in": {
+      "type": "type",
+      "frames": 17
+     }
+    },
+    {
+     "type": "text",
+     "text": "\"inter\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.382812,
+      0.332639
+     ],
+     "start": 80,
+     "in": {
+      "type": "type",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "inter",
+     "size": 0.028472,
+     "color": "#4cc38a",
+     "at": [
+      0.057031,
+      0.383333
+     ],
+     "read": false,
+     "start": 86,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": " applied  ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#4cc38a",
+     "at": [
+      0.10625,
+      0.385417
+     ],
+     "start": 86,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "undo is byte-exact",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.2375,
+      0.385417
+     ],
+     "start": 86,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "{",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.469531,
+      0.197917
+     ],
+     "read": false,
+     "start": 38,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  \"error_path\": ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.529297,
+      0.248611
+     ],
+     "start": 40,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "\"ops[0].changes.font\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.676758,
+      0.248611
+     ],
+     "start": 40,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  \"got\": ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.501563,
+      0.298611
+     ],
+     "start": 42,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "\"Arial\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.5651,
+      0.296528
+     ],
+     "start": 42,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  \"reason\": ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.513281,
+      0.346528
+     ],
+     "start": 44,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "\"value not in allowed set\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.664795,
+      0.346528
+     ],
+     "start": 44,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  \"allowed\": ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.517578,
+      0.396528
+     ],
+     "start": 46,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "[\"inter\", \"plex_mono\", …]",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.66886,
+      0.398611
+     ],
+     "start": 46,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  \"did_you_mean\": ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.5375,
+      0.448611
+     ],
+     "start": 48,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "\"inter\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#4cc38a",
+     "at": [
+      0.636841,
+      0.446528
+     ],
+     "start": 48,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  \"example_fix\": ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.533203,
+      0.498611
+     ],
+     "start": 50,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "{… \"font\": \"inter\"}",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#ededed",
+     "at": [
+      0.676917,
+      0.497917
+     ],
+     "start": 50,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "}",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.024306,
+     "color": "#a1a1a6",
+     "at": [
+      0.469531,
+      0.547917
+     ],
+     "read": false,
+     "start": 52,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "3/4",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.041797,
+      0.900694
+     ]
+    },
+    {
+     "type": "text",
+     "text": "A wrong edit comes back with its fix, so small local models recover.",
+     "font": "IBMPlexSans-Medium.ttf",
+     "size": 0.034028,
+     "color": "#ededed",
+     "at": [
+      0.354297,
+      0.903472
+     ],
+     "in": {
+      "type": "fade",
+      "frames": 6
+     }
+    },
+    {
+     "type": "text",
+     "text": "pip install cutctl",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.905469,
+      0.901389
+     ]
+    }
+   ]
+  },
+  {
+   "name": "review",
+   "note": "Real review page with a real note; the ring is the only warm colour.",
+   "frames": 165,
+   "background": {
+    "color": "#0f0f10"
+   },
+   "layers": [
+    {
+     "type": "rect",
+     "size": [
+      0.3984375,
+      0.7527777777777778
+     ],
+     "color": "#26262a",
+     "radius": 0.009375,
+     "at": [
+      0.2296875,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.396875,
+      0.75
+     ],
+     "color": "#161618",
+     "radius": 0.00859375,
+     "at": [
+      0.2296875,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.396875,
+      0.001388888888888889
+     ],
+     "color": "#222225",
+     "at": [
+      0.2296875,
+      0.14166666666666666
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "agent · cutctl mcp",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.113281,
+      0.120833
+     ]
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.5234375,
+      0.7527777777777778
+     ],
+     "color": "#26262a",
+     "radius": 0.009375,
+     "at": [
+      0.7078125,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.521875,
+      0.75
+     ],
+     "color": "#161618",
+     "radius": 0.00859375,
+     "at": [
+      0.7078125,
+      0.46111111111111114
+     ],
+     "read": false
+    },
+    {
+     "type": "rect",
+     "size": [
+      0.521875,
+      0.001388888888888889
+     ],
+     "color": "#222225",
+     "at": [
+      0.7078125,
+      0.14166666666666666
+     ],
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "review page · localhost:7317",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.564063,
+      0.120833
+     ]
+    },
+    {
+     "type": "text",
+     "text": "› ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#6e6e73",
+     "at": [
+      0.059375,
+      0.186111
+     ],
+     "read": false,
+     "start": 6,
+     "in": {
+      "type": "type",
+      "frames": 2
+     }
+    },
+    {
+     "type": "text",
+     "text": "notes  first-cut.edit.json",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.190625,
+      0.185417
+     ],
+     "start": 8,
+     "in": {
+      "type": "type",
+      "frames": 20
+     }
+    },
+    {
+     "type": "text",
+     "text": "#1 open  frame 0  Title",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#a1a1a6",
+     "at": [
+      0.157812,
+      0.235417
+     ],
+     "start": 28,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "  \"Rule could be a touch thicker\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ff6a3d",
+     "at": [
+      0.204687,
+      0.282639
+     ],
+     "start": 36,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": "› ",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#6e6e73",
+     "at": [
+      0.059375,
+      0.336111
+     ],
+     "read": false,
+     "start": 60,
+     "in": {
+      "type": "type",
+      "frames": 2
+     }
+    },
+    {
+     "type": "text",
+     "text": "say  \"Making the rule thicker\"",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#ededed",
+     "at": [
+      0.209375,
+      0.335417
+     ],
+     "start": 61,
+     "in": {
+      "type": "type",
+      "frames": 21
+     }
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "inter",
+     "size": 0.028472,
+     "color": "#4cc38a",
+     "at": [
+      0.057031,
+      0.383333
+     ],
+     "read": false,
+     "start": 84,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "text",
+     "text": " shown to the person",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.028472,
+     "color": "#4cc38a",
+     "at": [
+      0.153125,
+      0.385417
+     ],
+     "start": 84,
+     "in": {
+      "type": "fade",
+      "frames": 4
+     }
+    },
+    {
+     "type": "panel",
+     "source": "review",
+     "box": [
+      0.449219,
+      0.163889,
+      0.517188,
+      0.655556
+     ],
+     "read": false
+    },
+    {
+     "type": "scribble",
+     "shape": "circle",
+     "at": [
+      0.870474,
+      0.436137
+     ],
+     "size": [
+      0.145847,
+      0.079946
+     ],
+     "width": 0.0034,
+     "jitter": 0.0015,
+     "boil": 1,
+     "color": "#ff6a3d",
+     "draw": 16,
+     "start": 28,
+     "seed": 4,
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "4/4",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.041797,
+      0.900694
+     ]
+    },
+    {
+     "type": "text",
+     "text": "People mark frames in the browser. The agent reads the note and replies.",
+     "font": "IBMPlexSans-Medium.ttf",
+     "size": 0.034028,
+     "color": "#ededed",
+     "at": [
+      0.380469,
+      0.903472
+     ],
+     "in": {
+      "type": "fade",
+      "frames": 6
+     }
+    },
+    {
+     "type": "text",
+     "text": "pip install cutctl",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.021528,
+     "color": "#6e6e73",
+     "at": [
+      0.905469,
+      0.901389
+     ]
+    }
+   ]
+  },
+  {
+   "name": "end card",
+   "note": "Name, install line and promise; the marker underline echoes the demo's rule.",
+   "frames": 96,
+   "background": {
+    "color": "#0f0f10"
+   },
+   "layers": [
+    {
+     "type": "text",
+     "text": "cutctl",
+     "font": "inter",
+     "size": 0.134028,
+     "color": "#ededed",
+     "at": [
+      0.500165,
+      0.4125
+     ],
+     "in": {
+      "type": "fade",
+      "frames": 8
+     }
+    },
+    {
+     "type": "scribble",
+     "shape": "underline",
+     "at": [
+      0.5,
+      0.5111111111111111
+     ],
+     "size": [
+      0.2,
+      0.012
+     ],
+     "width": 0.0042,
+     "jitter": 0.0012,
+     "color": "#ff6a3d",
+     "draw": 14,
+     "start": 6,
+     "boil": 1,
+     "seed": 9,
+     "read": false
+    },
+    {
+     "type": "text",
+     "text": "pip install cutctl",
+     "font": "IBMPlexMono-Regular.ttf",
+     "size": 0.03125,
+     "color": "#ededed",
+     "at": [
+      0.500134,
+      0.584722
+     ],
+     "start": 10,
+     "in": {
+      "type": "fade",
+      "frames": 8
+     }
+    },
+    {
+     "type": "text",
+     "text": "Local, deterministic video editing for AI agents",
+     "font": "IBMPlexSans-Regular.ttf",
+     "size": 0.025694,
+     "color": "#a1a1a6",
+     "at": [
+      0.500024,
+      0.647917
+     ],
+     "start": 14,
+     "in": {
+      "type": "fade",
+      "frames": 8
+     }
+    }
+   ]
+  }
+ ]
+}

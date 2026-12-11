@@ -1,0 +1,10 @@
+{
+  "purpose": "Show in about 20 seconds what cutctl does for an agent and for the person: render, critic, repair hint, review notes.",
+  "audience": "Developers and creators landing on the GitHub README or the project page",
+  "tone": "calm, exact, a little warm",
+  "platform": "16:9",
+  "length_s": 22.2,
+  "must_include": ["a real render", "the critic's checks", "a repair hint", "the review page with a note", "install line"],
+  "never_include": ["AI-generated video", "invented numbers", "personal paths or names"],
+  "names": ["cutctl"]
+}

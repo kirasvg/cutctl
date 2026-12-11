@@ -1,0 +1,24 @@
+{
+  "description": "README demo GIF, seen on a desktop screen at about 830 px wide. Silent on purpose: a GIF has no sound. The 60 px text floor still applies and warns: terminal text is 20 px on a 1280 canvas, about 13 px on screen, the size of GitHub's own code font.",
+  "min_short_side": 720,
+  "fps": [
+    23.9,
+    60.1
+  ],
+  "lufs": [
+    -80,
+    0
+  ],
+  "true_peak_max_db": 0.0,
+  "require_audio": false,
+  "max_black_s": 0.5,
+  "max_silence_s": 60.0,
+  "max_tail_db": 0.0,
+  "target_lufs": -14,
+  "taste": {
+    "score": false,
+    "sfx": false,
+    "repeated_treatment": false,
+    "craft": false
+  }
+}

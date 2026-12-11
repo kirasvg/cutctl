@@ -772,6 +772,13 @@
   ],
   "approved_media": {
     "protocol/fixtures/asr/librispeech-60s.wav": "2c78e9dbdeabe7cb80a327e579ece29ea2f6e554c30d26b4f406d7621e565961",
-    "protocol/fixtures/native/astronaut.png": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5"
+    "protocol/fixtures/native/astronaut.png": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+    "docs/demo.gif": "8d6a7fa7c661f1d03a6c6b64146b166b3a5234a9ba1e59915a09b05e3aa08345",
+    "docs/demo.mp4": "7697028334d59e30db3715c4101c10687349b9bf64d5365262797490d6623396",
+    "docs/demo-poster.jpg": "de2de93642501824fbb3016f68315ee63bc93ae6b5350d3ba777c89c83df842b",
+    "docs/demo/assets/first-cut.mp4": "83db8c12424748f54248cb6840add6fd49f8b6a7ac2b82ed787c90622bbf710e",
+    "docs/demo/assets/review.png": "7e18b4dfb768abf7ee3e62daddf66741d21f6934a4e1c1970314478ec0dc89b8",
+    "docs/demo/assets/review-crop.png": "060789dd8e08071869ca0957aa11b2529d4f394522e5194d45e02bd160e1271f",
+    "docs/demo/assets/safe_zones.jpg": "dab80f2497de84f476579f0230030b900ecaaab54762d8fa78b2acfda08c1b04"
   }
 }
