@@ -102,4 +102,7 @@ def build_sdist(sdist_directory,config_settings=None):
             source.add(example)
     with tarfile.open(directory/name,'w:gz') as archive:
         for p in sorted(source):archive.add(p,arcname=DIST+'/'+p.relative_to(ROOT).as_posix(),recursive=False)
+        info=metadata().encode()  # PEP 517 tools refuse an sdist without PKG-INFO
+        entry=tarfile.TarInfo(DIST+'/PKG-INFO');entry.size=len(info);entry.mode=0o644;entry.mtime=1767225600
+        archive.addfile(entry,io.BytesIO(info))
     return name

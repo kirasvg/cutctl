@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Packaging: the source archive now carries `PKG-INFO`, so standard build tools accept it. 0.2.0 was tagged but never reached PyPI because of this.
+- Windows: the `cutctl` launcher runs the CLI as a child process instead of `os.execv`, so piped input (the MCP server's stdin) reaches it.
+
 ## 0.2.0
 
 Zoetro is now **cutctl**. The `zoetro` and `studio` commands, and `zoetro_*` and `studio_*` MCP tool names, keep working.
