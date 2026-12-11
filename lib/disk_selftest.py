@@ -77,7 +77,9 @@ class DiskTests(scratch.TestCase):
         original_stat=Path.stat
         def device_stat(path,*args,**kwargs):
             value=original_stat(path,*args,**kwargs)
-            if path==two:return SimpleNamespace(st_dev=value.st_dev+1)
+            # Keep every real field: Python 3.12's is_symlink() reads st_mode through this stat.
+            if path==two:return SimpleNamespace(**dict({k:getattr(value,k) for k in dir(value) if k.startswith('st_')},
+                                                       st_dev=value.st_dev+1))
             return value
         with patch.object(Path,'stat',device_stat),patch.object(disk.os,'statvfs',return_value=fixture):
             rows,errors=disk.volumes([{'path':one},{'path':two}],disk.LOW_FREE_BYTES)
