@@ -17,10 +17,10 @@
       "const": "studio.doctor/1"
     },
     "product": {
-      "const": "Zoetro"
+      "const": "cutctl"
     },
     "version": {
-      "const": "0.1.1"
+      "const": "0.2.0"
     },
     "status": {
       "enum": [

@@ -1,7 +1,7 @@
-"""A minimal Model Context Protocol server (stdio, JSON-RPC 2.0) exposing Zoetro as tools.
+"""A minimal Model Context Protocol server (stdio, JSON-RPC 2.0) exposing cutctl as tools.
 
-Any MCP client (Claude Code, Codex, Gemini CLI, Cursor, ...) can call Zoetro natively:
-  claude mcp add zoetro -- /path/to/studio/studio mcp
+Any MCP client (Claude Code, Codex, Gemini CLI, Cursor, ...) can call cutctl natively:
+  claude mcp add cutctl -- uvx cutctl mcp
 Each tool runs the matching CLI command and returns its output, so behaviour is identical
 to the command line.
 """
@@ -17,6 +17,26 @@ EXE = os.path.join(HERE, "studio")
 PROTOCOL = "2024-11-05"
 PRIMARY_PREFIX = runtime.NAME + "_"
 LEGACY_PREFIX = "studio_"
+# Older public prefixes stay callable but are never listed.
+OLD_PREFIXES = tuple(dict.fromkeys(p for p in ("zoetro_", LEGACY_PREFIX) if p != PRIMARY_PREFIX))
+# Seconds before a blocking CLI tool call is stopped, so the stdio server never hangs.
+TIMEOUT = float(os.environ.get("STUDIO_MCP_TIMEOUT", "600"))
+
+# The default tool list is the core editing loop. Small local models lose accuracy
+# past about a dozen tools, and every listed schema costs context on every session.
+CORE = ("guide", "perceive", "check", "operation_schema", "apply_batch", "undo", "render",
+        "critic", "notes", "say", "deliver", "doctor", "job_start", "job_status")
+PACKS = {
+    "footage": ("sheet", "transcribe", "suggest", "teardown", "palette", "key", "next", "catalog", "song", "sounds"),
+    "search": ("search", "observation_query", "visual_observe", "sound_events", "sound_events_score"),
+    "shorts": ("shorts_propose", "shorts_select", "talk_cleanup"),
+    "multicam": ("multicam_sync", "multicam_cut"),
+    "resolve": ("resolve", "interchange", "execute", "import_otio"),
+    "finish": ("gfx", "match_grade", "scopes", "plate", "track_plane", "speech_cleanup_audition", "proxy"),
+    "ops": ("apply", "ids", "revision", "recover", "capabilities", "prune", "prune_execute",
+            "job_result", "job_cancel"),
+    "bench": ("bench_evidence", "bench_horizon_verify", "verdict_evidence", "flow_probe"),
+}
 
 
 def _s(desc):
@@ -27,7 +47,7 @@ TOOLS = {
     "studio_plate": ("Recover a still-camera background from observed unmasked frames; report and mark holes.",
                      {"file":_s("source video"),"start":{"type":"number"},"end":{"type":"number"},
                       "out_file":_s("plate PNG"),"samples":{"type":"integer"},"matte":_s("optional source-aligned PNG pattern")},["file","end","out_file"]),
-    "studio_guide": ("Read Zoetro's agent instructions (AGENTS.md). Call this first. With `topic`, read one of "
+    "studio_guide": ("Read cutctl's agent instructions (AGENTS.md). Call this first. With `topic`, read one of "
                      "the topic guides it lists (layers, sound, people, motion-graphics, editing, print-and-type, "
                      "motion-and-plates, recipes, review, protocol, scopes, move-canon). With `move`, read how to turn a person's note into a "
                      "change instead (quieter, bolder, retime, typeset, ...; 'all' for the whole moves guide).",
@@ -41,7 +61,7 @@ TOOLS = {
                       "brief": {"type": "boolean", "description": "at most 40 lines"},
                       "json": {"type": "boolean", "description": "legacy note array with additive todo"}}, ["edit"]),
     "studio_say": ("Tell the person watching the review page what you are doing on an edit. With `ask`, "
-                   "ask them a question instead; the page shows it until they answer, and zoetro_notes "
+                   "ask them a question instead; the page shows it until they answer, and cutctl_notes "
                    "returns the answer.",
                    {"edit": _s("edit.json path"), "text": _s("one short sentence"),
                     "ask": {"type": "boolean"}, "note": {"type": "integer", "description": "optional: the note this is about (joins its thread)"}},
@@ -107,7 +127,7 @@ for name, desc, props, required in [
     ("revision", "Read exact document byte digest.", {"edit":_s("document")}, ["edit"]),
     ("recover", "Resolve prepared publication by document digest; refuses external conflicts.", {"edit":_s("document")}, ["edit"]),
     ("proxy", "Create explicit degraded preview proxy; originals for finals/eval.", {"file":_s("original"),"max_side":{"type":"integer","minimum":2},"cache":_s("optional cache")}, ["file","max_side"]),
-    ("interchange", "Export strict source-linked OTIO subset; unsupported losses refuse.", {"edit":_s("Zoetro edit"),"out":_s("new OTIO path")}, ["edit","out"]),
+    ("interchange", "Export strict source-linked OTIO subset; unsupported losses refuse.", {"edit":_s("cutctl edit"),"out":_s("new OTIO path")}, ["edit","out"]),
     ("execute", "Independent FFmpeg executor of original-source OTIO ranges.", {"edit":_s("source-linked OTIO"),"out":_s("new MP4 path")}, ["edit","out"]),
     ("capabilities", "Conservative experimental operation capabilities.", {}, []),
 ]:
@@ -169,8 +189,16 @@ for action in ("status","cancel","result"):
 
 # Discovery and inline request shape share the exact runtime registry.
 from . import operation_registry
-TOOLS['studio_apply_batch']=("Guarded v0.2 profiles. Visual: "+'; '.join(operation_registry.CONDITIONS)+". Editorial: "+'; '.join(operation_registry.editorial.CONDITIONS)+". Grade keyframes: "+'; '.join(operation_registry.keyframes.CONDITIONS)+". Semantic edits: "+'; '.join(operation_registry.WRAPPER_CONDITIONS)+". Dissolve boundaries: "+'; '.join(operation_registry.boundary_edits.CONDITIONS)+". Sampled retiming: "+'; '.join(operation_registry.retiming.CONDITIONS),
-    {'edit':_s('Studio document inside workspace'),'batch':operation_registry.schema(),'dry_run':{'type':'boolean'}},['edit','batch'])
+# The full operation schema is about 52 KB; list a small envelope and serve the rest on demand.
+BATCH_ENVELOPE={'type':'object','required':['schema','base_revision','ops'],
+    'description':'Call operation_schema for the exact op shapes. Wrong ops come back with error_path, allowed values and an example fix.',
+    'properties':{'schema':{'const':operation_registry.VERSION},
+                  'base_revision':{'type':'string','description':'revision digest from check or the last apply'},
+                  'ops':{'type':'array','minItems':1,'items':{'type':'object','required':['op']}}}}
+TOOLS['studio_apply_batch']=("Apply guarded edit operations atomically; dry_run previews without writing. "
+    "Undo is byte-exact; open KEEP notes and unanswered questions block edits.",
+    {'edit':_s('edit.json inside the workspace'),'batch':BATCH_ENVELOPE,'dry_run':{'type':'boolean'},
+     'include_preview':{'type':'boolean','description':'also return the whole edited document'}},['edit','batch'])
 TOOLS['studio_operation_schema']=("Read the complete registered operation schema and per-profile support conditions.",{},[])
 
 TOOLS['studio_match_grade']=("Deterministic pinned RGB PNG shot-match proposal; needs human review, never applies an edit.",
@@ -197,10 +225,7 @@ def _args(name, a):
         out=['scopes']
         for key in ('out','start','duration','fps','max_side','assume_bt709','role'):
             if a.get(key) is not None:out+=['--'+key.replace('_','-'),str(a[key])]
-        if a.get('install_assets'):
-            if a.get('file') or a.get('words') or a.get('asr')=='whisper':raise ValueError('Asset activation cannot combine with file/words/whisper')
-            return out+['--install-assets']
-        if not a.get('file'):raise ValueError('Transcription requires file, or explicit install_assets')
+        if not a.get('file') or not a.get('out'):raise ValueError('scopes requires file and out')
         return out+['--',a['file']]
     if cmd in ('sound_events','sound_events_score'):
         from pathlib import Path
@@ -291,7 +316,7 @@ def _args(name, a):
             if a.get(key) is not None:
                 out += ["--" + key, str(a[key])]
         if a.get("reply"):
-            out += ["--reply", a["reply"]]
+            out += ["--reply=" + a["reply"]]
         if a.get("all"):
             out += ["--all"]
         for key in ("json", "agent_json", "brief"):
@@ -299,14 +324,14 @@ def _args(name, a):
                 out += ["--" + key.replace("_", "-")]
         return out
     if cmd == "say":
-        return ["say", a["edit"], a["text"]] + (["--ask"] if a.get("ask") else []) + \
-            (["--note", str(a["note"])] if a.get("note") is not None else [])
+        return ["say"] + (["--ask"] if a.get("ask") else []) + \
+            (["--note", str(a["note"])] if a.get("note") is not None else []) + ["--", a["edit"], a["text"]]
     if cmd == "sounds":
-        out = ["sounds"] + ([a["query"]] if a.get("query") else [])
+        out = ["sounds"]
         for key in ("audition", "names", "key"):
             if a.get(key):
-                out += ["--" + key, str(a[key])]
-        return out
+                out += ["--" + key + "=" + str(a[key])]
+        return out + (["--", a["query"]] if a.get("query") else [])
     if cmd in ("deliver", "song"):
         out = [cmd, a["file"], "--out", a["out"]]
         for key in ("whatsapp_mb", "cover_frame", "bpm", "anchor", "beats_per_bar"):
@@ -335,7 +360,7 @@ def _args(name, a):
             out += ["--scale", str(a["scale"])]
         for key in ("stills", "shots", "note"):
             if a.get(key) is not None:
-                out += ["--" + key, a[key]]
+                out += ["--" + key + "=" + str(a[key])]
         if a.get("draft"):
             out += ["--draft"]
         if a.get("graph"):out += ["--graph"]
@@ -376,7 +401,7 @@ def _args(name, a):
             return ["resolve", "--otio-handoff", a["otio_handoff"], "--", a["edit"]]
         if not a.get("video"):
             raise ValueError("Supply video for baked handoff or otio_handoff for offline handoff")
-        return ["resolve", a["edit"], "--video", a["video"]] + (["--name", a["name"]] if a.get("name") else [])
+        return ["resolve", "--video", a["video"]] + (["--name=" + a["name"]] if a.get("name") else []) + ["--", a["edit"]]
     if cmd == "gfx":
         out = ["gfx", a["tsx"], "--out", a["out"]]
         for key in ("edit", "size", "fps", "frames", "composition"):
@@ -389,22 +414,35 @@ def _args(name, a):
 
 
 def _registry_name(name):
-    if isinstance(name, str) and name.startswith(PRIMARY_PREFIX):
-        return LEGACY_PREFIX + name[len(PRIMARY_PREFIX):]
+    if isinstance(name, str):
+        for prefix in (PRIMARY_PREFIX,) + OLD_PREFIXES:
+            if name.startswith(prefix):
+                return LEGACY_PREFIX + name[len(prefix):]
     return name
 
 
-def _listed_tools(*, confined):
-    primary, aliases = [], []
-    for name, (description, properties, required) in TOOLS.items():
-        if name == "studio_gfx" and confined:
+def selection(full=False, packs=()):
+    """Short tool names to list: the core loop, plus packs, or everything."""
+    if full:
+        return [name[len(LEGACY_PREFIX):] for name in TOOLS]
+    unknown = sorted(set(packs) - set(PACKS))
+    if unknown:
+        raise ValueError("unknown tool pack %s; choose from %s" % (", ".join(unknown), ", ".join(PACKS)))
+    chosen = list(CORE)
+    for pack in packs:
+        chosen += [name for name in PACKS[pack] if name not in chosen]
+    return chosen
+
+
+def _listed_tools(*, confined, full=True, packs=()):
+    rows = []
+    for short in selection(full, packs):
+        if short == "gfx" and confined:
             continue
-        public_name = PRIMARY_PREFIX + name[len(LEGACY_PREFIX):]
+        description, properties, required = TOOLS[LEGACY_PREFIX + short]
         schema = {"type": "object", "properties": properties, "required": required}
-        primary.append({"name": public_name, "description": description, "inputSchema": schema})
-        aliases.append({"name": name, "inputSchema": schema,
-                        "description": f"Deprecated alias for {public_name}, available in {runtime.VERSION}. {description}"})
-    return primary + aliases
+        rows.append({"name": PRIMARY_PREFIX + short, "description": description, "inputSchema": schema})
+    return rows
 
 
 def call(name, a):
@@ -474,13 +512,16 @@ def call(name, a):
     if name=='studio_operation_schema':return json.dumps(operation_registry.discovery()),False
     if name=='studio_apply_batch':
         from . import ops,diagnostics as D
-        if set(a)-{'edit','batch','dry_run'} or not isinstance(a.get('edit'),str) or type(a.get('dry_run',False)) is not bool:
-            raise ValueError('Expected edit, batch and optional boolean dry_run')
+        if set(a)-{'edit','batch','dry_run','include_preview'} or not isinstance(a.get('edit'),str) or type(a.get('dry_run',False)) is not bool:
+            raise ValueError('Expected edit, batch and optional boolean dry_run / include_preview')
         if not isinstance(a.get('batch'),dict) or a['batch'].get('schema')!=operation_registry.VERSION:
-            raise ValueError('studio_apply_batch requires the registered v0.2 profile')
+            raise ValueError('apply_batch needs batch.schema "%s"; call operation_schema for the op shapes'%operation_registry.VERSION)
         try:data=ops.apply(a['edit'],a['batch'],a.get('dry_run',False))
         except (ValueError,OSError,KeyError,TypeError) as exc:
-            data=D.envelope(a['edit'],findings=[D.finding(getattr(exc,'code','operation.invalid'),str(exc))])
+            finding=D.finding(getattr(exc,'code','operation.invalid'),str(exc))
+            if getattr(exc,'repair',None):finding['repair']=exc.repair
+            data=D.envelope(a['edit'],findings=[finding])
+        if not a.get('include_preview'):data.pop('document_preview',None)  # the whole document is rarely needed
         return json.dumps(data),data['status']=='error'
     if name.startswith("studio_job_"):
         from . import jobs
@@ -506,7 +547,14 @@ def call(name, a):
                 return f.read(), False
         with open(os.path.join(HERE, "AGENTS.md")) as f:
             return f.read(), False
-    r = subprocess.run([sys.executable,EXE] + _args(name, a or {}), capture_output=True, text=True)
+    try:
+        r = subprocess.run([sys.executable,EXE] + _args(name, a or {}), capture_output=True, text=True, timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        short = name[len(LEGACY_PREFIX):]
+        return json.dumps({"status": "timeout", "tool": PRIMARY_PREFIX + short, "seconds": TIMEOUT,
+                           "message": "Stopped after %g s so the server stays responsive. Run long work as a job: "
+                                      "%sjob_start with command render, critic, perceive or deliver, then poll %sjob_status."
+                                      % (TIMEOUT, PRIMARY_PREFIX, PRIMARY_PREFIX)}), True
     if name=='studio_render' and r.returncode==0:
         receipt=json.loads(r.stdout)
         warnings=[line for line in r.stderr.splitlines() if line.startswith('WARN ')]
@@ -517,7 +565,12 @@ def call(name, a):
     return text[-60000:], r.returncode != 0
 
 
-def serve(inp=sys.stdin, out=sys.stdout):
+def serve(inp=sys.stdin, out=sys.stdout, full=None, packs=None):
+    if full is None:
+        full = os.environ.get("STUDIO_MCP_TOOLS", "") == "full"
+    if packs is None:
+        packs = [p for p in os.environ.get("STUDIO_MCP_PACKS", "").split(",") if p]
+    selection(full, packs)  # refuse an unknown pack before the client connects
     def send(obj):
         out.write(json.dumps(obj) + "\n")
         out.flush()
@@ -538,7 +591,7 @@ def serve(inp=sys.stdin, out=sys.stdout):
                 res = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
                        "serverInfo": {"name": runtime.NAME, "version": runtime.VERSION}}
             elif method == "tools/list":
-                res = {"tools": _listed_tools(confined=workspace.active() is not None)}
+                res = {"tools": _listed_tools(confined=workspace.active() is not None, full=full, packs=packs)}
             elif method == "tools/call":
                 p = msg.get("params", {})
                 if not isinstance(p.get("name"), str) or _registry_name(p["name"]) not in TOOLS:

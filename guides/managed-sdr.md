@@ -17,7 +17,7 @@ and four colour patches.
 
 Source: [W3C colour conversion reference](https://www.w3.org/TR/css-color-4/#color-conversion-code).
 
-## Grade an opaque PNG in a Zoetro edit
+## Grade an opaque PNG in a cutctl edit
 
 Declare the RGB encoding explicitly. Use this as the first effect in
 the shot's `fx` list, covering the whole shot:
@@ -30,12 +30,12 @@ the shot's `fx` list, covering the whole shot:
 The transform decodes the source transfer, applies exposure in linear
 working RGB, converts to BT.709 primaries and clips before encoding
 the BT.709 transfer. The normal video encoder writes BT.709 limited-range
-video. Exposure is static within ±4 stops. Use Zoetro check and render,
-or the existing `zoetro_check` and `zoetro_render` MCP tools.
+video. Exposure is static within ±4 stops. Use cutctl check and render,
+or the existing `cutctl_check` and `cutctl_render` MCP tools.
 
 The input is one opaque RGB PNG up to 16 MiB and 2,073,600 pixels.
 ICC, conflicting colour metadata, alpha and animated PNG inputs refuse.
-The declaration establishes the source assumption. Zoetro's usual crop
+The declaration establishes the source assumption. cutctl's usual crop
 and resize happen before this grade. Video ingest, pixel-wide colour
 management for overlays, P3 exports and HDR remain outside this effect.
 

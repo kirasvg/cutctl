@@ -3,9 +3,9 @@ import os
 from pathlib import Path
 import sys
 
-PRODUCT = 'Zoetro'
+PRODUCT = 'cutctl'
 NAME = PRODUCT.lower()
-VERSION='0.1.1'
+VERSION='0.2.0'
 ROOT=Path(__file__).resolve().parent.parent
 
 

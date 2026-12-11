@@ -17,7 +17,7 @@ from a unit square to decoded pixel coordinates, with the independent
 center residual. The tracker drops a transform for ambiguous markers,
 inverted geometry, excess motion or a center residual above 2.5 px.
 After loss it needs an explicitly selected re-anchor frame that passes
-the same tests. For MCP, call `zoetro_track_plane` with `file` and optional
+the same tests. For MCP, call `cutctl_track_plane` with `file` and optional
 `reanchor` frame indices, then save and hash the returned JSON. The
 standalone tracker still works.
 

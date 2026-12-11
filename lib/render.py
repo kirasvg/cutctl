@@ -265,10 +265,10 @@ def _mattes_legacy(s, E, W, H, g0, tmp, tool=None):
             digest.update(f.read())
     cache = os.path.join(E.get("_edit_dir") or tmp, ".studio-cache", "matte_" + digest.hexdigest()[:20])
     wanted = [os.path.basename(p).replace(".jpg", ".png") for p in names]
-    import fcntl
+    from . import fsutil
     os.makedirs(os.path.dirname(cache), exist_ok=True)
     with open(cache + ".lock", "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        fsutil.lock(lock)
         hit = False
         if os.path.isdir(cache):
             try:

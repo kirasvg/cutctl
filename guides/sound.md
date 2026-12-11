@@ -91,7 +91,7 @@ for weight.
 ## Music edits
 
 Use `studio song FILE --out song.json` to map the music locally. When Raea or its
-beat model is unavailable, Zoetro estimates the beat grid and labels sections by measured
+beat model is unavailable, cutctl estimates the beat grid and labels sections by measured
 bar energy. Supply `--anchor` and `--bpm` for a known fixed grid. Under `audio.music.edit`,
 use `map` or `source_anchor_s` and `source_bpm`, then
 `"splices":[{"at_bar":0,"in_bar":4,"out_bar":8},{"at_bar":4,"in_bar":12}]`.
@@ -123,12 +123,12 @@ Use `crossfade_s`, `silence` frame ranges and an optional `ending_hit` with `typ
 
 ## Mix checks
 
-The critic measures the mix of every export; with a Zoetro render it also reads the stems
+The critic measures the mix of every export; with a cutctl render it also reads the stems
 (`<video>_stems/`) and the cue times in the sidecar.
 
 | Check | Meaning |
 |---|---|
-| `phone_speaker` | How much level the mix loses through a small phone speaker (little below ~200 Hz), and its share of energy under 80 Hz. A licensed pop track measured 8.3 dB and 25%; Zoetro's demo measured 13 dB and 58% before any fix. WARN over `mix_phone_drop_db` (default 9). |
+| `phone_speaker` | How much level the mix loses through a small phone speaker (little below ~200 Hz), and its share of energy under 80 Hz. A licensed pop track measured 8.3 dB and 25%; cutctl's demo measured 13 dB and 58% before any fix. WARN over `mix_phone_drop_db` (default 9). |
 | `spectral_balance` | Octave levels and their slope from 125 Hz to 8 kHz in dB/octave. WARN outside `mix_tilt_db_oct` (default -7 to -1). |
 | `stereo` | Left/right correlation and level lost in mono. WARN when channels cancel; INFO when the mix is essentially mono. |
 | `voice_clarity` | With a location stem that sounds like speech: how far it sits over score and effects in the speech band (300-3400 Hz). WARN under `mix_voice_margin_db` (default 6). |
@@ -157,7 +157,7 @@ profile evidence retain the critic's hype fallback. Never infer human approval f
 ```
 
 Analysis is explicit and opt-in; it does not change perceive/render defaults or edits.
-MCP exposes `zoetro_sound_events` and `zoetro_sound_events_score`. The native helper
+MCP exposes `cutctl_sound_events` and `cutctl_sound_events_score`. The native helper
 builds locally with existing swiftc/SoundAnalysis; it requests no asset installation,
 model download, microphone access or network service. NonmacOS can score saved reports;
 native analysis refuses clearly. Choose new report/template output paths.
@@ -324,7 +324,7 @@ The opt-in cleanup effects are `{"type":"deesser","intensity":0.35}` and
 `{"type":"denoise","reduction_db":9,"noise_floor_db":-42,"smoothing_bins":4}`.
 De-esser controls are normalized 0–1, not Hertz or measured dB. The bounded
 FFT profile uses a static white-noise floor with mean channel linking.
-It allows one FFT denoiser per bus. Zoetro probes the local filter delay,
+It allows one FFT denoiser per bus. cutctl probes the local filter delay,
 pads zeros at the end and trims 1,200 samples at the start. A mismatched
 probe or a changed output length refuses processing. It does not extend
 render duration. Clip edges may still have filtering artifacts.
@@ -337,7 +337,7 @@ Synthetic impulse and tone tests establish timing and band selectivity.
 
 ### Blind audition through production FFT denoise
 
-Provide a clean reference and a fresh destination. Zoetro uses the first
+Provide a clean reference and a fresh destination. cutctl uses the first
 eight seconds at most, adds repeatable white noise, and passes the noisy
 clip through the actual location-bus denoiser with latency compensation.
 
@@ -349,5 +349,5 @@ Listen to both matched WAVs before opening `reveal.json`. The measurement
 receipt reports alignment, sample count and SI-SDR against the clean input.
 This fixture measures performance against synthetic white noise. Use a
 separate listening comparison for consonant clarity, timbre and real-world
-noise. For MCP, call `zoetro_speech_cleanup_audition` with `file` and `out`.
+noise. For MCP, call `cutctl_speech_cleanup_audition` with `file` and `out`.
 It does not edit the source or add cleanup to any edit automatically.

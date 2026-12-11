@@ -76,6 +76,167 @@ def matches(value,schema):
     raise Invalid('Unimplemented registry schema vocabulary: '+str(schema))
 
 
+def _alternatives(schema):
+    """Flatten nested oneOf/anyOf into the concrete alternatives."""
+    if 'oneOf' in schema or 'anyOf' in schema:
+        return [leaf for alt in schema.get('oneOf',schema.get('anyOf')) for leaf in _alternatives(alt)]
+    return [schema]
+
+
+def _consts(schema):
+    return {k:v['const'] for k,v in schema.get('properties',{}).items() if isinstance(v,dict) and 'const' in v}
+
+
+_UNSET=object()
+
+
+def _example(schema,got=_UNSET):
+    """A small valid value for a schema, close to what was sent when possible."""
+    if got is not _UNSET and matches(got,schema):return got
+    if 'const' in schema:return schema['const']
+    if 'enum' in schema:return schema['enum'][0]
+    alts=_alternatives(schema) if ('oneOf' in schema or 'anyOf' in schema) else None
+    if alts:
+        if isinstance(got,dict):
+            fitting=[a for a in alts if _consts(a) and all(got.get(k)==v for k,v in _consts(a).items())]
+            if fitting:return _example(fitting[0],got)
+        return _example(alts[0])
+    kind=schema.get('type')
+    if kind in ('number','integer'):
+        lo,hi=schema.get('minimum',0),schema.get('maximum',max(schema.get('minimum',0),1))
+        if type(got) in (int,float) and math.isfinite(got):return min(max(got,lo),hi)
+        return lo if lo!=-math.inf else 0
+    if kind=='string':
+        pattern=schema.get('pattern','')
+        if pattern.startswith('^#'):return '#ffffff'
+        if pattern.startswith('^sha256'):return 'sha256:<revision from check>'
+        if pattern:return '<id>'
+        return 'text'
+    if kind=='array':
+        item=schema.get('items',{})
+        return [_example(item) for _ in range(max(schema.get('minItems',0),1 if schema.get('minItems') else 0))]
+    if kind=='object':
+        props=schema.get('properties',{})
+        source=got if isinstance(got,dict) else {}
+        out={k:_example(props[k],v) for k,v in source.items() if k in props}
+        if schema.get('additionalProperties') is not False:
+            out.update({k:v for k,v in source.items() if k not in props})
+        out.update({k:_example(props.get(k,{})) for k in schema.get('required',[]) if k not in out})
+        if schema.get('minProperties') and not out and props:
+            k=next(iter(props));out[k]=_example(props[k])
+        return out
+    if kind=='null':return None
+    return None
+
+
+def _summary(schema):
+    keep={k:schema[k] for k in ('type','enum','const','minimum','maximum','minLength','maxLength','minItems','maxItems','pattern') if k in schema}
+    return keep or None
+
+
+def _closest(got,allowed):
+    import difflib
+    if not isinstance(got,str):return None
+    near=difflib.get_close_matches(got.lower(),[str(x) for x in allowed],n=1,cutoff=0.6)
+    return near[0] if near else None
+
+
+def explain(value,schema,path=''):
+    """First reason value fails schema, as a repair payload a small model can act on; None if valid.
+
+    oneOf alternatives are narrowed by their const discriminators (op, field, type) before
+    descending, so the error names the leaf that is wrong, not the whole batch.
+    """
+    if matches(value,schema):return None
+    alts=_alternatives(schema)
+    if len(alts)>1:
+        if isinstance(value,dict):
+            for key in list(value)+sorted({k for a in alts for k in _consts(a)}):
+                keyed=[a for a in alts if key in _consts(a)]
+                if len(keyed)!=len(alts):continue
+                narrowed=[a for a in alts if _consts(a)[key]==value.get(key)]
+                if not narrowed:
+                    allowed=sorted({_consts(a)[key] for a in alts},key=str)
+                    found={'error_path':path+'.'+key if path else key,'got':value.get(key),
+                           'reason':'missing' if key not in value else 'value not in allowed set','allowed':allowed}
+                    near=_closest(value.get(key),allowed)
+                    if near:found['did_you_mean']=near
+                    return found
+                alts=narrowed
+                if len(alts)==1:break
+        found=[r for r in (explain(value,a,path) for a in alts) if r]
+        if not found:
+            return {'error_path':path or '$','got':value,'reason':'matches more than one alternative; add the distinguishing field'}
+        best=max(found,key=lambda r:len(r['error_path']))
+        if len(alts)==1 or len(found)==1:return best
+        return dict(best,note='%d alternatives fit this shape; this is the closest'%len(alts))
+    schema=alts[0]
+    here=path or '$'
+    if 'const' in schema:
+        return {'error_path':here,'got':value,'reason':'must equal the constant','allowed':[schema['const']]}
+    if 'enum' in schema and value not in schema['enum']:
+        found={'error_path':here,'got':value,'reason':'value not in allowed set','allowed':list(schema['enum'])}
+        near=_closest(value,schema['enum'])
+        if near:found['did_you_mean']=near
+        return found
+    kind=schema.get('type')
+    names={'object':dict,'array':list,'string':str}
+    if kind in names and not isinstance(value,names[kind]) or kind in ('number','integer') and (type(value) not in (int,float) or kind=='integer' and type(value) is not int):
+        return {'error_path':here,'got':value,'reason':'expected '+kind,'expected':_summary(schema)}
+    if kind=='object':
+        props=schema.get('properties',{})
+        for key in schema.get('required',[]):
+            if key not in value:
+                return {'error_path':(path+'.' if path else '')+key,'got':None,'reason':'required field missing','expected':_summary(props.get(key,{})),'example':_example(props.get(key,{}))}
+        if schema.get('additionalProperties') is False:
+            extra=sorted(set(value)-set(props))
+            if extra:
+                found={'error_path':(path+'.' if path else '')+extra[0],'got':value[extra[0]],'reason':'unknown field','allowed':sorted(props)}
+                near=_closest(extra[0],props)
+                if near:found['did_you_mean']=near
+                return found
+        if len(value)<schema.get('minProperties',0):
+            return {'error_path':here,'got':value,'reason':'needs at least %d field(s)'%schema['minProperties'],'allowed':sorted(props)}
+        for key,item in value.items():
+            if key in props:
+                found=explain(item,props[key],(path+'.' if path else '')+key)
+                if found:return found
+    if kind=='array':
+        if not schema.get('minItems',0)<=len(value)<=schema.get('maxItems',10**9):
+            return {'error_path':here,'got':len(value),'reason':'item count out of range','expected':_summary(schema)}
+        for i,item in enumerate(value):
+            found=explain(item,schema.get('items',{}),'%s[%d]'%(path,i))
+            if found:return found
+    if kind=='string':
+        if not schema.get('minLength',0)<=len(value)<=schema.get('maxLength',10**9):
+            return {'error_path':here,'got':value,'reason':'length out of range','expected':_summary(schema)}
+        if 'pattern' in schema:
+            return {'error_path':here,'got':value,'reason':'does not match pattern','expected':_summary(schema)}
+    if kind in ('number','integer'):
+        return {'error_path':here,'got':value,'reason':'out of range' if math.isfinite(value) else 'not finite','expected':_summary(schema)}
+    return {'error_path':here,'got':value,'reason':'does not match','expected':_summary(schema)}
+
+
+def _repair(batch):
+    """explain() for a batch, plus a corrected copy of the failing operation."""
+    found=explain(batch,schema())
+    if not found:return None
+    m=re.match(r'ops\[(\d+)\]',found['error_path'])
+    if m and isinstance(batch,dict) and isinstance(batch.get('ops'),list):
+        index=int(m.group(1));op=copy.deepcopy(batch['ops'][index])
+        alts=[a for a in _alternatives(schema()['properties']['ops']['items'])
+              if isinstance(op,dict) and _consts(a).get('op')==op.get('op')]
+        if found.get('did_you_mean') and found['error_path']=='ops[%d].field'%index:
+            op['field']=found['did_you_mean']
+        if found.get('did_you_mean') and found['error_path']=='ops[%d].op'%index:
+            op['op']=found['did_you_mean']
+            alts=[a for a in _alternatives(schema()['properties']['ops']['items']) if _consts(a).get('op')==op['op']]
+        if isinstance(op,dict) and op.get('field') is not None:
+            alts=[a for a in alts if _consts(a).get('field',op['field'])==op['field']] or alts
+        if alts:found['example_fix']=_example(alts[0],op)
+    return found
+
+
 def operation_schemas():
     leaves={}
     for rules in FIELDS.values():
@@ -208,7 +369,10 @@ def semantic_health():
 def stage(document,batch,feedback,history,path=None):
     """Return an isolated candidate plus explicit changes; validate whole edit later."""
     if 'tempo_map' in document:raise Invalid('tempo_map documents require a verified temporal attachment/protection migration; unsupported')
-    if not matches(batch,schema()):raise Invalid('Batch does not match the registered '+VERSION+' profile')
+    if not matches(batch,schema()):
+        repair=_repair(batch)
+        error=Invalid('Batch does not match the registered %s profile: %s at %s'%(VERSION,repair['reason'],repair['error_path']) if repair else 'Batch does not match the registered '+VERSION+' profile')
+        error.repair=repair;raise error
     if document.get('OTIO_SCHEMA'):raise Invalid('J1 visual profile does not support OTIO')
     families=[op['op'] in editorial.NAMES for op in batch['ops']]
     if any(families) and not all(families):raise Invalid('Mixed visual/editorial batches are unsupported')

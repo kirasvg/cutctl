@@ -103,7 +103,7 @@ cannot audition/commit them. **Do not clear feedback to make an operation pass.*
 A broader protected-range/attachment migration is separate work. No filler/ASR
 or semantic deletion is enabled by this workflow.
 
-CLI, `zoetro_talk_cleanup` MCP, schema/capabilities and doctor expose the same
+CLI, `cutctl_talk_cleanup` MCP, schema/capabilities and doctor expose the same
 bounded workflow. Doctor's fixture health proves range arithmetic only; it is not
 speech-detection precision, real edit quality or human acceptance.
 

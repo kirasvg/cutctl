@@ -7,7 +7,7 @@
 ./studio scopes untagged.mkv --out projects/example/assumed-scopes --assume-bt709 limited
 ```
 
-MCP: `zoetro_scopes` has the same file/out/start/duration/fps/max_side/assume_bt709/role
+MCP: `cutctl_scopes` has the same file/out/start/duration/fps/max_side/assume_bt709/role
 arguments. It returns compact JSON; the fresh output directory contains `report.json`,
 `bins.npz` and `scopes.png`. Existing directories are never overwritten. I/O failure can
 leave partial artifacts in a newly created directory; no success/report is implied.

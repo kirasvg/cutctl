@@ -142,10 +142,14 @@ class EditorialTests(scratch.TestCase):
         self.assertEqual(tree(self.work),before)
     def test_mcp_temporal_dry_run_and_stale_commit(self):
         batch=request(self.path,[{'op':'slip','target':'shot_a','delta':tm(1)}]);before=tree(self.work)
-        message={'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'studio_apply_batch','arguments':{'edit':str(self.path),'batch':batch,'dry_run':True}}}
+        message={'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'studio_apply_batch','arguments':{'edit':str(self.path),'batch':batch,'dry_run':True,'include_preview':True}}}
         wire=subprocess.run(runtime.command()+['mcp','--workspace',str(self.root)],input=json.dumps(message)+'\n',capture_output=True,text=True)
         result=json.loads(wire.stdout)['result'];self.assertFalse(result['isError'],result)
         preview=json.loads(result['content'][0]['text']);self.assertEqual(preview['document_preview']['shots'][0]['in_s'],6/25)
+        del message['params']['arguments']['include_preview']
+        wire=subprocess.run(runtime.command()+['mcp','--workspace',str(self.root)],input=json.dumps(message)+'\n',capture_output=True,text=True)
+        lean=json.loads(json.loads(wire.stdout)['result']['content'][0]['text'])
+        self.assertNotIn('document_preview',lean);self.assertIn('changes',lean)
         self.assertEqual(tree(self.work),before)
         mixed=request(self.path,[{'op':'slip','target':'shot_a','delta':tm(1)},{'op':'set','target':'missing','field':'text','value':'NO'}])
         with self.assertRaisesRegex(ValueError,'Mixed'):ops.apply(self.path,mixed,True)

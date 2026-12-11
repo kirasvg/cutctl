@@ -29,9 +29,8 @@ def run(path, out_dir, profile=None, bpm_hint=None, platform=None, caption_sidec
             evidence = json.load(f)
     # Legacy MP4s without evidence retain the critic CLI hype fallback.
     profile, P, _ = policy.resolve(override=profile or evidence.get("effective_profile") or "hype")
-    if not platform and os.path.exists(side_):
-        with open(side_) as f:
-            platform = json.load(f).get("platform")
+    if not platform:
+        platform = evidence.get("platform")
     if platform:
         from . import platforms
         P["safe_zones"] = platforms.zones(platform)
@@ -175,10 +174,7 @@ def run(path, out_dir, profile=None, bpm_hint=None, platform=None, caption_sidec
 
         from . import mixcheck
         stems = os.path.splitext(path)[0] + "_stems"
-        cues = None
-        if os.path.exists(path + ".studio.json"):
-            with open(path + ".studio.json") as f:
-                cues = json.load(f).get("sfx_cues")
+        cues = evidence.get("sfx_cues") if evidence else None
         mix = mixcheck.measure(path, stems if os.path.isdir(stems) else None, cues)
         stats["mix"] = mix
         mixcheck.checks(mix, P, add)
@@ -313,11 +309,9 @@ def run(path, out_dir, profile=None, bpm_hint=None, platform=None, caption_sidec
             None if ok else "Open with the strongest moment, a sound hit, or a title in the first second.")
 
     # ---- text legibility and faces, from the renderer's sidecar (studio renders only)
-    rc = {}
-    side = path + ".studio.json"
-    if os.path.exists(side):
-        with open(side) as f:
-            rc = json.load(f)
+    rc = evidence
+    side = side_
+    if evidence:
         weak = [t for t in rc.get("text_contrast", []) if t["verdict"] != "PASS"]
         worst = "FAIL" if any(t["verdict"] == "FAIL" for t in weak) else "WARN" if weak else "PASS"
         add("text_contrast", worst, [[t["shot"], t["layer"], t["low_contrast_outline"]] for t in weak],

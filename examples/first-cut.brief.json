@@ -1,6 +1,6 @@
 {
-  "purpose": "Show a complete generated Zoetro edit with readable type and an intentional cut.",
-  "audience": "Editors learning the local Zoetro workflow",
+  "purpose": "Show a complete generated cutctl edit with readable type and an intentional cut.",
+  "audience": "Editors learning the local cutctl workflow",
   "platform": "1:1",
   "tone": "Quiet and precise",
   "length_s": 3,

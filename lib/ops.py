@@ -7,7 +7,6 @@ Advisory locks serialize cooperating writers; external editors must honor them t
 import base64
 import contextlib
 import copy
-import fcntl
 import json
 import math
 import os
@@ -80,7 +79,7 @@ def _locks(path):
     # Notes writers use the same lock; reading the store here does not rewrite it.
     store, _ = notes.paths(path)
     with open(str(path)+'.lock','a') as doc, open(str(store)+'.lock','a') as feedback:
-        fcntl.flock(doc,fcntl.LOCK_EX); fcntl.flock(feedback,fcntl.LOCK_EX)
+        fsutil.lock(doc); fsutil.lock(feedback)
         yield
 
 
@@ -186,7 +185,9 @@ def _candidate_v2(path,raw,batch):
     store,_=notes.paths(path);feedback=json.loads(store.read_bytes()) if store.exists() else {}
     try:
         document,changes=registry.stage(json.loads(raw),batch,feedback,_rows(path),path)
-    except (registry.Invalid,AttributeError,KeyError,TypeError,RecursionError) as exc:raise Refused('operation.invalid',str(exc)) from exc
+    except (registry.Invalid,AttributeError,KeyError,TypeError,RecursionError) as exc:
+        refusal=Refused('operation.invalid',str(exc));refusal.repair=getattr(exc,'repair',None)
+        raise refusal from exc
     try:findings=_validate(path,document)
     except (AttributeError,KeyError,TypeError) as exc:raise Refused('candidate.invalid','Malformed candidate: '+str(exc)) from exc
     from . import editorial
@@ -287,7 +288,7 @@ def capabilities():
                         {'name':'revision-prune-execute','support':'native','conditions':['explicit saved plan revalidation; exclusive cooperating locks; durable per-file intent/progress; resume refuses foreign metadata changes']},
                         {'name':'ids','support':'native','conditions':['explicit migration; no read-time writes']},
                         {'name':'gain','support':'native','conditions':['authored audio.sfx cue ID','finite -96..24 dB','revision and feedback guards']},
-                        {'name':'trim','support':'partial','conditions':['only documents inside the source-linked v0 subset: sequential cuts with original sources, no layers, fx, post, transitions, bpm, captions, recipes, retiming or synthesized SFX','integer CFR, forward speed 1, ripple:true, no dependent cues','other Zoetro edits refuse with a diagnostic; see protocol/ILLUSTRATIVE.md']},
+                        {'name':'trim','support':'partial','conditions':['only documents inside the source-linked v0 subset: sequential cuts with original sources, no layers, fx, post, transitions, bpm, captions, recipes, retiming or synthesized SFX','integer CFR, forward speed 1, ripple:true, no dependent cues','other cutctl edits refuse with a diagnostic; see protocol/ILLUSTRATIVE.md']},
                         {'name':'person-verdicts','support':'partial','conditions':['review surface only; scoped append-only records; fresh digest submission guards; no CLI/MCP writer; not human authentication or a critic override']},
                         {'name':'resolve-export','support':'baked','conditions':['rendered shots; effects are not native nodes']},
                         {'name':'arbitrary-patch','support':'unsupported','conditions':[]}]+registry.capability_rows(),

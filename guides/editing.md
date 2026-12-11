@@ -20,7 +20,7 @@ towards, which describes rhythm but doesn't predict quality).
 ### Director's review (do this before handing over)
 
 Walter Murch ranks what makes a cut work: emotion 51%, story 23%, rhythm 10%, eye trace 7%,
-2D screen plane 5%, 3D space 3%. Zoetro measures the bottom four; you judge the top two.
+2D screen plane 5%, 3D space 3%. cutctl measures the bottom four; you judge the top two.
 For each section of the edit, write one line each:
 1. **Emotion:** what should the viewer feel here, and does this shot order make them feel it?
 2. **Story:** what new information or joke does each shot add? Cut any that add nothing.

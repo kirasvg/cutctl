@@ -1,7 +1,7 @@
 # Cut-only OTIO import
 
 `studio import-otio input.otio --out new-bundle --width 1080 --height 1920 --fps 25`
-imports a deliberately small, flat OTIO JSON subset. `zoetro_import_otio` exposes the
+imports a deliberately small, flat OTIO JSON subset. `cutctl_import_otio` exposes the
 same arguments over MCP. No OTIO Python package or application connection is needed.
 Use a new directory; existing directories (including empty ones) are refused.
 
@@ -27,11 +27,11 @@ at its absolute local path, not copied; move/relink deliberately before moving a
   **Nonzero audio source offsets refuse**; the current file-cue adapter cannot preserve
   them. Use a deliberately prepared PCM selection, not an importer that resets an offset.
 - Foreign audio needs **both** `--audio-policy clip_fades --target-lufs -20` (choose an
-  explicit target). Zoetro applies its existing 12 ms cue-edge fades and loudness master.
+  explicit target). cutctl applies its existing 12 ms cue-edge fades and loudness master.
   The report calls this a conversion, not sample-identical NLE audio. Picture-only imports
   default to -20 LUFS for the silent bus.
 - Names and descriptive `comment`/`description` metadata are retained in the manifest.
-  Duplicate cut names get readable suffixes in Zoetro; IDs derive deterministically from
+  Duplicate cut names get readable suffixes in cutctl; IDs derive deterministically from
   input bytes and object pointers. Unknown metadata/fields, effects, markers, transitions,
   disabled objects, nesting, Video gaps, stack/track trims and remote URLs refuse.
 - Limits: 4 MiB JSON, 128 picture clips, 120 s per source/timeline, 2 GiB per file;
@@ -51,8 +51,8 @@ or MCP call returns a partial inventory with `inventory_complete: false` and the
 pointer, and creates no bundle for input/validation refusals. It does not pretend to list
 all later unsupported objects after the first failure.
 
-Import checks the semantic signature through Zoetro reconstruction and canonical OTIO
-reparse, then validates the Zoetro candidate. That proves this subset's model round trip;
+Import checks the semantic signature through cutctl reconstruction and canonical OTIO
+reparse, then validates the cutctl candidate. That proves this subset's model round trip;
 it does **not** prove Resolve/Premiere/FCP or another editor imports, displays, mixes or
 saves it correctly. External-editor round trips remain `unverified`.
 
@@ -72,7 +72,7 @@ The normal `studio import-otio` command also accepts an independently authored
 transition must be `SMPTE_Dissolve`, with exact zero `in_offset` and 1–48 exact
 whole frames of `out_offset`. The incoming shot and verified outgoing source
 handle must both cover that interval. The timeline duration and clip starts
-stay fixed. Zoetro's existing dissolve blends at weights
+stay fixed. cutctl's existing dissolve blends at weights
 `(i+1)/(n+1)` during the first `n` incoming frames. The receipt describes the
 blend conversion. External editors may use a different curve or placement.
 
@@ -80,7 +80,7 @@ The output `timeline.otio` uses canonical `oep.otio/0.3`. The existing
 `studio interchange EDIT --out PATH` command exports that profile, and
 `studio import-otio` re-imports it while checking source hashes and ranges.
 Use `studio render` for the dissolve. The independent executor, legacy OTIO
-mutations, and legacy Zoetro ripple trim refuse the dissolve profile.
+mutations, and legacy cutctl ripple trim refuse the dissolve profile.
 Round trips through external editors have not been verified.
 
 ### Claude on host: native import check for C1

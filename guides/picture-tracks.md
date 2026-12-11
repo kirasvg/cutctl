@@ -1,6 +1,6 @@
 # Two picture tracks
 
-Use `studio.picture-tracks/1` as the root of an `edit.json`. Zoetro compiles
+Use `studio.picture-tracks/1` as the root of an `edit.json`. cutctl compiles
 the tracks in memory when opening the edit. Edit the input clip or gap and run
 the same commands again. Check JSON and render sidecars map generated shot spans
 to input item IDs and source frames.
@@ -34,7 +34,7 @@ and use the regular render and critic workflow.
 ./studio critic stack-draft.mp4 --out stack-critic
 ```
 
-The same document works with `zoetro_check` and `zoetro_render` over MCP. Use
+The same document works with `cutctl_check` and `cutctl_render` over MCP. Use
 `studio schema`, `studio catalog`, and `studio capabilities` for discovery.
 The optional standalone compiler can still write a new shot-based derivative:
 `python3 tools/compose_tracks.py stack.edit.json --out flat.edit.json`.
@@ -42,7 +42,7 @@ The optional standalone compiler can still write a new shot-based derivative:
 Track order is lower then upper. Each track explicitly covers the project
 with positive-length half-open clip and gap ranges. A gap shows the lower
 track, and two gaps show opaque black. The upper track uses static whole-frame
-opacity and Zoetro's existing panel blend in decoded, nonlinear RGB. For
+opacity and cutctl's existing panel blend in decoded, nonlinear RGB. For
 example, half opacity blends each channel as 0.5 times the lower value plus
 0.5 times the upper value. The compiler splits at the union of track
 boundaries and advances each clip's source offset across those splits.

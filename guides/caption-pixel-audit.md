@@ -1,6 +1,6 @@
 # Rendered caption audit
 
-Pair a Zoetro render with its original caption sidecar explicitly:
+Pair a cutctl render with its original caption sidecar explicitly:
 
 ```sh
 ./studio critic preview.mp4 --out critic --caption-pixel-audit preview.mp4.studio.json
@@ -16,7 +16,7 @@ not establish reading time, intelligibility, contrast, or caption placement.
 
 Look for `caption_pixel_audit` in `report.json` or add `--json` to print the
 diagnostic envelope. The Markdown report summarizes the counts. The audit
-has no effect on the critic verdict. For MCP, call `zoetro_critic` with
+has no effect on the critic verdict. For MCP, call `cutctl_critic` with
 `file`, `out`, `caption_pixel_audit` (the explicit sidecar path), and
 `json: true`. The original standalone tool remains available.
 

@@ -1,24 +1,33 @@
 """Small dependency-free PEP 517 backend for this single pure-Python distribution.
 
 Explicit files only: no personal footage/projects, helper binaries, caches or collab.
-Archives carry the Zoetro distribution name and bundled license notice.
+The version comes from pyproject.toml so the two can never disagree.
 """
 import base64
 import csv
 import hashlib
 import io
 from pathlib import Path
+import re
 import tarfile
 import zipfile
 
 ROOT=Path(__file__).resolve().parent
-NAME='zoetro';VERSION='0.1.1';DIST=NAME+'-'+VERSION;INFO=DIST+'.dist-info'
+_PROJECT=(ROOT/'pyproject.toml').read_text()
+NAME=re.search(r'(?m)^name = "([^"]+)"',_PROJECT).group(1)
+VERSION=re.search(r'(?m)^version = "([^"]+)"',_PROJECT).group(1)
+DIST=NAME+'-'+VERSION;INFO=DIST+'.dist-info'
+URL='https://github.com/kirasvg/cutctl'
+CLASSIFIERS=('Development Status :: 3 - Alpha','Environment :: Console','Intended Audience :: Developers',
+             'License :: OSI Approved :: Apache Software License','Operating System :: MacOS',
+             'Operating System :: POSIX :: Linux','Programming Language :: Python :: 3',
+             'Topic :: Multimedia :: Video :: Non-Linear Editor','Topic :: Multimedia :: Sound/Audio')
 
 
 def assets():
     patterns=['web/*.html','guides/*.md','profiles/*.json','*.schema.json','fonts/*.ttf','fonts/*.txt','fonts/hershey/*',
               'protocol/*.md','protocol/fixtures/*.json','protocol/fixtures/asr/*','protocol/fixtures/native/*','recipes/*.md','sounds/README.md','tools/*.swift','tools/check_oep_spec.py','tools/check_asr.py','tools/compare_asr.py','tools/compose_tracks.py','tools/index_observations.py','tools/check_public_tree.py','tools/public-tree-policy.json','bench/tasks/*.json','vendor/gl-transitions/*',
-              'requirements/visual-search-macos-arm64-py312.txt']
+              'requirements/visual-search-macos-arm64-py312.txt','examples/first-cut.*.json','examples/demo.*.json']
     found={ROOT/'AGENTS.md',ROOT/'README.md',ROOT/'studio',ROOT/'THIRD_PARTY_NOTICES.md'}
     if (ROOT/'LICENSE').is_file():
         found.add(ROOT/'LICENSE')
@@ -35,14 +44,20 @@ def files():
 
 
 def metadata():
-    return (f'Metadata-Version: 2.1\nName: {NAME}\nVersion: {VERSION}\nSummary: Local editing tools for agents\n'
-            'Requires-Python: >=3.9\nRequires-Dist: numpy>=1.23\nRequires-Dist: Pillow>=9\n'
-            'License: Apache-2.0\n\nLocal video editing tools for agents.\n')
+    head=[f'Metadata-Version: 2.1',f'Name: {NAME}',f'Version: {VERSION}',
+          'Summary: Local, deterministic video editing engine and MCP server for AI agents',
+          'License: Apache-2.0',
+          'Keywords: video-editing,mcp,ffmpeg,davinci-resolve,opentimelineio,agents',
+          f'Home-page: {URL}',f'Project-URL: Source, {URL}',f'Project-URL: Issues, {URL}/issues',
+          f'Project-URL: Changelog, {URL}/blob/main/CHANGELOG.md',
+          'Requires-Python: >=3.9','Requires-Dist: numpy>=1.23','Requires-Dist: Pillow>=9',
+          *('Classifier: '+c for c in CLASSIFIERS),'Description-Content-Type: text/markdown']
+    return '\n'.join(head)+'\n\n'+(ROOT/'README.md').read_text()
 
 
 def meta_files():
     return {INFO+'/METADATA':metadata().encode(),INFO+'/WHEEL':b'Wheel-Version: 1.0\nGenerator: studio-local-backend\nRoot-Is-Purelib: true\nTag: py3-none-any\n',
-            INFO+'/entry_points.txt':b'[console_scripts]\nzoetro = studio_runtime:main\nstudio = studio_runtime:main\n'}
+            INFO+'/entry_points.txt':b'[console_scripts]\ncutctl = studio_runtime:main\nzoetro = studio_runtime:main\nstudio = studio_runtime:main\n'}
 
 
 def get_requires_for_build_wheel(config_settings=None):return []
@@ -77,7 +92,7 @@ def build_wheel(wheel_directory,config_settings=None,metadata_directory=None):
 def build_sdist(sdist_directory,config_settings=None):
     directory=Path(sdist_directory);directory.mkdir(parents=True,exist_ok=True);name=DIST+'.tar.gz'
     source={p for p,_ in files()}|{ROOT/'build_backend.py',ROOT/'pyproject.toml'}
-    source.update(ROOT/name for name in ('evals/golden.json','tools/hooks/pre-commit','CLAUDE.md','GEMINI.md','.gitignore'))
+    source.update(ROOT/name for name in ('evals/golden.json','tools/hooks/pre-commit','CLAUDE.md','GEMINI.md','.gitignore','CHANGELOG.md','SECURITY.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md','server.json','mcpb/manifest.json','tools/build_mcpb.py','recipes/README.md'))
     generated_examples=('README.md','first-cut.brief.json','first-cut.concept.json','first-cut.edit.json','demo.brief.json','demo.concept.json','demo.edit.json')
     for name_example in generated_examples:
         example=ROOT/'examples'/name_example

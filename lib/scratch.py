@@ -5,7 +5,6 @@ observe final test results, so tearDown cannot erase evidence before a failure i
 reported. Production benchmark outputs deliberately do not use this helper.
 """
 import atexit
-import fcntl
 import json
 import itertools
 import uuid
@@ -18,6 +17,8 @@ import subprocess
 import tempfile
 import time
 import unittest
+
+from . import fsutil
 
 _STACK=[]
 _OPEN=set()
@@ -55,12 +56,12 @@ def prune_stale(base=None,now=None):
         lock=None
         try:
             info=root.lstat();marker=root/MARKER
-            if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.getuid() or marker.is_symlink() or marker.stat().st_size>4096:continue
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid!=getattr(os,'getuid',lambda:info.st_uid)() or marker.is_symlink() or marker.stat().st_size>4096:continue
             data=json.loads(marker.read_text())
             if data.get('schema')!='studio.owned-scratch/1' or data.get('identity')!=[info.st_dev,info.st_ino] or data.get('unsafe_cleanup'):continue
             if now-max(data.get('created_at',now),data.get('retained_at',0))<86400:continue
             if (root/LEASE).is_symlink():continue
-            lock=(root/LEASE).open('r+');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            lock=(root/LEASE).open('r+');fsutil.lock(lock,blocking=False)
             files,complete=inventory(root)
             if not complete or any(now-p.stat().st_mtime<86400 for _,p in files):result['skipped']+=1;continue
             size=sum(n for n,_ in files);shutil.rmtree(root);result['removed'].append({'path':str(root),'bytes':size})
@@ -94,7 +95,7 @@ class TemporaryDirectory:
         info=Path(self.name).lstat();self.identity=(info.st_dev,info.st_ino)
         self.owner=owner;self.scope=_STACK[-1] if _STACK else None
         self.closed=False;self.reported=False;self.unsafe=False
-        self.lease=open(str(Path(self.name)/LEASE),'a');fcntl.flock(self.lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        self.lease=open(str(Path(self.name)/LEASE),'a');fsutil.lock(self.lease,blocking=False)
         self.record={'schema':'studio.owned-scratch/1','identity':list(self.identity),'nonce':uuid.uuid4().hex,'created_at':time.time()}
         (Path(self.name)/MARKER).write_text(json.dumps(self.record))
         _OPEN.add(self)

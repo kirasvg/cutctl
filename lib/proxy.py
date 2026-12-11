@@ -33,9 +33,8 @@ def build(source,max_side,cache=None,_health=None):
     key=D.digest(json.dumps(params,sort_keys=True).encode()).split(':')[1]
     cache=Path(cache).resolve() if cache else source.parent/'.studio-cache'/'proxies';cache.mkdir(parents=True,exist_ok=True)
     manifest=cache/(key+'.json');video=cache/(key+'.mp4')
-    import fcntl
     with open(str(manifest)+'.lock','a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        fsutil.lock(lock)
         if manifest.is_file():
             try:
                 old=json.loads(manifest.read_text());validate(old,deep=True)

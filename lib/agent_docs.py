@@ -8,6 +8,7 @@ from . import cli, mcp, runtime
 
 
 WORKFLOWS = {
+    "Start": "demo init",
     "Understand footage": (
         "perceive probe sheet transcribe matte visual-observe sound-events sound-events-score "
         "search observation-index suggest teardown palette"
@@ -75,10 +76,11 @@ def primary_tools(*, confined):
 
 
 def inventory_summary(commands, unrestricted, confined):
-    return (f"Zoetro has **{len(commands)} top-level CLI commands** and "
+    return (f"cutctl has **{len(commands)} top-level CLI commands** and "
             f"**{len(unrestricted)} primary MCP tools** "
-            f"(**{len(confined)}** in a workspace). Each primary MCP tool has a "
-            "`studio_*` compatibility alias in 0.1.0.")
+            f"(**{len(confined)}** in a workspace). `cutctl mcp` lists the "
+            f"**{len(mcp.CORE)} core tools** by default; add `--pack NAME` or `--full` for the rest. "
+            "Older `zoetro_*` and `studio_*` names still work when called but are not listed.")
 
 
 def cell(value):

@@ -2,7 +2,7 @@
 
 `./studio review [edit.json or folder ...] [--port 7317] [--open]` serves an editor-style
 page at `http://127.0.0.1:7317/` (this machine only). It needs nothing beyond Python's
-standard library and the files Zoetro already writes.
+standard library and the files cutctl already writes.
 
 ## What the person sees
 
@@ -33,7 +33,7 @@ them. Drag on the picture to mark a region or draw; drag on the timeline to mark
 
 ## The look
 
-Zoetro's review page uses a graphite surround so the picture carries the color.
+cutctl's review page uses a graphite surround so the picture carries the color.
 Orange marks identify the person's notes, drawn regions and playhead. Keep marks
 use a dashed outline. The timeline keeps clip fills neutral and uses quiet hues
 to separate audio stems. The interface uses bundled IBM Plex Sans and Mono, so
@@ -43,7 +43,7 @@ it works offline.
 
 A note is a frame or range of one revision, optionally a region of the picture (fractions
 of the frame), plus text and a kind (picture, sound, text, timing, motion, colour, story,
-other). Zoetro records its context when it is made: every shot it touches with its
+other). cutctl records its context when it is made: every shot it touches with its
 `shots[i]` pointer and the layers on screen (`shots[i].layers[j]`), text the region covers,
 sound cues within half a second (`audio.sfx[k]`), critic warnings and review moments at those
 times, and a still (plus a crop of the region). Strokes drawn on the picture (pen and arrow,
@@ -83,7 +83,7 @@ Keep notes are never resolved by an agent; the person releases them.
 `./studio resolve` puts open notes on the new timeline as markers (red to change, green to
 keep, spanning their range) and into the `.otio`.
 
-MCP: `zoetro_notes` (read, reply, resolve) and `zoetro_say` (`ask: true` for a question).
+MCP: `cutctl_notes` (read, reply, resolve) and `cutctl_say` (`ask: true` for a question).
 
 ## How it stays fast
 
@@ -156,7 +156,7 @@ when a shot can be mapped; inspect those candidates before changing anything.
 Text includes available shot/layer/cue/critic and region context; it cannot establish visual
 or audio correctness. Follow AGENTS.md's still and critic-sheet review and explicitly name
 what the person must verify by eye and ear. The JSON path never opens an image on the
-agent's behalf. MCP `zoetro_notes` accepts `json`, `agent_json`, `brief`, and `all`; its
+agent's behalf. MCP `cutctl_notes` accepts `json`, `agent_json`, `brief`, and `all`; its
 default text output and existing reply/resolve arguments are unchanged.
 
 ## Plan and execute archive retention
@@ -166,7 +166,7 @@ default text output and existing reply/resolve arguments are unchanged.
 ```
 
 This emits a complete `studio.prune.plan/1` JSON plan (`prune.schema.json`), not a
-cleanup operation. MCP exposes `zoetro_prune` with `edit`, optional `keep_last`,
+cleanup operation. MCP exposes `cutctl_prune` with `edit`, optional `keep_last`,
 and required `dry_run: true`. No flag disables note/KEEP/verdict protection.
 Planning deletes nothing. To execute, explicitly save and inspect the complete plan:
 
@@ -177,7 +177,7 @@ Planning deletes nothing. To execute, explicitly save and inspect the complete p
 ```
 
 Execution regenerates the exact plan under exclusive lifetime, feedback and index
-locks, refusing stale files, metadata or retention. `zoetro_prune_execute` accepts
+locks, refusing stale files, metadata or retention. `cutctl_prune_execute` accepts
 `edit` and exactly one of `plan_file` or `resume_id`; it is destructive. The journal
 is beside the edit in `.EDIT_FILENAME.prune/PLAN_HASH/`. Each unlink has durable
 intent and progress; index transitions are journaled as well. Resume only accepts
@@ -263,7 +263,7 @@ target and picture/sound scope. New revisions or changed edit/media become stale
 no verdict transfers to a new render. Exact undo to the same edit and unchanged
 latest media can restore a current match; it does not approve a new artifact.
 
-The server assigns `actor: person` only on this explicit review route; no Zoetro
+The server assigns `actor: person` only on this explicit review route; no cutctl
 CLI/MCP writer or caller-supplied actor exists. This is **local surface provenance**,
 not human authentication: browser automation or direct filesystem edits can imitate
 it. Arbitrary note author strings are not verdict authority. The session identifies

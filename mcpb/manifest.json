@@ -1,0 +1,34 @@
+{
+  "manifest_version": "0.3",
+  "name": "cutctl",
+  "display_name": "cutctl",
+  "version": "0.2.0",
+  "description": "Local, deterministic video editing for agents: guarded edits, undo, QC critic, Resolve handoff",
+  "long_description": "Edit video in a project folder you choose. cutctl measures footage, renders a JSON timeline with sound, checks the export with a critic and opens a browser review page. Everything runs locally. Needs FFmpeg (brew install ffmpeg).",
+  "author": {"name": "cutctl contributors", "url": "https://github.com/kirasvg/cutctl"},
+  "repository": {"type": "git", "url": "https://github.com/kirasvg/cutctl"},
+  "homepage": "https://github.com/kirasvg/cutctl",
+  "license": "Apache-2.0",
+  "server": {
+    "type": "python",
+    "entry_point": "server/studio",
+    "mcp_config": {
+      "command": "python3",
+      "args": ["${__dirname}/server/studio", "--workspace", "${user_config.workspace}", "mcp"],
+      "env": {"PYTHONPATH": "${__dirname}/server/deps"}
+    }
+  },
+  "user_config": {
+    "workspace": {
+      "type": "directory",
+      "title": "Project folder",
+      "description": "cutctl reads footage and writes edits and renders only inside this folder",
+      "required": true,
+      "default": "${HOME}/Movies/cutctl"
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin"],
+    "runtimes": {"python": ">=3.9,<4.0"}
+  }
+}

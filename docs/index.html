@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cutctl: local video editing for AI agents</title>
+<meta name="description" content="cutctl is a local, deterministic video editing engine and MCP server for AI agents: guarded edits with byte-exact undo, an automated critic, browser review and DaVinci Resolve handoff.">
+<link rel="canonical" href="https://kirasvg.github.io/cutctl/">
+<style>
+:root{--bg:#f7f6f3;--surface:#fff;--text:#1b1b1d;--muted:#5f5f66;--line:rgba(27,27,29,.1);--accent:#c2410c;--code:#efede8}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--surface:#19191c;--text:#ededed;--muted:#a1a1a6;--line:rgba(237,237,237,.09);--accent:#ff7a45;--code:#202024}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:64px 20px 80px}
+h1{font-size:40px;line-height:1.1;font-weight:600;margin:0 0 16px;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:600;margin:48px 0 12px}
+p{margin:0 0 16px;color:var(--muted)}
+p.lead{font-size:19px;color:var(--text)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0 0 16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+ul{padding-left:20px;margin:0 0 16px;color:var(--muted)}
+li{margin:6px 0}
+li strong{color:var(--text);font-weight:600}
+a{color:var(--accent)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--text);background:var(--surface);font-weight:500}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+footer{margin-top:64px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>cutctl</h1>
+<p class="lead">A local video editing engine and MCP server for AI agents. Agents can't watch video, so cutctl gives them measurements, renders a JSON timeline deterministically, and checks the export with a critic before anyone sees it.</p>
+<div class="actions">
+<a class="btn primary" href="https://github.com/kirasvg/cutctl">View on GitHub</a>
+<a class="btn" href="https://github.com/kirasvg/cutctl/blob/main/AGENTS.md">Read the agent guide</a>
+</div>
+
+<h2>Try it</h2>
+<pre>pip install cutctl
+cutctl demo                 # render, critique and review a bundled edit
+cutctl init my-project      # folders, plus the MCP command for your agents</pre>
+<pre>claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project</pre>
+
+<h2>What it does</h2>
+<ul>
+<li><strong>Understands footage:</strong> cuts, motion peaks, people, loudness, beat and speech, plus contact sheets.</li>
+<li><strong>Guarded edits:</strong> atomic operations checked against the revision they were based on, with byte-exact undo.</li>
+<li><strong>A critic on every export:</strong> flashing (WCAG 2.3.1), reading time, text size, contrast, platform safe zones, loudness and pace.</li>
+<li><strong>Review in the browser:</strong> mark frames, leave notes, and lock the moments you love so agents leave them alone.</li>
+<li><strong>Hand off and deliver:</strong> OpenTimelineIO to DaVinci Resolve, and encodes for Reels, TikTok, Shorts, YouTube and a ProRes master.</li>
+</ul>
+
+<h2>Made for any agent</h2>
+<p>The default MCP server lists 14 core tools in about 7 KB of schema, so small local models stay accurate. Refused edits return the failing path, the allowed values and a corrected operation. Long calls stop with a structured timeout instead of hanging.</p>
+
+<footer>Apache-2.0. Runs locally on macOS, with core features on Linux and Windows. No cloud calls, no generated video.</footer>
+</main>
+</body>
+</html>

@@ -177,7 +177,7 @@ It reads the same bytes for hashing and decoding. Example:
   --domain encoded_rgb_v1 > match-proposal.json
 ```
 
-MCP exposes `zoetro_match_grade` with the same five required fields. Workspace
+MCP exposes `cutctl_match_grade` with the same five required fields. Workspace
 confinement checks both paths. The command writes JSON to stdout and never changes
 an edit or applies/accepts its proposal. A numerical candidate returns exit 0 with
 `status: needs-review`; guarded fits return exit 1 with `status: refused` and a null

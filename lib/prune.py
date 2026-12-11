@@ -190,9 +190,7 @@ def _journal(edit,plan_id,create=False):
         if create:
             try:
                 path.mkdir(mode=0o700)
-                fd=os.open(path.parent,os.O_RDONLY)
-                try:os.fsync(fd)
-                finally:os.close(fd)
+                fsutil.fsync_dir(path.parent)
             except FileExistsError:pass
         info=path.lstat()
         if not stat.S_ISDIR(info.st_mode) or path.is_symlink():raise Refused('prune.path','Unsafe prune journal directory')
@@ -268,9 +266,7 @@ def _drive(edit,journal,state,saved):
                 raise Refused('prune.stale','Candidate fingerprint changed: '+str(path))
             state['intent']=i;_persist(journal,state);_checkpoint('before_unlink',i)
             path.unlink()
-            fd=os.open(path.parent,os.O_RDONLY)
-            try:os.fsync(fd)
-            finally:os.close(fd)
+            fsutil.fsync_dir(path.parent)
             _checkpoint('after_unlink',i)
             state['unlink_calls_recorded']+=1
         done[key]=done.get(key,0)+1

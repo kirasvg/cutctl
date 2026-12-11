@@ -9,7 +9,7 @@ Source trims and available ranges use the original ProRes frame clock.
 The receipt binds the edit, named source media and M1 evidence by hash.
 The timeline points to the original files. Keep those files available
 at the recorded paths. The command performs no app or Bridge action. For MCP, call
-`zoetro_resolve` with `edit` and `otio_handoff` (the fresh bundle directory).
+`cutctl_resolve` with `edit` and `otio_handoff` (the fresh bundle directory).
 A confined workspace allows only the offline mode. The standalone compiler
 remains available.
 

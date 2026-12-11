@@ -90,8 +90,9 @@ class J1Tests(scratch.TestCase):
                   {'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'studio_apply_batch','arguments':{'edit':str(self.path),'batch':batch,'dry_run':True}}}]
         p=subprocess.run(runtime.command()+['mcp','--workspace',str(self.root)],input='\n'.join(map(json.dumps,messages))+'\n',capture_output=True,text=True)
         self.assertEqual(p.returncode,0,p.stderr);answers=[json.loads(s)['result'] for s in p.stdout.splitlines()]
-        tool=next(t for t in answers[0]['tools'] if t['name']=='studio_apply_batch')
-        self.assertEqual(tool['inputSchema']['properties']['batch'],schema)
+        tool=next(t for t in answers[0]['tools'] if t['name'].endswith('_apply_batch'))
+        self.assertEqual(tool['inputSchema']['properties']['batch']['properties']['schema'],{'const':registry.VERSION})
+        self.assertLess(len(json.dumps(tool)),4000)  # the full schema is served by operation_schema
         self.assertEqual(json.loads(answers[1]['content'][0]['text']),registry.discovery())
         self.assertFalse(answers[2]['isError'],answers[2]);self.assertEqual(self.path.read_bytes(),self.raw)
         self.assertFalse(Path(str(self.path)+'.history.jsonl').exists())

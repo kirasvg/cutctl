@@ -23,7 +23,7 @@ def run(tmp,check,skip=None):
     import jsonschema
     jsonschema.validate(data,json.loads((runtime.ROOT/'doctor.schema.json').read_text()))
     caps=json.loads(cli('capabilities').stdout)
-    ok &= check('F doctor: schema and shared capabilities',p.returncode==0 and data['product']=='Zoetro' and caps['engine']=='zoetro'
+    ok &= check('F doctor: schema and shared capabilities',p.returncode==0 and data['product']=='cutctl' and caps['engine']=='cutctl'
                 and data['capabilities']==caps['runtime_capabilities'],data['status'])
     original=doctor.shutil.which
     with patch.object(doctor.shutil,'which',side_effect=lambda x:None if x=='ffmpeg' else original(x)),patch.dict(os.environ,STUDIO_CACHE_DIR=str(root/'.studio-cache')):
@@ -89,33 +89,36 @@ def run(tmp,check,skip=None):
         return {'jsonrpc':'2.0','id':mid,'method':method,'params':params}
 
     messages = [request(1,'initialize',protocolVersion='2024-11-05',capabilities={},
-                        clientInfo={'name':'zoetro-selftest','version':'1'}),
+                        clientInfo={'name':'cutctl-selftest','version':'1'}),
                 {'jsonrpc':'2.0','method':'notifications/initialized'},
                 request(2,'tools/list')]
-    for prefix in ('zoetro_', 'studio_'):
+    for prefix in ('cutctl_', 'studio_'):
         messages.append(request(len(messages),'tools/call',name=prefix+'check',
                                 arguments={'edit':str(outside),'json':True}))
         messages.append(request(len(messages),'tools/call',name=prefix+'operation_schema',arguments={}))
     discovery=[]
-    for flags in ([],['--unrestricted']):
+    for flags in (['--full'],['--unrestricted','--full']):
         listed=subprocess.run(runtime.command()+['mcp']+flags,cwd=root,env=noenv,
-                              input=''.join(json.dumps(m)+'\n' for m in (messages[:3] if flags else messages)),
+                              input=''.join(json.dumps(m)+'\n' for m in (messages[:3] if '--unrestricted' in flags else messages)),
                               capture_output=True,text=True,check=True)
         replies={row['id']:row['result'] for row in map(json.loads,listed.stdout.splitlines())}
         tools={item['name']:item for item in replies[2]['tools']}
-        discovery.append(tuple(name in tools for name in ('zoetro_gfx','studio_gfx')))
-        if not flags:
-            canonical = {name.removeprefix('zoetro_'): row for name,row in tools.items() if name.startswith('zoetro_')}
-            legacy = {name.removeprefix('studio_'): row for name,row in tools.items() if name.startswith('studio_')}
-            matching = bool(canonical) and canonical.keys() == legacy.keys() and all(
-                canonical[name]['inputSchema'] == row['inputSchema']
-                and 'Deprecated alias for zoetro_'+name in row['description'] for name,row in legacy.items())
-            ok &= check('F MCP: Zoetro advertises and runs both tool prefixes',
-                        replies[1]['serverInfo']=={'name':'zoetro','version':runtime.VERSION} and matching
-                        and replies[4]==replies[6] and not replies[4]['isError'], '%d tool pairs'%len(canonical))
+        discovery.append(tuple(name in tools for name in ('cutctl_gfx',)))
+        if flags==['--full']:
+            canonical = [name for name in tools if name.startswith('cutctl_')]
+            listed_old = [name for name in tools if not name.startswith('cutctl_')]
+            ok &= check('F MCP: cutctl lists one prefix and still runs the old one',
+                        replies[1]['serverInfo']=={'name':'cutctl','version':runtime.VERSION} and canonical and not listed_old
+                        and replies[4]==replies[6] and not replies[4]['isError'], '%d tools listed'%len(canonical))
             ok &= check('F MCP: confinement defaults to server cwd',
                         all(r['isError'] and 'workspace.escape' in r['content'][0]['text']
                             for r in (replies[3],replies[5])), 'Both prefixes refuse an outside edit')
     ok &= check('F MCP: external adapter discovery requires an unrestricted server',
-                discovery==[(False,False),(True,True)],str(discovery))
+                discovery==[(False,),(True,)],str(discovery))
+    core=subprocess.run(runtime.command()+['mcp'],cwd=root,env=noenv,input=json.dumps(request(1,'tools/list'))+'\n',
+                        capture_output=True,text=True,check=True)
+    names=[t['name'] for t in json.loads(core.stdout)['result']['tools']]
+    from . import mcp
+    ok &= check('F MCP: the default list is the core editing loop',
+                names==[mcp.PRIMARY_PREFIX+n for n in mcp.CORE],'%d core tools'%len(names))
     return ok

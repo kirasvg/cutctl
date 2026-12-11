@@ -1,5 +1,4 @@
 """Explicit experimental VT slow motion, raw bounded transport and verified cache."""
-import fcntl
 from fractions import Fraction
 import json
 import math
@@ -82,7 +81,7 @@ def prepare(path,shot,width,height,fps):
                       'Linear RGBA half processing; RGB8 output clamp/round; no native quality/parity or invented-detail claim.','Native cache hit is not fresh processing health.']}
     with native.heavy_job():
         with (root/(target.name+'.lock')).open('a') as lock:
-            try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            try:fsutil.lock(lock,blocking=False)
             except BlockingIOError:raise native.Busy('VT flow cache request already running; retry after completion')
             if target.is_dir():
                 try:

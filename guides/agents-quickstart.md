@@ -1,8 +1,8 @@
-# Agent quick start (v0.1.1)
+# Agent quick start (v0.2.0)
 
-Zoetro runs locally with Python 3.9+, NumPy, Pillow, FFmpeg and ffprobe. No model
-API, model download or paid service is required for the first edit. Install the private `zoetro` package to use the
-`zoetro` command. Apache-2.0 is the selected licence
+cutctl runs locally with Python 3.9+, NumPy, Pillow, FFmpeg and ffprobe. No model
+API, model download or paid service is required for the first edit. Install the private `cutctl` package to use the
+`cutctl` command. Apache-2.0 is the selected licence
 for a future clean candidate. Bundled third-party notices are in
 `THIRD_PARTY_NOTICES.md` and beside their assets.
 
@@ -18,7 +18,7 @@ pipx install .
 The package installs NumPy 1.23+ and Pillow 9+ if needed. Put FFmpeg and ffprobe
 on `PATH`. The first-edit workflow uses FFmpeg's `libx264` and AAC encoders. If
 the runtime requirements are already present, use the checkout launcher at
-`/path/to/studio/studio` in place of `zoetro` below. The installed `studio` alias
+`/path/to/studio/studio` in place of `cutctl` below. The installed `studio` alias
 also runs the same CLI.
 
 For source development, add `jsonschema` and run `./studio selftest` and
@@ -29,14 +29,14 @@ media fixtures and example projects live in the source checkout.
 Feature-specific dependencies include macOS and Swift for native perception,
 whisper-cli and local weights for Whisper transcription, and the pinned ONNX
 runtime and vision model from the [visual-search guide](visual-search.md) for
-image retrieval. Use `zoetro doctor --json` to check the core requirements, and
+image retrieval. Use `cutctl doctor --json` to check the core requirements, and
 use the feature guide to verify its optional path.
 
 ```sh
-zoetro doctor --json
-zoetro doctor --json --probe
-zoetro capabilities
-zoetro catalog
+cutctl doctor --json
+cutctl doctor --json --probe
+cutctl capabilities
+cutctl catalog
 ```
 
 `doctor` returns 1 for missing/broken core requirements and suggests fixes without
@@ -51,34 +51,34 @@ results do not establish visual quality, readable type, pacing or audible mix.
 ## Connect an agent
 
 <!-- BEGIN GENERATED: discovery-counts -->
-Zoetro has **65 top-level CLI commands** and **58 primary MCP tools** (**57** in a workspace). Each primary MCP tool has a `studio_*` compatibility alias in 0.1.0.
+cutctl has **67 top-level CLI commands** and **58 primary MCP tools** (**57** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
 <!-- END GENERATED: discovery-counts -->
 
 Create an existing project directory. Replace `/absolute/project` and the command
 with real absolute paths. Explicit workspace selection avoids client cwd ambiguity.
-The server uses stdio and opens no port. Call `zoetro_guide` first, then
-`zoetro_doctor`, `zoetro_capabilities` and the relevant topic guide. The
+The server uses stdio and opens no port. Call `cutctl_guide` first, then
+`cutctl_doctor`, `cutctl_capabilities` and the relevant topic guide. The
 `studio_*` MCP names are deprecated aliases for the 0.1.0 release.
 
 Claude Code: merge into project `.mcp.json`:
 
 ```json
-{"mcpServers":{"zoetro":{"type":"stdio","command":"/absolute/bin/zoetro","args":["mcp","--workspace","/absolute/project"]}}}
+{"mcpServers":{"cutctl":{"type":"stdio","command":"/absolute/bin/cutctl","args":["mcp","--workspace","/absolute/project"]}}}
 ```
 
 Codex: merge into `~/.codex/config.toml` (or a trusted project's
 `.codex/config.toml`):
 
 ```toml
-[mcp_servers.zoetro]
-command = "/absolute/bin/zoetro"
+[mcp_servers.cutctl]
+command = "/absolute/bin/cutctl"
 args = ["mcp", "--workspace", "/absolute/project"]
 ```
 
 Gemini CLI: merge into `.gemini/settings.json`:
 
 ```json
-{"mcpServers":{"zoetro":{"command":"/absolute/bin/zoetro","args":["mcp","--workspace","/absolute/project"]}}}
+{"mcpServers":{"cutctl":{"command":"/absolute/bin/cutctl","args":["mcp","--workspace","/absolute/project"]}}}
 ```
 
 Configuration shapes checked against the official [Claude Code MCP docs](https://code.claude.com/docs/en/mcp),
@@ -87,7 +87,7 @@ Configuration shapes checked against the official [Claude Code MCP docs](https:/
 Client-specific approval/trust settings still apply; no client configuration is
 changed by Studio.
 
-Long calls use `zoetro_job_start` with `command` = `render`, `critic`, `perceive`,
+Long calls use `cutctl_job_start` with `command` = `render`, `critic`, `perceive`,
 `deliver` or `bench_verify`, and `arguments` matching that command's tool schema
 (`bench_verify`: `task`, `output`). Example MCP arguments:
 
@@ -95,8 +95,8 @@ Long calls use `zoetro_job_start` with `command` = `render`, `critic`, `perceive
 {"command":"render","arguments":{"edit":"first/task.edit.json","out":"first/export.mp4","draft":true}}
 ```
 
-Save `job_id`. Poll `zoetro_job_status`; fetch `zoetro_job_result` when terminal.
-`zoetro_job_cancel` requests cancellation; if it returns `cancelling`, continue
+Save `job_id`. Poll `cutctl_job_status`; fetch `cutctl_job_result` when terminal.
+`cutctl_job_cancel` requests cancellation; if it returns `cancelling`, continue
 polling. `cancelled` means the worker terminated its child process group. Host
 signal failures are reported, never silently marked cancelled. Jobs survive a
 client/server exit and store complete logs and results in `.studio-jobs/<id>/`.
@@ -108,7 +108,7 @@ signalled after reconnect. There is no automatic cleanup, resume or retry.
 ## First edit using guarded operations
 
 This is a small technical exercise with deterministic generated picture and tone,
-not a creative delivery. Start in any directory, with `zoetro` on PATH. Use a new
+not a creative delivery. Start in any directory, with `cutctl` on PATH. Use a new
 workspace each time; `bench prepare` refuses to overwrite existing work.
 
 ```sh
@@ -116,10 +116,10 @@ WORK=$(mktemp -d /tmp/studio-agent-XXXXXX)
 export STUDIO_WORKSPACE="$WORK"
 export STUDIO_CACHE_DIR="$WORK/.studio-cache"
 cd "$WORK"
-zoetro doctor --json > doctor.json
-zoetro bench prepare cue-gain first
-zoetro ids first/task.edit.json
-zoetro revision first/task.edit.json > revision.json
+cutctl doctor --json > doctor.json
+cutctl bench prepare cue-gain first
+cutctl ids first/task.edit.json
+cutctl revision first/task.edit.json > revision.json
 python3 - <<'PY'
 import json
 from pathlib import Path
@@ -128,10 +128,10 @@ batch = {'schema':'oep.ops/0.1', 'base_revision':revision,
          'ops':[{'op':'gain','target':'cue_tone','gain_db':-12}]}
 Path('gain.json').write_text(json.dumps(batch, indent=2))
 PY
-zoetro apply first/task.edit.json gain.json --dry-run
-zoetro apply first/task.edit.json gain.json
-zoetro check first/task.edit.json --json
-zoetro render first/task.edit.json --stills 0,10 --out first/stills
+cutctl apply first/task.edit.json gain.json --dry-run
+cutctl apply first/task.edit.json gain.json
+cutctl check first/task.edit.json --json
+cutctl render first/task.edit.json --stills 0,10 --out first/stills
 ```
 
 Open **both stills** before rendering. The generated edit has stable IDs already;
@@ -146,7 +146,7 @@ from pathlib import Path
 Path('render.json').write_text(json.dumps({
     'edit':'first/task.edit.json', 'out':'first/export.mp4', 'draft':True}))
 PY
-zoetro jobs start render render.json > job.json
+cutctl jobs start render render.json > job.json
 python3 - <<'PY'
 import hashlib, json, subprocess, time
 from pathlib import Path
@@ -164,8 +164,8 @@ for artifact in json.loads(result.stdout)['artifacts']:
     assert path.stat().st_size == artifact['size_bytes']
     assert hashlib.sha256(path.read_bytes()).hexdigest() == artifact['sha256']
 PY
-zoetro critic first/export.mp4 --out first/critic --profile neutral --json > critic.json
-zoetro bench verify cue-gain first > verification.json
+cutctl critic first/export.mp4 --out first/critic --profile neutral --json > critic.json
+cutctl bench verify cue-gain first > verification.json
 ```
 
 Expect `verification.json` status `ok`. The critic writes `report.json`,
@@ -181,7 +181,7 @@ Local CLI confinement is opt-in with `--workspace DIR` or `STUDIO_WORKSPACE`.
 `mcp` defaults to its cwd as workspace; only explicit `mcp --unrestricted` disables
 it. Relative paths resolve from that root. Asset/output paths, nested JSON/OTIO
 references and symlinks must resolve within the workspace, with read-only access
-to Zoetro package data and `~/.studio/sounds`. Interpreter/libraries and system
+to cutctl package data and `~/.studio/sounds`. Interpreter/libraries and system
 toolchain reads are also necessary. Cache, temporary files and jobs go inside the
 workspace; `STUDIO_CACHE_DIR` must also be inside it. Bundled fonts and absolute
 workspace font files work; arbitrary system font lookup is refused.
@@ -199,7 +199,7 @@ silently retry without the workspace.
 
 ## Disk inventory
 
-`zoetro doctor --json` includes `disk` (`studio.disk/1`); text doctor prints its
+`cutctl doctor --json` includes `disk` (`studio.disk/1`); text doctor prints its
 pass/warning summary. This inventory reads filesystem metadata, not cached media or
 JSON contents. It creates/deletes nothing. Doctor's existing cache-writability
 check still creates an anonymous temporary file, and `--probe` still performs its

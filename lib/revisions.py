@@ -1,7 +1,6 @@
 """Keep numbered renders and matched timecode stills beside a project edit."""
 import contextlib
 import datetime
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -28,10 +27,9 @@ def file_lock(path,exclusive=True,nonblocking=False):
     try:
         info=os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1:raise ValueError('Unsafe revision lock file: '+str(path))
-        mode=fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
-        fcntl.flock(fd,mode|(fcntl.LOCK_NB if nonblocking else 0))
+        fsutil.lock(fd,blocking=not nonblocking,shared=not exclusive)
         try:yield
-        finally:fcntl.flock(fd,fcntl.LOCK_UN)
+        finally:fsutil.unlock(fd)
     finally:os.close(fd)
 
 
@@ -44,7 +42,7 @@ def lifetime(edit,exclusive=False,nonblocking=False):
 @contextlib.contextmanager
 def _records(index):
     with index.with_suffix(".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        fsutil.lock(lock)
         records = json.loads(index.read_text()) if index.exists() else []
         yield records
         with tempfile.NamedTemporaryFile("w", dir=index.parent, delete=False) as stage:

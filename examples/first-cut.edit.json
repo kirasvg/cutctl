@@ -11,7 +11,7 @@
       "frames": 38,
       "background": {"color": "#14273a"},
       "layers": [
-        {"type": "text", "font": "inter", "text": "Zoetro", "fit": 0.62, "color": "#f6eee4", "at": [0.5, 0.42]},
+        {"type": "text", "font": "inter", "text": "cutctl", "fit": 0.62, "color": "#f6eee4", "at": [0.5, 0.42]},
         {"type": "rect", "size": [0.35, 0.027], "color": "#ff9278", "at": {"from": [0.30, 0.59], "to": [0.69, 0.59], "over": 37}}
       ]
     },

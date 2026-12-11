@@ -7,14 +7,14 @@ Use existing P1 run directories, including stopped runs:
 ```
 
 The tool rereads the existing P1 evidence and verifies its consistency. For
-MCP call `zoetro_bench_evidence` with `runs` (one to eight directories)
+MCP call `cutctl_bench_evidence` with `runs` (one to eight directories)
 and optional paired `review_edit` and `artifact`. The standalone tool remains available. The bundle lists process
 exit, automated check status, and qualified success separately. Stopped
 runs remain non-scorable. Agent claims, prompts and filesystem paths are
 excluded. Budgets, freeze hashes and comparison warnings are retained.
 
 Optionally use `--review-edit EDIT --artifact FILE` to attach current
-revision-level Zoetro review decisions after checking the artifact SHA.
+revision-level cutctl review decisions after checking the artifact SHA.
 The P1 verifier does not bind those artifact bytes to a trial, so this
 view stays separate from the scored records. No review is invented from
 an automated pass. A genuine human verdict is still needed for acceptance.
@@ -41,7 +41,7 @@ its decoded source-frame sequence:
 ./studio bench-horizon verify horizon-freeze horizon-work
 ```
 
-For MCP, use `zoetro_bench_horizon_verify` with `freeze`, `work` and optional
+For MCP, use `cutctl_bench_horizon_verify` with `freeze`, `work` and optional
 `checkpoint`. A checkpoint checks the current document and replays its
 guarded journal. Final verification also decodes the export and checks
 sampled channel values at the centre of both frame-ID patches on every

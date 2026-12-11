@@ -18,7 +18,7 @@ This is a preview-only path with independent source and output hashes,
 one active frame per loop, at most 300 frames, and at most 518,400 pixels.
 It uses unmanaged decoded RGB. The explicit `--backend cpu` path uses
 Core Image software with the same native decoder and encoder. For normal
-editing, the existing Zoetro renderer is the fallback. Metal failures
+editing, the existing cutctl renderer is the fallback. Metal failures
 refuse with no partial output. CPU fallback is never implicit.
 
 Claude on host, run with a fresh destination:

@@ -241,7 +241,7 @@ a `check` warning; extend the timeline or change the section and review the endi
 each event's exact beat/time, quarter index, integer sample/nearest frame, kind,
 seed, gain, pan, full/mixed/clipped sample counts, and clock/tail policies. This is
 a schedule/transport measurement, not a judgment that the music fits the picture.
-Successful MCP `zoetro_render` receipts return complete JSON even above 60 KB,
+Successful MCP `cutctl_render` receipts return complete JSON even above 60 KB,
 with CLI check warnings preserved in `cli_warnings`; errors preserve diagnostic stderr. Use paths/normal job receipts when a
 large schedule is unnecessary in the agent's context.
 

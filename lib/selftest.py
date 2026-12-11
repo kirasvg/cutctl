@@ -109,7 +109,7 @@ def _run(tmp):
         skipped.append(name)
         results.append("SKIP %s (%s)" % (name, reason))
 
-    from . import oep_selftest, protocol_selftest, bench_selftest, round_e_selftest, round_f_selftest, round_g_selftest, disk_selftest, prune_selftest, prune_execution_selftest, scratch_selftest, j1_selftest, j4a_selftest, j2a_selftest, j2b1_selftest, j2b2_selftest, j2b3_selftest, j2b4_selftest, k2a_selftest, k2b_selftest, k2c_selftest, k2d_selftest, k5a_selftest, k5b1_selftest, k5b2a_selftest, k5b2b1_selftest, k5b2b2a_selftest, k5b2b2b1_selftest, l1_selftest, i0_selftest, c0_selftest, p1_selftest, i3_selftest, k6_selftest, verdict_selftest, sound_events_selftest, h2_selftest, scopes_selftest, busfx_selftest, colour_tags_selftest, h3_selftest, h4_selftest, i1_selftest, i2_selftest, j3a_selftest, j3b_selftest, j3c_selftest, j3d_selftest, text_validation_selftest
+    from . import oep_selftest, protocol_selftest, bench_selftest, round_e_selftest, round_f_selftest, round_g_selftest, disk_selftest, prune_selftest, prune_execution_selftest, scratch_selftest, j1_selftest, j4a_selftest, j2a_selftest, j2b1_selftest, j2b2_selftest, j2b3_selftest, j2b4_selftest, k2a_selftest, k2b_selftest, k2c_selftest, k2d_selftest, k5a_selftest, k5b1_selftest, k5b2a_selftest, k5b2b1_selftest, k5b2b2a_selftest, k5b2b2b1_selftest, l1_selftest, i0_selftest, c0_selftest, p1_selftest, i3_selftest, k6_selftest, verdict_selftest, sound_events_selftest, h2_selftest, scopes_selftest, busfx_selftest, colour_tags_selftest, h3_selftest, h4_selftest, i1_selftest, i2_selftest, j3a_selftest, j3b_selftest, j3c_selftest, j3d_selftest, text_validation_selftest, agent_surface_selftest
     def grouped(name,runner,*args):
         nonlocal group_active
         group_active=True
@@ -179,6 +179,7 @@ def _run(tmp):
     ok_all &= grouped('j3c_selftest',j3c_selftest.run,check)
     ok_all &= grouped('j3d_selftest',j3d_selftest.run,check)
     ok_all &= grouped('text_validation_selftest',text_validation_selftest.run,check)
+    ok_all &= grouped('agent_surface_selftest',agent_surface_selftest.run,check)
     ok_all &= grouped('colour_tags_selftest',colour_tags_selftest.run,check)
     ok_all &= grouped('scopes_selftest',scopes_selftest.run,check)
     ok_all &= grouped('busfx_selftest',busfx_selftest.run,check)

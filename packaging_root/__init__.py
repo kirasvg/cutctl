@@ -1,5 +1,5 @@
-"""Shared installed runtime for the zoetro and studio commands."""
-__version__ = '0.1.1'
+"""Shared installed runtime for the cutctl, zoetro and studio commands."""
+__version__ = '0.2.0'
 
 
 def main():

@@ -10,7 +10,6 @@ which text boxes the region covers, sound cues nearby, and what the critic said 
 """
 import contextlib
 import datetime
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -38,7 +37,8 @@ def paths(edit):
 def _locked(edit):
     store, _ = paths(edit)
     with open(str(store) + ".lock", "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        from . import fsutil
+        fsutil.lock(lock)
         data = json.loads(store.read_text()) if store.exists() else {"schema": SCHEMA, "notes": []}
         yield data
         from .fsutil import atomic_write

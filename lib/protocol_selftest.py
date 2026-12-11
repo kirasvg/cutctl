@@ -54,7 +54,7 @@ class SpecTests(scratch.TestCase):
         result=ops.capabilities()
         root=Path(__file__).resolve().parents[1]
         schema=json.loads((root/'capabilities.schema.json').read_text())
-        self.assertEqual(result['engine'],'zoetro')
+        self.assertEqual(result['engine'],'cutctl')
         jsonschema.validate(result,schema)
         jsonschema.validate(dict(result,engine='studio'),schema)
         features={f['name']:f for f in result['features']}

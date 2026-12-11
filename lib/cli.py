@@ -367,11 +367,24 @@ def build_parser():
 
     p = sub.add_parser("schema", help="print the JSON Schema for edit.json (generated from the registries)")
     p.add_argument("--kind", choices=("edit", "brief", "concept", "ops"), default="edit")
-    sub.add_parser("mcp", help="run as an MCP server on stdio, so any agent can call studio as tools")
+    p = sub.add_parser("mcp", help="run as an MCP server on stdio, so any agent can call studio as tools")
+    p.add_argument("--full", action="store_true", help="list every tool instead of the core editing loop")
+    p.add_argument("--pack", action="append", default=[], metavar="NAME",
+                   help="add a tool pack (footage, search, shorts, multicam, resolve, finish, ops, bench); repeat or comma-separate")
     p = sub.add_parser("eval", help="regression check: re-render example frames and compare fingerprints")
     p.add_argument("--update", action="store_true", help="accept the current frames as the new golden set")
 
     sub.add_parser("catalog", help="list every effect, layer, sound and key an edit.json can use")
+
+    p = sub.add_parser("demo", help="render, critique and review a bundled example edit in about a minute")
+    p.add_argument("--out", default="cutctl-demo", help="folder for the copied example and its render")
+    p.add_argument("--port", type=int, default=7317)
+    p.add_argument("--no-review", action="store_true", help="stop after the render and critic")
+    p.add_argument("--no-open", action="store_true", help="start the review page without opening a browser")
+
+    p = sub.add_parser("init", help="set up a project folder and print install and MCP registration steps")
+    p.add_argument("path", nargs="?", default=".")
+    p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("review", help="open the editor-style review page: watch agents work, leave notes on frames")
     p.add_argument("paths", nargs="*", help="edit.json files or folders to review (default: this repo)")
@@ -422,7 +435,7 @@ def main(argv=None):
         policy.namespace(a)
         policy.prepare()
     import time
-    quiet = {"multicam","shorts","bench-horizon","bench-evidence","speech-cleanup-audition","track-plane","search","observation-index","translate-captions","verdict-evidence","translation-probe","upscale-probe","bench-apple","bench-hard","import-otio","match-grade", "mcp", "schema", "catalog", "selftest", "eval", "guide", "review", "say", "sounds", "probe", "ids", "apply", "undo", "recover", "revision", "capabilities", "proxy", "interchange", "execute", "bench", "doctor", "jobs", "prune", "flow-probe", "visual-observe", "scopes", "sound-events", "sound-events-score"}
+    quiet = {"demo","init","multicam","shorts","bench-horizon","bench-evidence","speech-cleanup-audition","track-plane","search","observation-index","translate-captions","verdict-evidence","translation-probe","upscale-probe","bench-apple","bench-hard","import-otio","match-grade", "mcp", "schema", "catalog", "selftest", "eval", "guide", "review", "say", "sounds", "probe", "ids", "apply", "undo", "recover", "revision", "capabilities", "proxy", "interchange", "execute", "bench", "doctor", "jobs", "prune", "flow-probe", "visual-observe", "scopes", "sound-events", "sound-events-score"}
     offline_handoff = a.cmd == "resolve" and a.otio_handoff
     motion_teardown = a.cmd == "teardown" and a.motion
     activity.start(None if a.cmd in quiet or offline_handoff or motion_teardown or (a.cmd == "check" and a.json) else activity.folder_for(a), a.cmd,
@@ -555,7 +568,9 @@ def _dispatch(a):
             elif a.cmd == "recover": result = ops.recover(a.edit, getattr(a, "abandon", False))
             else: result = D.check_document(a.edit)
         except (OSError,ValueError,TypeError,KeyError) as exc:
-            result = D.envelope(getattr(a,"edit","."),revision=getattr(exc,"revision",None),findings=[D.finding(getattr(exc,"code","document.invalid"),str(exc))])
+            finding = D.finding(getattr(exc,"code","document.invalid"),str(exc))
+            if getattr(exc,"repair",None): finding["repair"] = exc.repair
+            result = D.envelope(getattr(a,"edit","."),revision=getattr(exc,"revision",None),findings=[finding])
         print(json.dumps(result,indent=1,allow_nan=False))
         return 1 if result.get("status") == "error" else 0
     elif a.cmd=="plate":
@@ -1013,12 +1028,19 @@ def _dispatch(a):
         print(json.dumps(operation_registry.schema() if a.kind == "ops" else schema.build() if a.kind == "edit" else schema.planning(a.kind), indent=1))
     elif a.cmd == "mcp":
         from . import mcp
-        mcp.serve()
+        packs = [name for item in a.pack for name in item.split(",") if name]
+        mcp.serve(full=True if a.full else None, packs=packs or None)
     elif a.cmd == "eval":
         from . import evals
         res = evals.run(a.update)
         print(json.dumps({k: v for k, v in res.items() if k != "examples"}, indent=1))
         return 1 if (res["changed"] and not a.update) or res["selftest"] != "passed" else 0
+    elif a.cmd == "demo":
+        from . import onboarding
+        return onboarding.demo(a.out, review=not a.no_review, port=a.port, open_browser=not a.no_open)
+    elif a.cmd == "init":
+        from . import onboarding
+        return onboarding.init(a.path, as_json=a.json)
     elif a.cmd == "review":
         from . import review
         review.serve(a.paths or [HERE], a.port, a.open)

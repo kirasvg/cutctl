@@ -35,5 +35,5 @@ the speaker's meaning. It does not generate captions or mark a result as
 approved. Final export still requires the normal brief, concept, critic
 and human review.
 
-MCP equivalents are `zoetro_shorts_propose` and `zoetro_shorts_select`,
+MCP equivalents are `cutctl_shorts_propose` and `cutctl_shorts_select`,
 using file, transcript, query or proposals and id, and the fresh output path.

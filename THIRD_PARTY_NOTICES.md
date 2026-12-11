@@ -12,7 +12,7 @@
 - The optional raea adapter uses a separately installed FSL-1.1-ALv2 engine.
   The default transparent overlay workflow uses numbered PNGs and FFmpeg.
 
-Zoetro code is licensed under Apache-2.0. Original third-party notices
+cutctl code is licensed under Apache-2.0. Original third-party notices
 govern their respective material.
 
 The review styling adapts the unslop design method by Damir Sokolovsky

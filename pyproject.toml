@@ -4,13 +4,20 @@ build-backend = "build_backend"
 backend-path = ["."]
 
 [project]
-name = "zoetro"
-version = "0.1.1"
-description = "Local video editing tools and guarded operations for agents"
+name = "cutctl"
+version = "0.2.0"
+description = "Local, deterministic video editing engine and MCP server for AI agents"
+readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.23", "Pillow>=9"]
 license = {file = "LICENSE"}
+keywords = ["video-editing", "mcp", "ffmpeg", "davinci-resolve", "opentimelineio", "agents"]
+
+[project.urls]
+Source = "https://github.com/kirasvg/cutctl"
+Issues = "https://github.com/kirasvg/cutctl/issues"
 
 [project.scripts]
+cutctl = "studio_runtime:main"
 zoetro = "studio_runtime:main"
 studio = "studio_runtime:main"

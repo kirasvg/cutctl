@@ -15,7 +15,7 @@
       "const": "oep.capabilities/0.1"
     },
     "engine": {
-      "enum": ["zoetro", "studio"]
+      "enum": ["cutctl", "studio"]
     },
     "experimental": {
       "const": true

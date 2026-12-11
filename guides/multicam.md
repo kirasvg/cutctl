@@ -36,10 +36,10 @@ increase. For example:
 ```
 
 The cut compiler rechecks both hashes and repeats the sync measurement.
-It writes an ordinary Zoetro edit with one continuous A audio clip and
+It writes an ordinary cutctl edit with one continuous A audio clip and
 sequential source-linked pictures. This profile has two cameras, up to
 16 cuts and no automatic switching, alternate audio track, external master or
 Resolve timeline import. The originals remain intact. Both MCP
-equivalents, `zoetro_multicam_sync` and `zoetro_multicam_cut`, accept the
+equivalents, `cutctl_multicam_sync` and `cutctl_multicam_cut`, accept the
 same fields. Run `python3 -m unittest lib.multicam_selftest -v` for the
 decoded switch and continuous-audio checks.

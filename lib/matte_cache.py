@@ -4,7 +4,6 @@ Every lookup hashes source bytes, dependencies and implementation/tool identitie
 Unsupported dependencies decline this optimization, never change rendering semantics.
 The old exact-input cache remains the migration/fallback path.
 """
-import fcntl
 import hashlib
 import json
 import marshal
@@ -87,7 +86,7 @@ def cached(shot,edit,width,height,start,tmp,tool,legacy):
     cache=root/('matte_v2_'+key.split(':')[1]);wanted=['%05d.png'%i for i in range(shot['frames'])]
     destination=Path(tmp)/'matte'
     with open(str(cache)+'.lock','a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        fsutil.lock(lock)
         if cache.exists() and not cache.is_dir():cache.unlink()
         if cache.is_dir():
             try:

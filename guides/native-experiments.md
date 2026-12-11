@@ -81,7 +81,7 @@ this tool does not claim independently measured network isolation or model quali
 
 ### Installed-only caption report
 
-The optional next adapter uses caption intervals from a Zoetro render sidecar.
+The optional next adapter uses caption intervals from a cutctl render sidecar.
 It returns a separate JSON report with the original and generated text in each
 unchanged half-open interval. It does not edit the sidecar, edit file, or
 assign translated word timings. The report is a review draft. Semantic

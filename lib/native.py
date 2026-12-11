@@ -1,5 +1,4 @@
 """Bounded local Swift helper build/transport. Asset requests are possible only through the explicitly invoked speech install mode."""
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -55,10 +54,10 @@ def heavy_job():
     """One bundled native compiler/model per shared cache; do not queue invisibly."""
     directory=runtime.cache_dir();directory.mkdir(parents=True,exist_ok=True)
     with (directory/'native-heavy.lock').open('a') as lock:
-        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        try:fsutil.lock(lock,blocking=False)
         except BlockingIOError:raise Busy('Native heavy job already running in this cache; retry after it finishes (P4)')
         try:yield
-        finally:fcntl.flock(lock,fcntl.LOCK_UN)
+        finally:fsutil.unlock(lock)
 
 
 def _build(name):
@@ -70,7 +69,7 @@ def _build(name):
     directory=runtime.cache_dir()/'native'/key;directory.mkdir(parents=True,exist_ok=True);exe=directory/name
     compiled=False;compile_seconds=0.
     with (directory/'build.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        fsutil.lock(lock)
         if not exe.is_file():
             modules=directory/'modules';modules.mkdir(exist_ok=True);stage=directory/(name+'.'+uuid.uuid4().hex)
             try:

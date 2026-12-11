@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+Zoetro is now **cutctl**. The `zoetro` and `studio` commands, and `zoetro_*` and `studio_*` MCP tool names, keep working.
+
+- MCP: `cutctl mcp` lists 14 core editing tools by default (about 7 KB of schema, down from 118 KB for 114 tools). `--pack footage,search,shorts,multicam,resolve,finish,ops,bench` or `--full` adds the rest. Old names are still callable but no longer listed.
+- MCP: `apply_batch` lists a small envelope instead of the 52 KB operation schema; `operation_schema` serves the full one. A refused batch returns `repair` with the failing path, allowed values, a "did you mean" and a corrected operation. The edited document is returned only with `include_preview: true`.
+- MCP: tool calls stop after `STUDIO_MCP_TIMEOUT` seconds (default 600) with a structured `timeout` result that points to `job_start`, so the server never hangs.
+- MCP: free text starting with `-` (notes replies, `say` text, render notes, sound queries, Resolve names) no longer breaks argument parsing. `scopes` reports a missing file or output correctly.
+- New `cutctl demo` renders, critiques and opens the review page for a bundled example. New `cutctl init` creates a project folder and prints the install and MCP registration steps for the agents it finds. Neither changes another app's settings.
+- File locking works on Windows (`fsutil.lock`), replacing direct `fcntl` calls in 9 modules; directory syncs are skipped where Windows cannot open directories.
+- The critic reads the render sidecar once.
+- Packaging: the version comes from `pyproject.toml`; PyPI metadata carries the README, links and classifiers.
+
 ## 0.1.1
 
 - Review page: the keyboard shortcut table is always listed in help (`?`), including on touch screens; the inline shortcut hint shows only with a mouse or trackpad.
