@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.kirasvg/cutctl",
   "title": "cutctl",
-  "description": "Local, deterministic video editing for agents: guarded edits, undo, QC critic, Resolve handoff",
+  "description": "Agent video editing that renders the video itself: guarded edits, undo, QC critic, Resolve handoff",
   "version": "0.2.2",
   "repository": {"url": "https://github.com/kirasvg/cutctl", "source": "github"},
   "packages": [

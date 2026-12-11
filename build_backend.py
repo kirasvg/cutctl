@@ -45,7 +45,7 @@ def files():
 
 def metadata():
     head=[f'Metadata-Version: 2.1',f'Name: {NAME}',f'Version: {VERSION}',
-          'Summary: Local, deterministic video editing engine and MCP server for AI agents',
+          'Summary: Local video editing engine and MCP server for AI agents; renders the video itself',
           'License: Apache-2.0',
           'Keywords: video-editing,mcp,ffmpeg,davinci-resolve,opentimelineio,agents',
           f'Home-page: {URL}',f'Project-URL: Source, {URL}',f'Project-URL: Issues, {URL}/issues',

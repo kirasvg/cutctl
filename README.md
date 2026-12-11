@@ -1,10 +1,11 @@
 # cutctl
 
-cutctl is a local video editing engine and MCP server for AI agents. Agents can't watch
-video, so cutctl gives them measurements instead: shots, motion, loudness, transcripts and
-contact sheets. The agent writes the edit as one JSON timeline, cutctl renders it
+cutctl is a local video editing engine and MCP server for AI agents. The agent writes the
+edit and cutctl renders the video itself, so there is no editor app to open, no account and
+no cloud. Agents can't watch video, so cutctl gives them measurements instead: shots, motion,
+loudness, transcripts and contact sheets. The edit is one JSON timeline, rendered
 deterministically with audio stems, and a critic checks the export before anyone sees it.
-Everything runs on your own machine. There are no cloud calls and no generated video.
+Nothing is generated: the picture always comes from your footage.
 
 ![An agent runs cutctl demo, the critic checks the render, a wrong edit comes back with its fix, and a person's note on the review page reaches the agent](docs/demo.gif)
 
