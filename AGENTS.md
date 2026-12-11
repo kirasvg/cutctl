@@ -123,7 +123,7 @@ Use `cutctl_guide` with `topic` set to the guide filename without `.md`.
 <!-- BEGIN GENERATED: topic-guide-table -->
 | Guide | Topic |
 |---|---|
-| `guides/agents-quickstart.md` | Agent quick start (v0.2.1) |
+| `guides/agents-quickstart.md` | Agent quick start (v0.2.2) |
 | `guides/bench-evidence.md` | Frozen benchmark evidence bundle |
 | `guides/caption-pixel-audit.md` | Rendered caption audit |
 | `guides/composite-preview.md` | Core Image two-plane preview |

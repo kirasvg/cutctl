@@ -3,6 +3,7 @@ import hashlib
 import os
 from pathlib import Path
 import tempfile
+import time
 
 try:  # POSIX
     import fcntl as _fcntl
@@ -21,13 +22,15 @@ def lock(f, blocking=True, shared=False):
         _fcntl.flock(f, mode | (0 if blocking else _fcntl.LOCK_NB))
         return
     fd = f if isinstance(f, int) else f.fileno()
-    os.lseek(fd, 0, os.SEEK_SET)
-    try:
-        _msvcrt.locking(fd, _msvcrt.LK_LOCK if blocking else _msvcrt.LK_NBLCK, 1)
-    except OSError as exc:
-        if blocking:
-            raise
-        raise BlockingIOError(str(exc)) from exc
+    while True:  # LK_LOCK gives up after 10 s; wait like flock instead
+        os.lseek(fd, 0, os.SEEK_SET)
+        try:
+            _msvcrt.locking(fd, _msvcrt.LK_NBLCK, 1)
+            return
+        except OSError as exc:
+            if not blocking:
+                raise BlockingIOError(str(exc)) from exc
+            time.sleep(0.05)
 
 
 def unlock(f):

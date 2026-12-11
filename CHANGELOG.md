@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- Release: PyPI uploads skip Sigstore attestations for now, because its transparency log was returning server errors.
+- Windows: the workspace guard no longer mistakes drive paths such as `C:\...` for URLs, which blocked Python's own imports and broke `cutctl mcp` there.
+- Windows: a blocking file lock now waits for the holder, as it does on macOS and Linux, instead of failing after 10 seconds.
+
 ## 0.2.1
 
 - Packaging: the source archive now carries `PKG-INFO`, so standard build tools accept it. 0.2.0 was tagged but never reached PyPI because of this.

@@ -20,7 +20,7 @@
       "const": "cutctl"
     },
     "version": {
-      "const": "0.2.1"
+      "const": "0.2.2"
     },
     "status": {
       "enum": [

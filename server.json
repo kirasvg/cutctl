@@ -3,13 +3,13 @@
   "name": "io.github.kirasvg/cutctl",
   "title": "cutctl",
   "description": "Local, deterministic video editing for agents: guarded edits, undo, QC critic, Resolve handoff",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "repository": {"url": "https://github.com/kirasvg/cutctl", "source": "github"},
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "cutctl",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "transport": {"type": "stdio"},
       "packageArguments": [{"type": "positional", "value": "mcp"}]
     }

@@ -44,6 +44,9 @@ jobs:
           name: dist
           path: dist
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # Sigstore's transparency log returned 500s on 2026-12-11; re-enable once it is healthy.
+          attestations: false
 
   mcp-registry:
     needs: pypi

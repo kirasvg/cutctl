@@ -48,7 +48,8 @@ class Policy:
     def path(self,value,write=False,base=None):
         if isinstance(value,int):return value
         value=os.fsdecode(value)
-        if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:',value):
+        drive=os.name=='nt' and re.match(r'^[a-zA-Z]:([\\/]|$)',value)  # C:\... is a path, not a URI scheme
+        if not drive and re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:',value):
             uri=urlparse(value)
             if uri.scheme!='file' or uri.netloc not in ('','localhost'):raise Denied('Media/asset URI is outside workspace policy: '+value)
             value=unquote(uri.path)
