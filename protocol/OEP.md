@@ -22,29 +22,29 @@ links an input/output schema, an exposed command, and an executable enforcing te
 Schema links specify data shape; tests and runtime code enforce semantics that JSON
 Schema cannot express. `python3 tools/check_oep_spec.py` checks those references exist;
 it does **not** prove the wording, test sufficiency, creative quality or external-engine
-compatibility. Run `python3 -m unittest lib.oep_selftest -q` for the cited behaviors.
+compatibility. Run `python3 -m unittest lib.tests.test_oep_protocol -q` for the cited behaviors.
 CLI examples use `./studio` from the repository root. Links are repository-relative.
 
 | ID | Requirement | Schema (shape) | Command | Enforcing test |
 |---|---|---|---|---|
-| N01 | A revision token MUST be `sha256:` followed by the SHA256 of the exact document bytes; formatting changes invalidate a prior operation base. | [batch base](../ops.schema.json#/properties/base_revision) | `studio revision` | [test](../lib/protocol_selftest.py#SpecTests.test_byte_revision_and_batch_shape) |
-| N02 | Identity migration MUST be explicit: preview is read-only, writing requires the current base revision, authored nested entities receive stable unique IDs, and load/check do not mint persisted IDs. | [shot identity](../edit.schema.json#/properties/shots) | `studio ids` | [test](../lib/oep_selftest.py#OperationTests.test_explicit_ids_nested_generated_read_stability_and_pixels) |
-| N03 | ID-bearing note anchors MUST follow matching shot identity through rename/reorder and MUST NOT fall back to a different ID with the old name. Legacy anchors without IDs retain name matching. | [notes envelope](../notes.schema.json) | `studio notes` | [test](../lib/oep_selftest.py#OperationTests.test_note_identity_survives_rename_and_reorder) |
-| N04 | Recipe-generated identity MUST derive reproducibly from its authored origin; generated layers are read-only operation targets, not authored array positions. | [layer shape](../edit.schema.json) | `studio check` | [test](../lib/oep_selftest.py#OperationTests.test_recipe_identity_and_read_only_derived_pointers) |
-| N05 | A batch MUST contain exactly `schema`, `base_revision` and 1–100 `ops`; unknown operation names, unsupported targets and nonfinite/out-of-range gain values refuse before document publication. | [batch](../ops.schema.json) | `studio apply` | [test](../lib/protocol_selftest.py#SpecTests.test_byte_revision_and_batch_shape) |
-| N06 | `gain` MUST set an absolute finite gain in [-96,24] dB on one existing authored `audio.sfx` cue ID (or the corresponding OTIO cue); it is not a relative delta or arbitrary JSON patch. | [gain](../ops.schema.json#/properties/ops/items/oneOf/0) | `studio apply` | [test](../lib/oep_selftest.py#OperationTests.test_gain_undo_exact_dry_run_and_schemas) |
-| N07 | Dry-run MUST validate without writing document, history, snapshots, locks, activity or caption caches. A returned proposed revision is not a committed head. | [diagnostics](../diagnostics.schema.json) | `studio apply` | [test](../lib/oep_selftest.py#OperationTests.test_cli_dry_run_no_files_and_check_envelope) |
-| N08 | Cooperating writers MUST check the base and validate the complete candidate under document/feedback locks; stale concurrent writers refuse. Publication uses durable snapshots, prepare, atomic document replacement and commit. | [operation input](../ops.schema.json) | `studio apply` | [test](../lib/oep_selftest.py#OperationTests.test_concurrent_stale_writers_and_interrupted_commit) |
-| N09 | Undo MUST guard the current head and restore the exact preimage bytes from the last eligible committed transaction; it refuses an unrelated externally edited head. | [diagnostics result](../diagnostics.schema.json) | `studio undo` | [test](../lib/oep_selftest.py#OperationTests.test_external_head_and_feedback_refuse) |
-| N10 | Recovery MUST commit a pending publication when the head equals its after digest, abort when it equals before, and refuse an unknown head by default. | [diagnostics result](../diagnostics.schema.json) | `studio recover` | [test](../lib/oep_selftest.py#OperationTests.test_recovery_before_after_and_external_conflict) |
-| N11 | Explicit recovery with `--abandon` MUST retain external document bytes while recording an abort for the interrupted transaction; it does not replay the operation. | [diagnostics result](../diagnostics.schema.json) | `studio recover --abandon` | [test](../lib/oep_selftest.py#ReviewFixTests.test_abandon_recovers_after_external_edit) |
-| N12 | Open KEEP protections, unanswered questions and exported active feedback snapshots MUST block creative operations and undo conservatively. The API provides no implicit override. | [operation input](../ops.schema.json) | `studio apply` | [test](../lib/protocol_selftest.py#SpecTests.test_byte_revision_and_batch_shape), [snapshot](../lib/oep_selftest.py#ConformanceTests.test_export_feedback_snapshot_and_schema_results) |
-| N13 | `trim` MUST use absolute integer source-frame start/duration with a positive rational rate equal to the integer timeline rate, positive duration and `ripple:true`; out-of-media ranges or dependent cues refuse. | [trim](../ops.schema.json#/properties/ops/items/oneOf/1) | `studio apply` | [test](../lib/oep_selftest.py#ConformanceTests.test_unsupported_loss_source_identity_and_trim_bounds) |
-| N14 | Source-linked export/execution MUST verify original source identity and refuse unsupported extensions instead of silently baking or dropping them. The independent executor consumes original ranges without invoking `studio.render`. | [diagnostics/loss result](../diagnostics.schema.json) | `studio execute` | [test](../lib/oep_selftest.py#ConformanceTests.test_shared_cut_trim_gain_two_executors) |
-| N15 | The shared fixture MUST produce its specified frame order/count/geometry and relative cue gain within its pixel/audio tolerances on both execution paths; encoded-byte or mastering equality is not required. | [operation shape](../ops.schema.json) | `studio execute` | [test](../lib/oep_selftest.py#ConformanceTests.test_shared_cut_trim_gain_two_executors) |
-| N16 | Diagnostics MUST retain `document`, `status`, `findings`, `unverified` and scoped `acceptance`; current acceptance is measured evidence only, never an agent's promotion to person approval. | [envelope](../diagnostics.schema.json) | `studio check --json` | [test](../lib/oep_selftest.py#ConformanceTests.test_export_feedback_snapshot_and_schema_results) |
-| N17 | Capability output MUST report trim as conditional/partial and distinguish support from runtime health; it does not claim full catalog interoperability. | [capabilities](../capabilities.schema.json) | `studio capabilities` | [test](../lib/protocol_selftest.py#SpecTests.test_capability_schema_and_partial_support) |
-| N18 | Preview proxies MUST remain opt-in for draft/stills; final and eval paths use original sources. Proxy pixels have separate matte-cache identity, while source audio and caption timing remain original. | [edit shape](../edit.schema.json) | `studio render --preview-proxy` | [CLI](../lib/protocol_selftest.py#SpecTests.test_public_preview_cli), [mapping](../lib/oep_selftest.py#ConformanceTests.test_proxy_captions_original_audio_and_matte_cache_separation) |
+| N01 | A revision token MUST be `sha256:` followed by the SHA256 of the exact document bytes; formatting changes invalidate a prior operation base. | [batch base](../schemas/ops.schema.json#/properties/base_revision) | `studio revision` | [test](../lib/tests/test_protocol.py#SpecTests.test_byte_revision_and_batch_shape) |
+| N02 | Identity migration MUST be explicit: preview is read-only, writing requires the current base revision, authored nested entities receive stable unique IDs, and load/check do not mint persisted IDs. | [shot identity](../schemas/edit.schema.json#/properties/shots) | `studio ids` | [test](../lib/tests/test_oep_protocol.py#OperationTests.test_explicit_ids_nested_generated_read_stability_and_pixels) |
+| N03 | ID-bearing note anchors MUST follow matching shot identity through rename/reorder and MUST NOT fall back to a different ID with the old name. Legacy anchors without IDs retain name matching. | [notes envelope](../schemas/notes.schema.json) | `studio notes` | [test](../lib/tests/test_oep_protocol.py#OperationTests.test_note_identity_survives_rename_and_reorder) |
+| N04 | Recipe-generated identity MUST derive reproducibly from its authored origin; generated layers are read-only operation targets, not authored array positions. | [layer shape](../schemas/edit.schema.json) | `studio check` | [test](../lib/tests/test_oep_protocol.py#OperationTests.test_recipe_identity_and_read_only_derived_pointers) |
+| N05 | A batch MUST contain exactly `schema`, `base_revision` and 1–100 `ops`; unknown operation names, unsupported targets and nonfinite/out-of-range gain values refuse before document publication. | [batch](../schemas/ops.schema.json) | `studio apply` | [test](../lib/tests/test_protocol.py#SpecTests.test_byte_revision_and_batch_shape) |
+| N06 | `gain` MUST set an absolute finite gain in [-96,24] dB on one existing authored `audio.sfx` cue ID (or the corresponding OTIO cue); it is not a relative delta or arbitrary JSON patch. | [gain](../schemas/ops.schema.json#/properties/ops/items/oneOf/0) | `studio apply` | [test](../lib/tests/test_oep_protocol.py#OperationTests.test_gain_undo_exact_dry_run_and_schemas) |
+| N07 | Dry-run MUST validate without writing document, history, snapshots, locks, activity or caption caches. A returned proposed revision is not a committed head. | [diagnostics](../schemas/diagnostics.schema.json) | `studio apply` | [test](../lib/tests/test_oep_protocol.py#OperationTests.test_cli_dry_run_no_files_and_check_envelope) |
+| N08 | Cooperating writers MUST check the base and validate the complete candidate under document/feedback locks; stale concurrent writers refuse. Publication uses durable snapshots, prepare, atomic document replacement and commit. | [operation input](../schemas/ops.schema.json) | `studio apply` | [test](../lib/tests/test_oep_protocol.py#OperationTests.test_concurrent_stale_writers_and_interrupted_commit) |
+| N09 | Undo MUST guard the current head and restore the exact preimage bytes from the last eligible committed transaction; it refuses an unrelated externally edited head. | [diagnostics result](../schemas/diagnostics.schema.json) | `studio undo` | [test](../lib/tests/test_oep_protocol.py#OperationTests.test_external_head_and_feedback_refuse) |
+| N10 | Recovery MUST commit a pending publication when the head equals its after digest, abort when it equals before, and refuse an unknown head by default. | [diagnostics result](../schemas/diagnostics.schema.json) | `studio recover` | [test](../lib/tests/test_oep_protocol.py#OperationTests.test_recovery_before_after_and_external_conflict) |
+| N11 | Explicit recovery with `--abandon` MUST retain external document bytes while recording an abort for the interrupted transaction; it does not replay the operation. | [diagnostics result](../schemas/diagnostics.schema.json) | `studio recover --abandon` | [test](../lib/tests/test_oep_protocol.py#ReviewFixTests.test_abandon_recovers_after_external_edit) |
+| N12 | Unanswered questions, exported active feedback snapshots, undo and every timing, audio or shot-independent change MUST stay blocked while any KEEP protection is open. A v0.2 visual change MAY proceed only when every change in the batch targets a shot that no open KEEP covers, placed with the render the note was made on; a KEEP that cannot be placed exactly blocks everything. The API provides no implicit override. | [operation input](../schemas/ops.schema.json) | `studio apply` | [test](../lib/tests/test_protocol.py#SpecTests.test_byte_revision_and_batch_shape), [snapshot](../lib/tests/test_oep_protocol.py#ConformanceTests.test_export_feedback_snapshot_and_schema_results), [scope](../lib/tests/test_keep_scope.py#KeepScopeTests.test_edit_inside_the_kept_shot_is_refused_and_names_the_note) |
+| N13 | `trim` MUST use absolute integer source-frame start/duration with a positive rational rate equal to the integer timeline rate, positive duration and `ripple:true`; out-of-media ranges or dependent cues refuse. | [trim](../schemas/ops.schema.json#/properties/ops/items/oneOf/1) | `studio apply` | [test](../lib/tests/test_oep_protocol.py#ConformanceTests.test_unsupported_loss_source_identity_and_trim_bounds) |
+| N14 | Source-linked export/execution MUST verify original source identity and refuse unsupported extensions instead of silently baking or dropping them. The independent executor consumes original ranges without invoking `studio.render`. | [diagnostics/loss result](../schemas/diagnostics.schema.json) | `studio execute` | [test](../lib/tests/test_oep_protocol.py#ConformanceTests.test_shared_cut_trim_gain_two_executors) |
+| N15 | The shared fixture MUST produce its specified frame order/count/geometry and relative cue gain within its pixel/audio tolerances on both execution paths; encoded-byte or mastering equality is not required. | [operation shape](../schemas/ops.schema.json) | `studio execute` | [test](../lib/tests/test_oep_protocol.py#ConformanceTests.test_shared_cut_trim_gain_two_executors) |
+| N16 | Diagnostics MUST retain `document`, `status`, `findings`, `unverified` and scoped `acceptance`; current acceptance is measured evidence only, never an agent's promotion to person approval. | [envelope](../schemas/diagnostics.schema.json) | `studio check --json` | [test](../lib/tests/test_oep_protocol.py#ConformanceTests.test_export_feedback_snapshot_and_schema_results) |
+| N17 | Capability output MUST report trim as conditional/partial and distinguish support from runtime health; it does not claim full catalog interoperability. | [capabilities](../schemas/capabilities.schema.json) | `studio capabilities` | [test](../lib/tests/test_protocol.py#SpecTests.test_capability_schema_and_partial_support) |
+| N18 | Preview proxies MUST remain opt-in for draft/stills; final and eval paths use original sources. Proxy pixels have separate matte-cache identity, while source audio and caption timing remain original. | [edit shape](../schemas/edit.schema.json) | `studio render --preview-proxy` | [CLI](../lib/tests/test_protocol.py#SpecTests.test_public_preview_cli), [mapping](../lib/tests/test_oep_protocol.py#ConformanceTests.test_proxy_captions_original_audio_and_matte_cache_separation) |
 
 There is no complete OTIO subset JSON Schema; its canonical structural parser and tests
 are the current validation authority. The capability schema describes only the emitted
@@ -165,7 +165,7 @@ Status: **design contract for later slices**, 2026-11-21. This annex is informat
 it does not add normative requirements to N01–N18, an accepted input schema, a wire
 version, or a supported command. J1/J2a now implement the bounded Studio visual and plain-cut profiles described in
 [the operation guide](../guides/protocol.md#j1-authored-visual-profile-v02-partial) and
-[its generated schema](../ops-v0.2.schema.json). Only that registered subset accepts
+[its generated schema](../schemas/ops-v0.2.schema.json). Only that registered subset accepts
 `oep.ops/0.2`; other operations and combinations below remain proposals and refuse.
 The examples describe intended semantics, not JSON that can be submitted today.
 A future implementation gets a versioned schema, capability conditions, refusal/no-write
@@ -376,7 +376,7 @@ future slices rather than capabilities inferred from this document.
 J4a implementation evidence for J1's bounded profile is available through
 `python3 tools/check_j1_conformance.py --out REPORT.json`, using
 [the literal fixture](fixtures/j1-visual.json) and
-[the executable controls](../lib/j4a_selftest.py). It records fixture identity,
+[the executable controls](../lib/tests/test_operation_conformance.py). It records fixture identity,
 per-case outcomes and limitations; it does not promote the rest of this annex to
 implemented behavior or certify another engine. Existing N01–N18 tests remain the
 v0.1 conformance guard.
@@ -385,12 +385,12 @@ v0.1 conformance guard.
 J2a now implements the declared standalone plain-cut subset in the same v0.2
 registry: [support/refusal conditions](../guides/protocol.md#j2a-plain-cut-editorial-profile-v02-partial),
 [literal source-range fixture](fixtures/j2a-cuts.json), and
-[decoded frame/audio controls](../lib/j2a_selftest.py). The first split profile
+[decoded frame/audio controls](../lib/tests/test_plain_cuts.py). The first split profile
 refuses retained source audio; attachment/feedback/planning retiming remains unsupported.
 This does not implement the broader source/clock/curve contracts proposed above.
 
 
-O1 adds a separate [scoped person-verdict record](../verdict.schema.json) and
+O1 adds a separate [scoped person-verdict record](../schemas/verdict.schema.json) and
 [review-surface workflow](../guides/review.md#scoped-person-verdicts). It does not add
 human approval to the diagnostics acceptance enum or override the critic. UI provenance
 is local evidence, not authentication; CLI/MCP expose read-only verdict context only.
@@ -472,7 +472,7 @@ existing per-clip fades; no new pitch/stretch/crossfade or continuity claim.
 Receipts expose both affected owners and prior authored states plus exact before/
 after ranges and source proofs. This does not advertise slide, speed or transition
 editing through the roll operation. `protocol/fixtures/j2b1-roll.json` is the literal
-range oracle; decoded frame/PCM checks live in `lib/j2b1_selftest.py`.
+range oracle; decoded frame/PCM checks live in `lib/tests/test_roll_edits.py`.
 
 ### J2b2 slide extension (partial)
 
@@ -490,7 +490,7 @@ apply. Location audio follows these ranges and shifted cuts with existing clip-e
 fades. No stretch/pitch/crossfade or audio continuity is implied. The receipt names
 all three affected owners and prior authored states plus exact before/after ranges.
 `protocol/fixtures/j2b2-slide.json` independently fixes positive/negative/identity
-range expectations; `lib/j2b2_selftest.py` checks middle invariance, decoded pictures,
+range expectations; `lib/tests/test_slide_edits.py` checks middle invariance, decoded pictures,
 PCM, subsequent cuts, refusals/no-write, CLI/MCP and undo.
 
 ### J2b3 constant sampled retime extension (partial)
@@ -519,7 +519,7 @@ phase migration is supported. Existing generated constants may be edited again
 (including speed 1). J1 publication/protection/undo and J2a dependency/source proof
 contracts apply; only retime operations mix within this profile. Literal sample
 oracles: `protocol/fixtures/j2b3-speed.json`; actual raw/encoded/PCM/guard checks:
-`lib/j2b3_selftest.py`.
+`lib/tests/test_speed_edits.py`.
 
 [FFmpeg's filter reference](https://ffmpeg.org/ffmpeg-filters.html) documents timestamp
 and audio-tempo operations separately; this profile uses neither for target audio.
@@ -550,7 +550,7 @@ operation and its phase policy.
 Receipts include phase policy, integration description, source/output intervals
 and the digest of exact absolute sampled indices. Literal oracles in
 `protocol/fixtures/j2b4-speed-curves.json` cover linear, hold, fractional-interior
-and boundary cases. `lib/j2b4_selftest.py` also checks actual raw/encoded frames,
+and boundary cases. `lib/tests/test_speed_curves.py` also checks actual raw/encoded frames,
 near-EOF slow sampling, later PCM placement, refusal/atomicity/source drift, real
 CLI/confined MCP, replacement/undo and injected sampler mismatch. This nonlinear
 profile is Studio-specific; [OTIO's time-warp schema](https://opentimelineio.readthedocs.io/en/latest/tutorials/otio-serialized-schema.html)

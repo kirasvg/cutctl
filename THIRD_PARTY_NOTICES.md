@@ -4,6 +4,9 @@
   `fonts/OFL-*.txt`, including copyright and reserved font names.
 - Hershey coordinate data retain `fonts/hershey/NOTICE.txt` and `ORIGIN.txt`.
   Preserve the original acknowledgements and format restriction.
+- `sounds/impact-sounds` and `sounds/ui-audio` are Kenney's "Impact Sounds" and
+  "UI SFX Set" (kenney.nl), released under CC0 1.0. Each folder keeps its
+  `License.txt` and a `pack.json` with the source URL.
 - Recipe sources and the origin of the editable glyph data are recorded in
   `recipes/PROVENANCE.md`.
 - Separately installed dependencies include Python, NumPy, Pillow, FFmpeg

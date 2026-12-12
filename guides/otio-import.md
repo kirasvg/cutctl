@@ -91,7 +91,7 @@ timeline from the checkout root:
 ```sh
 C1_WORK=$(mktemp -d /tmp/studio-c1-host.XXXXXX)
 ffmpeg -v error -f lavfi -i testsrc2=size=96x64:rate=25 -frames:v 50 -c:v libx264 -pix_fmt yuv420p "$C1_WORK/source.mp4" &&
-python3 -c 'import json,sys; from lib.c1_selftest import fixture; print(json.dumps(fixture(sys.argv[1])))' source.mp4 >"$C1_WORK/input.otio" &&
+python3 -c 'import json,sys; from lib.tests.test_otio_dissolve import fixture; print(json.dumps(fixture(sys.argv[1])))' source.mp4 >"$C1_WORK/input.otio" &&
 ./studio import-otio "$C1_WORK/input.otio" --out "$C1_WORK/bundle" --width 96 --height 64 --fps 25 &&
 open -R "$C1_WORK/bundle/timeline.otio"
 ```

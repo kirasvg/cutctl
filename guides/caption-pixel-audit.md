@@ -29,5 +29,5 @@ including when the pixels visibly contain text.
 Claude on host can run all four independent painted fixture checks:
 
 ```sh
-STUDIO_REQUIRE_OCR=1 python3 -m unittest lib.caption_pixel_audit_selftest -v
+STUDIO_REQUIRE_OCR=1 python3 -m unittest lib.tests.test_caption_pixel_audit -v
 ```

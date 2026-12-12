@@ -68,4 +68,4 @@ The authored tracks support direct document editing. OEP mutation, OTIO and
 Resolve handoff require separate track-aware support. Nesting, transitions,
 embedded alpha and colour management remain outside this profile.
 Run the decoded picture and PCM integration fixture with
-`python3 -m unittest lib.b2_selftest -v`.
+`python3 -m unittest lib.tests.test_picture_tracks -v`.

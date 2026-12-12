@@ -25,8 +25,8 @@ CLASSIFIERS=('Development Status :: 3 - Alpha','Environment :: Console','Intende
 
 
 def assets():
-    patterns=['web/*.html','guides/*.md','profiles/*.json','*.schema.json','fonts/*.ttf','fonts/*.txt','fonts/hershey/*',
-              'protocol/*.md','protocol/fixtures/*.json','protocol/fixtures/asr/*','protocol/fixtures/native/*','recipes/*.md','sounds/README.md','tools/*.swift','tools/check_oep_spec.py','tools/check_asr.py','tools/compare_asr.py','tools/compose_tracks.py','tools/index_observations.py','tools/check_public_tree.py','tools/public-tree-policy.json','bench/tasks/*.json','vendor/gl-transitions/*',
+    patterns=['web/*.html','guides/*.md','profiles/*.json','schemas/*.schema.json','fonts/*.ttf','fonts/*.txt','fonts/hershey/*',
+              'protocol/*.md','protocol/fixtures/*.json','protocol/fixtures/asr/*','protocol/fixtures/native/*','recipes/*.md','sounds/README.md','sounds/*/*.ogg','sounds/*/License.txt','sounds/*/pack.json','tools/*.swift','tools/check_oep_spec.py','tools/check_asr.py','tools/compare_asr.py','tools/compose_tracks.py','tools/index_observations.py','tools/check_public_tree.py','tools/public-tree-policy.json','bench/tasks/*.json','vendor/gl-transitions/*',
               'requirements/visual-search-macos-arm64-py312.txt','examples/first-cut.*.json','examples/demo.*.json']
     found={ROOT/'AGENTS.md',ROOT/'README.md',ROOT/'studio',ROOT/'THIRD_PARTY_NOTICES.md'}
     if (ROOT/'LICENSE').is_file():
@@ -40,6 +40,7 @@ def assets():
 def files():
     yield ROOT/'packaging_root/__init__.py','studio_runtime/__init__.py'
     for p in sorted((ROOT/'lib').glob('*.py')):yield p,'studio_runtime/lib/'+p.name
+    for p in sorted((ROOT/'lib'/'tests').glob('*.py')):yield p,'studio_runtime/lib/tests/'+p.name  # `cutctl selftest` from a wheel
     for p in assets():yield p,'studio_runtime/'+p.relative_to(ROOT).as_posix()
 
 
@@ -103,7 +104,7 @@ def build_wheel(wheel_directory,config_settings=None,metadata_directory=None):
 def build_sdist(sdist_directory,config_settings=None):
     directory=Path(sdist_directory);directory.mkdir(parents=True,exist_ok=True);name=DIST+'.tar.gz'
     source={p for p,_ in files()}|{ROOT/'build_backend.py',ROOT/'pyproject.toml'}
-    source.update(ROOT/name for name in ('evals/golden.json','tools/hooks/pre-commit','CLAUDE.md','GEMINI.md','.gitignore','CHANGELOG.md','SECURITY.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md','server.json','mcpb/manifest.json','tools/build_mcpb.py','recipes/README.md'))
+    source.update(ROOT/name for name in ('evals/golden.json','tools/hooks/pre-commit','CLAUDE.md','GEMINI.md','.gitignore','CHANGELOG.md','STABILITY.md','SECURITY.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md','server.json','mcpb/manifest.json','tools/build_mcpb.py','recipes/README.md'))
     generated_examples=('README.md','first-cut.brief.json','first-cut.concept.json','first-cut.edit.json','demo.brief.json','demo.concept.json','demo.edit.json')
     for name_example in generated_examples:
         example=ROOT/'examples'/name_example

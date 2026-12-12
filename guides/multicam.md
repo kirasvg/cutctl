@@ -41,5 +41,5 @@ sequential source-linked pictures. This profile has two cameras, up to
 16 cuts and no automatic switching, alternate audio track, external master or
 Resolve timeline import. The originals remain intact. Both MCP
 equivalents, `cutctl_multicam_sync` and `cutctl_multicam_cut`, accept the
-same fields. Run `python3 -m unittest lib.multicam_selftest -v` for the
+same fields. Run `python3 -m unittest lib.tests.test_multicam -v` for the
 decoded switch and continuous-audio checks.

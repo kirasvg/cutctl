@@ -27,7 +27,7 @@ def _fingerprint(fr):
     return hashlib.sha1(q.tobytes()).hexdigest()[:16]
 
 
-def run(update=False, scale=0.25, log=print):
+def run(update=False, scale=0.25, log=print, selftest=True):
     os.makedirs(os.path.dirname(GOLDEN), exist_ok=True)
     golden = {}
     if os.path.exists(GOLDEN):
@@ -84,6 +84,9 @@ def run(update=False, scale=0.25, log=print):
         with open(GOLDEN, "w") as f:
             json.dump(new, f, indent=1, sort_keys=True)
         results["golden"] = "written"
-    from . import selftest
-    results["selftest"] = "passed" if selftest.run() == 0 else "FAILED"
+    if not selftest:
+        results["selftest"] = "skipped"
+        return results
+    from . import selftest as suite
+    results["selftest"] = "passed" if suite.run() == 0 else "FAILED"
     return results

@@ -65,7 +65,7 @@ not bit-identical encoded pixels or mastering parity. See the executable fixture
 ## Diagnostics and capability
 
 `check --json`, `critic --json` (summary only; legacy report unchanged), operations and
-undo use `oep.diagnostics/0.1` and `diagnostics.schema.json`. Acceptance records name actor,
+undo use `oep.diagnostics/0.1` and `schemas/diagnostics.schema.json`. Acceptance records name actor,
 method, scope and revision. A document check is measured document validity, never human
 acceptance, creative quality or an export PASS. Missing evidence stays in `unverified`.
 Critic measurements are sampled media measurements, still requiring eyes and ears.

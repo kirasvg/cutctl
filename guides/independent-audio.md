@@ -57,7 +57,7 @@ existing refuses. Publication of the pair is not an atomic two-file operation.
 The C0 foreign importer and old OTIO mutation profile refuse this new profile.
 
 The two executors are checked against literal source samples, fades, zeros,
-picture frame counts and cut boundaries in `lib/b1_selftest.py`. AAC comparison
+picture frame counts and cut boundaries in `lib/tests/test_audio_clip_edits.py`. AAC comparison
 uses waveform correlation, since it is lossy. These measurements do not verify
 dialogue usefulness, human listening, arbitrary source codecs, linking, ripple
 scope, pan/bus DSP, retime, shot-relative audio, tempo maps or sample-grid cuts

@@ -373,6 +373,7 @@ def build_parser():
                    help="add a tool pack (footage, search, shorts, multicam, resolve, finish, ops, bench); repeat or comma-separate")
     p = sub.add_parser("eval", help="regression check: re-render example frames and compare fingerprints")
     p.add_argument("--update", action="store_true", help="accept the current frames as the new golden set")
+    p.add_argument("--frames-only", action="store_true", help="compare frame fingerprints without running the self-test")
 
     sub.add_parser("catalog", help="list every effect, layer, sound and key an edit.json can use")
 
@@ -1032,9 +1033,9 @@ def _dispatch(a):
         mcp.serve(full=True if a.full else None, packs=packs or None)
     elif a.cmd == "eval":
         from . import evals
-        res = evals.run(a.update)
+        res = evals.run(a.update, selftest=not a.frames_only)
         print(json.dumps({k: v for k, v in res.items() if k != "examples"}, indent=1))
-        return 1 if (res["changed"] and not a.update) or res["selftest"] != "passed" else 0
+        return 1 if (res["changed"] and not a.update) or res["selftest"] not in ("passed", "skipped") else 0
     elif a.cmd == "demo":
         from . import onboarding
         return onboarding.demo(a.out, review=not a.no_review, port=a.port, open_browser=not a.no_open)

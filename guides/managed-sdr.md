@@ -39,5 +39,5 @@ The declaration establishes the source assumption. cutctl's usual crop
 and resize happen before this grade. Video ingest, pixel-wide colour
 management for overlays, P3 exports and HDR remain outside this effect.
 
-Run `python3 -m unittest lib.sdr_transform_selftest -v` for the rendered
+Run `python3 -m unittest lib.tests.test_sdr_transform -v` for the rendered
 chart and encoder-tag fixture. [ITU-R BT.709](https://www.itu.int/rec/R-REC-BT.709).

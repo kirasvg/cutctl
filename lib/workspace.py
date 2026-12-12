@@ -39,7 +39,7 @@ class Policy:
         self.root=Path(root).expanduser().resolve()
         if not self.root.is_dir():raise Denied('Workspace must be an existing directory: '+str(self.root))
         self.data=[runtime.ROOT/p for p in ('fonts','guides','profiles','protocol','recipes','sounds','web','tools','bench')]
-        self.data += list(runtime.ROOT.glob('*.schema.json'))+[runtime.ROOT/'AGENTS.md',runtime.ROOT/'README.md',runtime.ROOT/'studio',runtime.ROOT/'lib',runtime.ROOT/'__init__.py']
+        self.data += list((runtime.ROOT/'schemas').glob('*.schema.json'))+[runtime.ROOT/'AGENTS.md',runtime.ROOT/'README.md',runtime.ROOT/'studio',runtime.ROOT/'lib',runtime.ROOT/'__init__.py']
         self.sounds=Path.home()/'.studio/sounds'
         self.system=[Path(sys.base_prefix),Path(sys.prefix)]+[Path(p) for p in site.getsitepackages()]+[Path(site.getusersitepackages())]
         self.system += [Path('/System/Library'),Path('/Library/Developer'),Path('/usr/lib'),Path('/usr/share/zoneinfo'),Path('/private/etc/localtime')]

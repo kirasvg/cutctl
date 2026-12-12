@@ -38,5 +38,5 @@ tracking and corner-pinning remain outside this profile. The source bounds
 are 120 frames, 640×360 and 32 MiB. Digest checks identify the report and
 source bytes used for placement.
 
-Run `python3 -m unittest lib.planar_track_selftest -v` for decoded placement
+Run `python3 -m unittest lib.tests.test_planar_track -v` for decoded placement
 and loss/recovery verification.

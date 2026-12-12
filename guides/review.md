@@ -137,7 +137,7 @@ while deliberate video playback remains available.
   and questions. It names omitted notes, KEEP entries and questions and gives the command
   for full context. Long text is shortened only in this summary. `--all` includes closed notes.
 
-`notes.schema.json` describes the envelope using JSON Schema draft-07, supported by the
+`schemas/notes.schema.json` describes the envelope using JSON Schema draft-07, supported by the
 installed validator without upgrading packages. Each note's `todo` includes candidate
 `pointers`, `mapping` (`current`, `remapped`, `unmapped`), current textual `context`, advisory
 `suggested_moves` with `matched_words`, and staged `verify` commands. Every command has an
@@ -165,7 +165,7 @@ default text output and existing reply/resolve arguments are unchanged.
 ./studio prune projects/example/edit.json --dry-run --keep-last 3
 ```
 
-This emits a complete `studio.prune.plan/1` JSON plan (`prune.schema.json`), not a
+This emits a complete `studio.prune.plan/1` JSON plan (`schemas/prune.schema.json`), not a
 cleanup operation. MCP exposes `cutctl_prune` with `edit`, optional `keep_last`,
 and required `dry_run: true`. No flag disables note/KEEP/verdict protection.
 Planning deletes nothing. To execute, explicitly save and inspect the complete plan:
@@ -246,7 +246,7 @@ shot ID, choose **Picture**, **Sound**, or **Picture + sound**, then **Accept**,
 review never establishes that someone listened. Critic failures still apply to an
 accepted render; a verdict does not change a diagnostic's measured acceptance level.
 
-Records append to the existing notes store under `verdicts` (`verdict.schema.json`).
+Records append to the existing notes store under `verdicts` (`schemas/verdict.schema.json`).
 They bind the render revision, the render index's recorded project digest (edit plus
 brief/concept), exact media and sidecar SHA256, stable shot/range and actual media
 rate, current edit head, server time and local review session. The full revision

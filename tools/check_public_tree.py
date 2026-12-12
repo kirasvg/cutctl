@@ -22,7 +22,7 @@ SECRETS = re.compile(
 )
 DIGEST = re.compile(rb"(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])")
 EMAIL = re.compile(rb"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}")
-CONTENT = {".mov", ".mp4", ".mkv", ".avi", ".wav", ".flac", ".m4a", ".mp3",
+CONTENT = {".mov", ".mp4", ".mkv", ".avi", ".wav", ".flac", ".m4a", ".mp3", ".ogg", ".aif", ".aiff",
            ".webm", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".heic", ".dng", ".tiff"}
 EXCLUDED = {".git", "collab", "projects", "reports", ".studio-cache", ".studio-tmp",
             ".studio-jobs", "__pycache__", ".venv", "dist"}

@@ -77,7 +77,9 @@ the sound starts on its frame. Each pack needs a `pack.json`
 warns about a sample from a pack without one. `./studio sounds` lists packs with their
 licence. Only add packs whose licence allows use in the person's videos (CC0 is simplest).
 
-Kenney's seven CC0 packs (kenney.nl, 521 files) are the recommended starting set, installed
+Two of Kenney's CC0 packs ship with cutctl in `sounds/`, so every install has recorded foley:
+`impact-sounds` (130 files) and `ui-audio` (51 files). The other five are a free download
+from kenney.nl. Kenney's seven CC0 packs (521 files) are the recommended full set, installed
 as `~/.studio/sounds/<pack>/` with each pack's `License.txt` and a `pack.json`:
 `impact-sounds` (footsteps on carpet, concrete, grass, snow and wood; bell, glass, metal,
 plank, plate, punch, soft, tin and wood impacts, five takes each, e.g.
@@ -133,6 +135,8 @@ The critic measures the mix of every export; with a cutctl render it also reads 
 | `stereo` | Left/right correlation and level lost in mono. WARN when channels cancel; INFO when the mix is essentially mono. |
 | `voice_clarity` | With a location stem that sounds like speech: how far it sits over score and effects in the speech band (300-3400 Hz). WARN under `mix_voice_margin_db` (default 6). |
 | `sfx_audibility` | Each cue against the score and location sound over its loudest 150 ms. WARN for cues more than 9 dB under (`mix_sfx_buried_db`). |
+
+| `dynamics` | Peak-to-loudness ratio (true peak minus integrated loudness) and EBU R128 loudness range. WARN when PLR is under `plr_min_db` (default 6 dB: the mix is limited flat) or the range is over `lra_max_lu` (default 12 LU: quiet passages vanish on a phone). The range ignores material more than 20 LU below the main level, as R128 does. |
 
 These describe the mix; they don't replace listening on a phone speaker and headphones.
 
@@ -190,7 +194,7 @@ Only known exact IDs in the declared curated set are candidates at score >=0.5. 
 labels/scores remain visible; below-threshold/outside-set results are explicit unknowns.
 A separate 10 ms RMS signal measures below -50 dBFS intervals; it is not semantic silence.
 
-`labels.json` follows `sound-labels.schema.json` and starts **pending**, actor/reviewer
+`labels.json` follows `schemas/sound-labels.schema.json` and starts **pending**, actor/reviewer
 null, no labels or reviewed coverage. The person supplies `actor:person`, reviewer
 provenance, reviewed class IDs, reviewed spans and labelled event intervals, then marks
 complete. Review all selected labels within those spans, including negative regions;

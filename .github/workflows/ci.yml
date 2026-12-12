@@ -28,11 +28,10 @@ jobs:
       - run: python -m pip install "numpy==2.0.2" "Pillow==11.1.0" jsonschema
       - run: ./studio doctor
       - run: ./studio selftest
-      - name: Frame fingerprints (advisory)
-        # Fingerprints are exact hashes of rendered frames; font rasterising on another
-        # machine can differ by a pixel, so a mismatch here is reported, not fatal.
-        continue-on-error: true
-        run: ./studio eval
+      - name: Frame fingerprints
+        # Exact hashes of rendered frames. With the pinned Pillow/NumPy and FriBiDi above they
+        # matched the recording machine on 2026-12-11, so a change here is a real regression.
+        run: ./studio eval --frames-only   # the self-test already ran above
       - uses: actions/upload-artifact@v4
         if: always()
         with:

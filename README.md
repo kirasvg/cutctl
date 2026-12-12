@@ -49,7 +49,7 @@ reference videos you admire (`teardown --profile`).
 - **Errors that say how to fix themselves.** A refused edit returns the failing path, the
   allowed values, a "did you mean" and a corrected operation.
 - **Guarded edits.** Every change checks the revision it was based on and journals the
-  result. Undo restores the exact bytes. A person's KEEP notes block edits until they say so.
+  result. Undo restores the exact bytes. A person's KEEP notes protect their shots: edits elsewhere go through, edits to kept shots wait until they say so.
 - **No hung sessions.** Long tool calls stop with a structured timeout. Long renders run as
   background jobs.
 
@@ -64,7 +64,7 @@ themselves unavailable and everything else runs. `cutctl doctor` shows what is r
 - [AGENTS.md](AGENTS.md): the full instructions agents read first
 - [Agent quick start](guides/agents-quickstart.md) and the [topic guides](guides/)
 - [The first-cut example](examples/README.md)
-- [Changelog](CHANGELOG.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md)
+- [Stability and the 1.0 promise](STABILITY.md), [changelog](CHANGELOG.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md)
 
 cutctl was called Zoetro until 0.2.0. The `zoetro` and `studio` commands, and the
 `zoetro_*` and `studio_*` MCP tool names, still work. Apache-2.0. Bundled fonts and other

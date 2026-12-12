@@ -31,8 +31,8 @@ WORKFLOWS = {
 }
 
 EXPERIMENTAL = set((
-    "apply bench-hard bench-evidence bench-horizon capabilities execute flow-probe import-otio "
-    "ids interchange match-grade multicam observation-index proxy prune recover revision scopes search shorts sound-events undo "
+    "bench-hard bench-evidence bench-horizon capabilities execute flow-probe import-otio "
+    "interchange match-grade multicam observation-index proxy prune scopes search shorts sound-events "
     "sound-events-score speech-cleanup-audition talk-cleanup track-plane translate-captions "
     "verdict-evidence visual-observe"
 ).split())
@@ -125,6 +125,18 @@ def guide_table(guides):
     return "\n".join(rows)
 
 
+def stability_lists(commands):
+    """The STABILITY.md command lists, by tier, from the same sets as the AGENTS map."""
+    tiers = (("Stable", lambda c: c not in EXPERIMENTAL and c not in PROBE_ONLY),
+             ("Experimental", lambda c: c in EXPERIMENTAL),
+             ("Probe-only", lambda c: c in PROBE_ONLY))
+    rows = []
+    for title, keep in tiers:
+        names = sorted(c for c in commands if keep(c))
+        rows.append(f"**{title} ({len(names)}):** " + ", ".join(f"`{n}`" for n in names))
+    return "\n\n".join(rows)
+
+
 def blocks(root):
     commands = command_help()
     unrestricted = primary_tools(confined=False)
@@ -135,6 +147,8 @@ def blocks(root):
         "AGENTS.md": {"command-and-tool-map": command_rows, "topic-guide-table": guide_table(guides)},
         QUICKSTART: {"discovery-counts": inventory_summary(commands, unrestricted, confined)},
     }
+    if (root / "STABILITY.md").is_file():
+        result["STABILITY.md"] = {"command-tiers": stability_lists(commands)}
     if (root / CANDIDATE_AGENTS).is_file():
         manifest = json.loads((root / CANDIDATE_MANIFEST).read_text())
         staged_guides = [(row["path"], root / row.get("source", row["path"]))

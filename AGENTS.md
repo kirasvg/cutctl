@@ -16,6 +16,22 @@ what needs human review, including pacing, readability and the mix.
 Keep changes within the selected workspace. Confirm authorization before
 touching an existing project in an external editor or publishing an export.
 
+## Rules
+
+1. **No generated video.** Picture comes from the person's footage plus elements you
+   compute (type, shapes, grades, synthesised sound), with fixed seeds.
+2. **Look before you decide.** Run `perceive` and open every contact sheet before writing
+   a concept or a shot list.
+3. **Nothing ships without the critic.** Fix each FAIL and each WARN you can't justify. A
+   pass is necessary, not sufficient: it does not judge the idea or how the mix sounds.
+4. **Say what you could not verify.** You cannot watch or hear the result. Report the
+   numbers you measured and name what the person should check by eye and ear.
+5. **Ask before** installing anything, spending money, or touching an existing project in
+   another editor. Open KEEP notes mark what the person loves: leave those ranges alone.
+
+Never read `schemas/edit.schema.json` into context; use `catalog`, `check` and `operation_schema`.
+Commands and MCP tools are marked stable or experimental below; see `STABILITY.md`.
+
 The generated `examples/first-cut.edit.json` exercises a complete local
 render without external footage. Its assets are defined in JSON. Run the
 commands in `examples/README.md` from the source root.
@@ -51,11 +67,11 @@ Status describes the command's primary use. See its guide or `--help` for profil
 | Understand footage | `palette` | stable | main colours of a video or image, OKLCH harmonies and readable text colours | `cutctl_palette` |
 | Edit | `next` | stable | show the next step and missing project files | `cutctl_next` |
 | Edit | `check` | stable | validate an edit.json and print its timeline, without rendering | `cutctl_check` |
-| Edit | `ids` | experimental | experimental guarded OEP ids | `cutctl_ids` |
-| Edit | `revision` | experimental | experimental guarded OEP revision | `cutctl_revision` |
-| Edit | `apply` | experimental | experimental guarded OEP apply | `cutctl_apply`, `cutctl_apply_batch` |
-| Edit | `undo` | experimental | experimental guarded OEP undo | `cutctl_undo` |
-| Edit | `recover` | experimental | experimental guarded OEP recover | `cutctl_recover` |
+| Edit | `ids` | stable | experimental guarded OEP ids | `cutctl_ids` |
+| Edit | `revision` | stable | experimental guarded OEP revision | `cutctl_revision` |
+| Edit | `apply` | stable | experimental guarded OEP apply | `cutctl_apply`, `cutctl_apply_batch` |
+| Edit | `undo` | stable | experimental guarded OEP undo | `cutctl_undo` |
+| Edit | `recover` | stable | experimental guarded OEP recover | `cutctl_recover` |
 | Edit | `shorts` | experimental | search a pinned transcript and prepare an explicitly selected vertical draft | `cutctl_shorts_propose`, `cutctl_shorts_select` |
 | Edit | `multicam` | experimental | measure two-camera sync and build explicit picture cuts | `cutctl_multicam_cut`, `cutctl_multicam_sync` |
 | Edit | `track-plane` | experimental | track a short CFR source with five coloured planar markers | `cutctl_track_plane` |
@@ -112,9 +128,6 @@ A call that runs longer than `STUDIO_MCP_TIMEOUT` seconds (600) stops with a `ti
 result; run long renders with `job_start`. A refused `apply_batch` returns `repair` with
 the failing path, the allowed values and an example fix. `cutctl init` prints the
 registration command for each agent it finds.
-
-Never read `edit.schema.json` into context: it is about 1.3 MB. Use `catalog` for names,
-`check` for errors and `operation_schema` for operation shapes.
 
 ## Topic guides
 

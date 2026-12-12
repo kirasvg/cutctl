@@ -83,15 +83,69 @@ def _locks(path):
         yield
 
 
-def _protections(path):
+def _protections(path, scoped_keeps=False):
+    """Refuse on malformed feedback, unanswered questions and, unless scoped, any open KEEP.
+
+    With scoped_keeps the open KEEP notes are returned instead, for check_keep_scope.
+    """
     store, _ = notes.paths(path)
     data = json.loads(store.read_bytes()) if store.exists() else {}
     if not isinstance(data,dict) or not isinstance(data.get('notes',[]),list) or not isinstance(data.get('asks',[]),list) or any(not isinstance(n,dict) for n in data.get('notes',[])+data.get('asks',[])):
         raise Refused('feedback.invalid','Malformed feedback store blocks operations.')
-    if any(n.get('status')=='open' and notes.is_keep(n) for n in data.get('notes',[])):
+    keeps = [n for n in data.get('notes',[]) if n.get('status')=='open' and notes.is_keep(n)]
+    if keeps and not scoped_keeps:
         raise Refused('feedback.keep','Open KEEP protection blocks this creative operation (mix normalization can affect all ranges).')
     if any(not q.get('answer') for q in data.get('asks',[])):
         raise Refused('feedback.question','Unanswered question blocks creative operations.')
+    return keeps
+
+
+def keep_shots(path, keeps):
+    """Shot IDs each open KEEP note covers, placed with the render it was made on.
+
+    Returns {shot_id: [note ids]}, or None when any note can't be placed exactly (no shot
+    anchor, no recorded render, or shots without IDs): then nothing may be edited.
+    """
+    renders = {r['version']: r for r in notes.revisions(path)}
+    covered = {}
+    for note in keeps:
+        anchor = note.get('anchor') or {}
+        render = renders.get(note.get('revision'))
+        shots = notes.sidecar(render['file']).get('shots') if render else None
+        frames = note.get('frames')
+        if not anchor.get('shot_id') or not shots or not isinstance(frames, list) or len(frames) != 2:
+            return None
+        f0, f1 = frames
+        hits = [s for s in shots if s['start'] <= f1 and f0 <= s['start'] + s['frames'] - 1]
+        if any(not s.get('id') for s in hits):
+            return None
+        for shot_id in {anchor['shot_id'], *(s['id'] for s in hits)}:
+            covered.setdefault(shot_id, []).append(note.get('id'))
+    return covered
+
+
+def check_keep_scope(keeps, covered, changes):
+    """Allow a batch under open KEEP notes only if every change is a visual edit on an unkept shot.
+
+    Timing and audio changes move or remix every range after them, and a change outside any
+    shot can reach every frame, so those stay blocked whatever the notes cover.
+    """
+    ids = ', '.join('#%s' % n.get('id') for n in keeps)
+    if covered is None:
+        raise Refused('feedback.keep', 'Open KEEP note(s) %s cannot be placed on shots, so every creative '
+                      'operation stays blocked. Resolve the note or re-render so it can be placed.' % ids)
+    for change in changes:
+        if change.get('temporal'):
+            raise Refused('feedback.keep', '%s is a timing or audio change, which can affect every kept range; '
+                          'blocked by open KEEP note(s) %s.' % (change.get('op'), ids))
+        shot = change.get('affected_shot')
+        if shot is None:
+            raise Refused('feedback.keep', '%s is not tied to one shot; blocked by open KEEP note(s) %s.'
+                          % (change.get('op'), ids))
+        if shot in covered:
+            raise Refused('feedback.keep', '%s changes shot %s, which KEEP note(s) %s protect. Edit another '
+                          'shot, or ask the person to resolve the note.'
+                          % (change.get('op'), shot, ', '.join('#%s' % i for i in covered[shot])))
 
 
 def _recover(path, abandon=False):
@@ -181,7 +235,10 @@ def _candidate_v2(path,raw,batch):
     from . import operation_registry as registry
     if len(raw)>16*1024*1024:raise Refused('batch.limit','J1 document exceeds 16 MiB')
     if batch.get('base_revision')!=D.digest(raw):raise Refused('revision.conflict','base_revision differs from current bytes.')
-    _protections(path)
+    keeps=_protections(path,scoped_keeps=True)
+    # A KEEP that can't be placed refuses before anything else, exactly as an open KEEP always did.
+    covered=keep_shots(path,keeps) if keeps else {}
+    if keeps and covered is None:check_keep_scope(keeps,None,[])
     store,_=notes.paths(path);feedback=json.loads(store.read_bytes()) if store.exists() else {}
     try:
         document,changes=registry.stage(json.loads(raw),batch,feedback,_rows(path),path)
@@ -199,6 +256,7 @@ def _candidate_v2(path,raw,batch):
         else:
             pointer=change['pointer'].split('/')
             change['affected_shot']=document['shots'][int(pointer[2])]['id'] if pointer[1]=='shots' else None
+    if keeps:check_keep_scope(keeps,covered,changes)
     return encode(document),findings,changes
 
 

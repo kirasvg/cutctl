@@ -19,6 +19,34 @@ def load_profile(name):
         return json.load(f)
 
 
+def dynamics(loud, P, add):
+    """How the mix moves, beyond its average level.
+
+    Peak-to-loudness ratio (true peak minus integrated loudness) below about 6 dB means the
+    mix is limited flat and tires the ear. Loudness range above about 12 LU means quiet
+    passages fall under a phone speaker's noise floor and street noise. Both are EBU R128
+    measures from the same pass as integrated loudness; limits are per profile.
+    """
+    I, tp, lra = loud.get("integrated_lufs"), loud.get("true_peak_db"), loud.get("range_lu")
+    if I is None or tp is None or I <= -60:
+        return
+    plr = tp - I
+    plr_min, lra_max = P.get("plr_min_db", 6.0), P.get("lra_max_lu", 12.0)
+    problems, fixes = [], []
+    if plr < plr_min:
+        problems.append("peak-to-loudness ratio %.1f dB is under %g: the mix is squashed flat" % (plr, plr_min))
+        fixes.append("ease the limiter or compressor so hits stand above the bed")
+    if lra is not None and lra > lra_max:
+        problems.append("loudness range %.1f LU is over %g: quiet passages will vanish on a phone" % (lra, lra_max))
+        fixes.append("lift quiet passages or compress the music bus")
+    value = {"plr_db": round(plr, 1), "lra_lu": lra}
+    if problems:
+        add("dynamics", "WARN", value, "Dynamics: " + "; ".join(problems) + ".", "To fix: " + "; ".join(fixes) + ".")
+    else:
+        add("dynamics", "PASS", value, "Dynamics: peak-to-loudness %.1f dB, loudness range %s LU."
+            % (plr, "%.1f" % lra if lra is not None else "unmeasured"))
+
+
 def run(path, out_dir, profile=None, bpm_hint=None, platform=None, caption_sidecar=None):
     os.makedirs(out_dir, exist_ok=True)
     from . import policy
@@ -171,6 +199,7 @@ def run(path, out_dir, profile=None, bpm_hint=None, platform=None, caption_sidec
             st = "PASS" if tp <= lim else ("WARN" if tp <= lim + 0.5 else "FAIL")
             add("true_peak", st, tp, "True peak %.1f dBTP (limit %.1f)." % (tp, lim),
                 None if st == "PASS" else "Lower the limiter ceiling; peaks this hot distort after platform encoding.")
+        dynamics(loud, P, add)
 
         from . import mixcheck
         stems = os.path.splitext(path)[0] + "_stems"

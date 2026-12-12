@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- KEEP notes now protect their own shots instead of freezing the whole edit. Visual edits on other shots go through; timing and audio changes, undo, and edits to kept shots stay blocked, and the refusal names the note. A KEEP that can't be placed exactly still blocks everything.
+- Guarded editing (`apply`, `undo`, `revision`, `recover`, `ids`) is now stable. `STABILITY.md` lists every command's tier and says what 1.0 will promise.
+- The critic adds a `dynamics` check: peak-to-loudness ratio flags a mix limited flat, and loudness range flags quiet passages that vanish on a phone.
+- Two of Kenney's CC0 packs ship in `sounds/` (`impact-sounds`, `ui-audio`; 181 recorded sounds), so every install has real foley.
+- `edit.schema.json` is about 9× smaller (1.3 MB to 150 KB): repeated blocks are defined once and referenced. A `follow` position no longer matches every object, so animated `at` pairs validate.
+- Schemas live in `schemas/`, and the self-tests in `lib/tests/` with descriptive names (`test_roll_edits.py` instead of `j2b1_selftest.py`). `cutctl selftest` still runs them all from an installed package.
+- CI runs the self-test once instead of twice, and frame fingerprints are a required check. `cutctl eval --frames-only` compares frames without the self-test.
+- `AGENTS.md` carries the five working rules.
+
 ## 0.2.2
 
 - Release: PyPI uploads skip Sigstore attestations for now, because its transparency log was returning server errors.

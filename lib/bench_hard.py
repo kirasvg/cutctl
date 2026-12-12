@@ -27,7 +27,7 @@ def fresh(path):
     path=Path(path).resolve();path.parent.mkdir(parents=True,exist_ok=True);path.mkdir();return path
 
 def code_pins():
-    paths=sorted((runtime.ROOT/'lib').glob('*.py'))+sorted(runtime.ROOT.glob('*.schema.json'))+[runtime.ROOT/'studio',runtime.ROOT/'AGENTS.md']+sorted((runtime.ROOT/'tools').glob('*.swift'))
+    paths=sorted((runtime.ROOT/'lib').glob('*.py'))+sorted((runtime.ROOT/'schemas').glob('*.schema.json'))+[runtime.ROOT/'studio',runtime.ROOT/'AGENTS.md']+sorted((runtime.ROOT/'tools').glob('*.swift'))
     paths += sorted((runtime.ROOT/'profiles').glob('*.json'))+sorted((runtime.ROOT/'guides').glob('*.md'))+sorted((runtime.ROOT/'fonts').glob('*.ttf'))
     return {str(p.relative_to(runtime.ROOT)):fsutil.sha256_file(p) for p in paths if p.is_file()}
 

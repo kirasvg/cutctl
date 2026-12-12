@@ -1,9 +1,70 @@
 """JSON Schema for edit.json, generated from the live registries (so it never drifts)."""
+import json
 from . import grading, tempo_profile, qualifier, curves, busfx, captions, chain, footage, fx, layerfx, layers, picture_tracks, platforms, recipes, sdr_transform, sound, spec, strokes, transitions
 from .ease import EASE, VALUE_KEYS
 
 
-def build():
+def share(document, min_bytes=400):
+    """Define each large repeated subtree once under $defs and point to it with $ref.
+
+    Meaning is unchanged: a $ref to an identical copy validates exactly as the copy did.
+    Sub-schemas with their own $id are left whole, because a "#/..." reference inside them
+    resolves against that $id and not against this document. Names come from the content,
+    so the output is stable from run to run.
+    """
+    import hashlib
+    defs = document.setdefault("$defs", {})
+    while True:
+        counts, found = {}, {}
+        def walk(node, top=False):
+            if isinstance(node, dict):
+                if not top and "$id" in node:
+                    return
+                if not top and not set(node) <= {"$ref", "description"}:
+                    key = json.dumps(node, sort_keys=True)
+                    if len(key) >= min_bytes:
+                        counts[key] = counts.get(key, 0) + 1
+                        found[key] = node
+                for value in node.values():
+                    walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+        walk(document, top=True)
+        repeated = [k for k, n in counts.items() if n > 1]
+        if not repeated:
+            return document
+        key = max(repeated, key=lambda k: ((counts[k] - 1) * len(k), k))
+        name = "shared_" + hashlib.sha1(key.encode()).hexdigest()[:10]
+        ref = {"$ref": "#/$defs/" + name}
+        def replace(node, top=False):
+            if isinstance(node, dict):
+                if not top and "$id" in node:
+                    return
+                for k, value in node.items():
+                    if isinstance(value, (dict, list)):
+                        if isinstance(value, dict) and json.dumps(value, sort_keys=True) == key:
+                            node[k] = dict(ref)
+                        else:
+                            replace(value)
+            elif isinstance(node, list):
+                for i, value in enumerate(node):
+                    if isinstance(value, dict) and json.dumps(value, sort_keys=True) == key:
+                        node[i] = dict(ref)
+                    else:
+                        replace(value)
+        defs[name] = json.loads(key)
+        replace(document, top=True)
+        defs[name] = json.loads(key)  # the definition itself must stay the full body
+
+
+def build(shared=True):
+    """The edit.json schema. shared=False keeps every repeated block inline, for code that
+    walks the structure rather than validating against it."""
+    return share(_build()) if shared else _build()
+
+
+def _build():
     num_or_anim = {"oneOf": [
         {"type": "number"},
         {"type": "array", "items": {"$ref": "#/$defs/value"}},
@@ -57,7 +118,7 @@ def build():
     common = {k: {} for k in sorted(layers.COMMON)}
     common.update({"id": identity, "type": {}, "start": {"type": "integer"}, "end": {"type": "integer"},
                    "at": {"oneOf": [{"$ref": "#/$defs/value"}, {"const": "auto"},
-                                    {"type": "object", "properties": {"follow": {"type": "string"}}}, {"type":"object","required":["track"],"properties":{k:{} for k in ("track","frame","size","offset","smooth")}}]},
+                                    {"type": "object", "required": ["follow"], "properties": {"follow": {"type": "string"}}}, {"type":"object","required":["track"],"properties":{k:{} for k in ("track","frame","size","offset","smooth")}}]},
                    "behind_subject": {"type": "boolean"}, "blend": {"enum": ["normal", "add", "screen"]},
                    "in": {"type": "object", "properties": {"type": {"enum": sorted(layers.ANIMS)}}},
                    "out": {"type": "object", "properties": {"type": {"enum": sorted(layers.OUT_ANIMS)},

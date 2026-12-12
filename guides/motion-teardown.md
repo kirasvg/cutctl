@@ -20,5 +20,5 @@ target provides no stagger evidence. The first profile measures marked
 position only. It does not track arbitrary text and objects, infer spring
 parameters, or judge feel.
 
-The decoded controls in `python3 -m unittest lib.motion_teardown_selftest -v` cover
+The decoded controls in `python3 -m unittest lib.tests.test_motion_teardown -v` cover
 quadratic and cubic motion and unknown cases.
