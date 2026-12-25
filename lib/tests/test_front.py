@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from lib import cli, cutout, media, soundfind, workspace
+from lib import cli, cutout, media, runtime, soundfind, workspace
 
 
 def said(argv):
@@ -20,6 +20,10 @@ def said(argv):
 
 
 class Front(unittest.TestCase):
+    def test_version(self):
+        for ask in ("--version", "-V", "version"):
+            self.assertEqual(said([ask]), (0, "cutctl %s\n" % runtime.VERSION, ""))
+
     def test_help_is_short_and_finds_things(self):
         code, out, _ = said(["--help"])
         self.assertEqual(code, 0)

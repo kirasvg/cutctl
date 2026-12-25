@@ -555,6 +555,10 @@ def _front(argv):
         from . import agent_docs
         print(agent_docs.everyday_help())
         return 0
+    if argv in (["--version"], ["-V"], ["version"]):
+        from . import runtime
+        print("cutctl " + runtime.VERSION)
+        return 0
     if first.startswith("-"):
         return None
     from . import agent_docs

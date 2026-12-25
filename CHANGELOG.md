@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `cutctl --version` prints the installed version.
+
 ## 0.3.0
 
 - **Rendering is two to three times faster, with the same frames.** 1080x1920 on an 8 GB M3: the demo went from 2.6 to 7.3 frames a second and a talking clip with captions from 12.5 to 23. Colour and film effects run in bands on several cores, footage is decoded ahead, and the final encode uses a faster preset at a higher quality setting (files are about a third larger).
