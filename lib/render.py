@@ -11,7 +11,7 @@ import time
 import numpy as np
 from PIL import Image, ImageOps
 
-from . import activity, nested, tracking, motion, clones, footage, fx, layerfx, layers, legibility, matte, media, reactive, sound
+from . import keyer, activity, conform, follow, nested, tracking, motion, clones, footage, fx, layerfx, layers, legibility, matte, media, reactive, sound
 from .ease import Ctx, val
 from .proxy import picture_sources
 
@@ -127,7 +127,7 @@ def _decode_linear(path, s, W, H, fps):
     """Yield exactly s['frames'] RGB frames of the source, cropped to fill the canvas."""
     n = s["frames"]
     focus = s.get("focus", [0.5, 0.5])
-    vf = []
+    vf = conform.filters(path, s.get("repair"))
     blend = s.get("interpolation") == "blend"
     flow = s.get("interpolation") == "flow"
     if s.get("speed", 1.0) != 1.0:
@@ -136,10 +136,12 @@ def _decode_linear(path, s, W, H, fps):
         vf.append("setpts=PTS/%g" % s["speed"])
     if not (blend or flow):
         vf.append("fps=%g" % fps)
-    vf += ["scale=%d:%d:force_original_aspect_ratio=increase:flags=bicubic" % (W, H),
-           "crop=%d:%d:(iw-ow)*%g:(ih-oh)*%g" % (W, H, focus[0], focus[1])]
-    if W % 2 or H % 2:
-        vf[-1] += ":exact=1"
+    keys = (s.get("follow") or {}).get("keys")
+    DW, DH = follow.cover(path, W, H, s.get("repair")) if keys else (W, H)
+    crop = "crop=%d:%d:(iw-ow)*%g:(ih-oh)*%g%s" % (W, H, focus[0], focus[1], ":exact=1" if W % 2 or H % 2 else "")
+    vf += conform.resize(path, "scale=%d:%d:flags=bicubic" % (DW, DH)) if keys else conform.resize(
+        path, "scale=%d:%d:force_original_aspect_ratio=increase:flags=bicubic" % (W, H), crop)
+    vf += conform.finish(s.get("repair"))
     if blend:
         # Interpolate after downscaling. Keep scene-change detection enabled so
         # adjacent frames around a hard source cut aren't intentionally mixed.
@@ -151,12 +153,14 @@ def _decode_linear(path, s, W, H, fps):
            "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
     flow_errors=tempfile.TemporaryFile() if flow else None
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=flow_errors if flow else subprocess.DEVNULL)
-    size, last, got = W * H * 3, None, 0
+    size, last, got = DW * DH * 3, None, 0
     cancelled=False
     frames = _read_ahead(p.stdout, size, n)
     try:
         for buf in frames:
-            last = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+            last = np.frombuffer(buf, np.uint8).reshape(DH, DW, 3)
+            if keys:
+                last = follow.crop(last, keys, s.get("in_s", 0.) + got * s.get("speed", 1.) / fps, W, H)
             got += 1
             yield last
     except GeneratorExit:
@@ -210,14 +214,18 @@ def _footage(s, E, W, H, g0):
         tempo_clock = TempoMap(E['tempo_map'])
     else:
         tempo_clock = None
+    first = 0
+    if s.get("_window"):        # the live preview asks for part of a long, simple shot
+        first, end = s["_window"]
+        s = dict(s, in_s=s.get("in_s", 0.) + first * s.get("speed", 1.) / fps, _whole=s["frames"], frames=end - first)
     src = _decode(picture_sources(E)[s["source"]], s, W, H, fps, g0, E["_beat"], E.get("_audio_features"), E["seed"], evidence=E.get("_vt_flow_evidence"),exposure_evidence=E.get("_motion_exposure_evidence")) if "source" in s else _background(s, W, H, fps, g0, E["seed"])
     st = {}
-    for i, fr in enumerate(src):
-        c = Ctx(i, s["frames"], g0 + i, fps, E["_beat"], W, H, E["seed"], E.get("_audio_features"), tempo_clock)
+    for i, fr in enumerate(src, first):
+        c = Ctx(i, s.get("_whole", s["frames"]), g0 + i, fps, E["_beat"], W, H, E["seed"], E.get("_audio_features"), tempo_clock)
         fr = footage.layout(fr, s.get("flip"), s.get("mirror"))
         if s.get("_stabilization"):
             analysis=s["_stabilization"]
-            fr=np.uint8(np.clip(np.round(motion.warp(fr,analysis["correction"][min(i,len(analysis["correction"])-1)],analysis["zoom"])),0,255))
+            fr=np.uint8(np.clip(np.round(motion.steady(fr,analysis,i)),0,255))
         if E.get("_ci_session") is not None:
             yield c, E["_ci_session"].apply(s.get("fx",[]),fr.astype(np.float32)/255.0,c,st)
         elif E.get("_graph_enabled"):
@@ -300,7 +308,7 @@ def _mattes_legacy(s, E, W, H, g0, tmp, tool=None):
 
 
 
-TEXT_TYPES = ("text", "kinetic_text", "caption", "counter", "handwrite", "group")
+TEXT_TYPES = ("text", "type3d", "kinetic_text", "caption", "counter", "handwrite", "group")
 
 
 def _needs_look(L):
@@ -460,17 +468,19 @@ def shot_frames(s, E, W, H, g0, tmp, report=None, nominal_frames=None, blended_i
     regular = [L for L in s.get("layers", []) if L["type"] not in matte.TREATMENTS and L["type"]!="clone"]
     behind = [L for L in regular if L.get("behind_subject")]
     front = [L for L in regular if not L.get("behind_subject")]
-    needs_matte = clone_layers or behind or treatments or s.get("cutout") or any(layerfx.uses_subject(L) for L in nested.descendants(regular)) or s.get("_transition_matte")
-    if needs_matte and report is not None and matte.any_subject(s):
+    key = keyer.normal(s.get("chroma_key"))
+    in_post = any(m.get("shape") == "subject" for e in s.get("post", []) for m in layerfx.masks(e.get("within")))
+    needs_matte = in_post or clone_layers or behind or treatments or s.get("cutout") or any(layerfx.uses_subject(L) for L in nested.descendants(regular)) or s.get("_transition_matte")
+    if needs_matte and not key and report is not None and matte.any_subject(s):
         report.setdefault('matte_requests',[]).append({'shot':s['name'],'profile':matte.profile(s),'origin':'supplied' if (s.get('matte') or {}).get('file') else 'Apple Vision',
                                                       'unverified':'semantic mask IoU/temporal stability not measured; per-frame instance IDs are not tracks'})
-    matte_dir = _mattes(s, E, W, H, g0, tmp) if needs_matte and not (s.get("matte") or {}).get("file") else None
+    matte_dir = _mattes(s, E, W, H, g0, tmp) if needs_matte and not key and not (s.get("matte") or {}).get("file") else None
     pack = s.get("matte") or {}
     if report is not None and matte.any_subject(s) and matte_dir:
         report['matte_requests'][-1]['native_provenance']=json.loads((Path(matte_dir)/'foreground.json').read_text())
     numbers = None
     if pack.get("source_aligned"):
-        numbers = footage.sequence_numbers(picture_sources(E)[s["source"]], s, E["canvas"]["fps"], g0, E["_beat"],
+        numbers = footage.aligned_numbers(picture_sources(E)[s["source"]], pack, s, E["canvas"]["fps"], g0, E["_beat"],
                                            E.get("_audio_features"), E["seed"])
     bg = _background(s, W, H, E["canvas"]["fps"], g0, E["seed"]) if s.get("cutout") else None
     panels = {id(L): _panel_frames(L, E, s["frames"], W, H, g0 + L.get("start", 0))
@@ -485,7 +495,9 @@ def shot_frames(s, E, W, H, g0, tmp, report=None, nominal_frames=None, blended_i
     n = s["frames"] if nominal_frames is None else nominal_frames
     probe_frame, probe_boxes = None, []
     layer_states = {id(L): {} for L in s.get("layers", []) if L.get("fx")}
-    for c, x in _footage(s, E, W, H, g0):
+    key_state, keyed_fx = {}, {}
+    # Key the picture as it was shot: a grade first would change the screen's colour too.
+    for c, x in _footage(dict(s, fx=[]) if key else s, E, W, H, g0):
         boundaries = []
         mask = None
         if textual and report is not None and "source" in s and \
@@ -495,17 +507,31 @@ def shot_frames(s, E, W, H, g0, tmp, report=None, nominal_frames=None, blended_i
             subject = x
             x = next(bg).astype(np.float32) / 255 if bg is not None else x.copy()
             index = numbers[c.i] if numbers is not None else pack.get("start", 1) + c.i
-            path = pack["file"] % index if pack.get("file") else os.path.join(matte_dir, "%05d.png" % c.i)
-            mask = matte.read(path)
+            if key:
+                try:
+                    subject, solid = keyer.pull(subject, key, key_state)
+                except keyer.NoScreen as exc:
+                    raise ValueError("shot %r: %s. Set chroma_key.screen, or use cutout without a key" % (s["name"], exc))
+                if key["region"]:
+                    solid = solid * layerfx.alpha(key["region"], c, (0, 0, W, H))
+                subject = fx.apply(s.get("fx"), subject, c, keyed_fx)
+                mask = Image.fromarray(fx.to_u8(solid))
+            path = None if key else pack["file"] % index if pack.get("file") else os.path.join(matte_dir, "%05d.png" % c.i)
+            if path:
+                mask = matte.read(path)
             if numbers is not None:
                 mask = ImageOps.fit(mask, (max(1, W // 2), max(1, H // 2)), Image.BILINEAR,
-                                    centering=tuple(s.get("focus", [0.5, 0.5])))
+                                    centering=tuple(s.get("focus", [0.5, 0.5])) if not s.get("follow") else follow.focus_at(
+                                        s["follow"]["keys"], (index - pack.get("start", 1)) / E["canvas"]["fps"],
+                                        *follow.cover(picture_sources(E)[s["source"]], W, H, s.get("repair")), W, H))
                 mask = Image.fromarray(footage.layout(np.asarray(mask), s.get("flip"), s.get("mirror")))
-            if pack.get("cleanup", True):
+            if key:
+                pass
+            elif pack.get("cleanup", True):
                 mask, raw = matte.clean(mask,True) if matte.any_subject(s) else matte.clean(mask)
             else:
                 raw = matte.inspect(mask,True) if matte.any_subject(s) else matte.inspect(mask)
-            if report is not None and c.i in (0, n // 2, n - 1):
+            if not key and report is not None and c.i in (0, n // 2, n - 1):
                 final = matte.inspect(mask,matte.any_subject(s)) if pack.get("cleanup", True) else raw
                 if raw["halo"] > 0.002 or raw["blobs"] > 0.001 or final["empty"] or final["halo"] > 0.002 or final["blobs"] > 0.001:
                     report.setdefault("matte_checks", []).append({
@@ -513,7 +539,7 @@ def shot_frames(s, E, W, H, g0, tmp, report=None, nominal_frames=None, blended_i
             mask = mask.resize((W, H), Image.BILINEAR)
             if s.get("_stabilization") and numbers is not None:
                 analysis=s["_stabilization"]
-                mask=Image.fromarray(np.uint8(np.clip(np.round(motion.warp(np.asarray(mask),analysis["correction"][min(c.i,len(analysis["correction"])-1)],analysis["zoom"])),0,255)))
+                mask=Image.fromarray(np.uint8(np.clip(np.round(motion.steady(np.asarray(mask),analysis,c.i)),0,255)))
             if s.get("subject"):
                 subject, mask = matte.move(subject, mask, s["subject"], c)
             for L in behind:
@@ -557,10 +583,10 @@ def shot_frames(s, E, W, H, g0, tmp, report=None, nominal_frames=None, blended_i
             x = _draw_layer(L, x, c, panels, report if c.i < n else None, s["name"], state, mask)
             if measure or boundary:
                 records = report.setdefault("_text", {})
-                key = (s["name"], id(L))
-                if key not in records:
-                    records[key] = _text_record(s, L, W, H, E, n, g0)
-                rec = records[key]
+                about = (s["name"], id(L))
+                if about not in records:
+                    records[about] = _text_record(s, L, W, H, E, n, g0)
+                rec = records[about]
                 word = None
                 if mapped_words:
                     from .tempo_words import index
@@ -596,7 +622,7 @@ def shot_frames(s, E, W, H, g0, tmp, report=None, nominal_frames=None, blended_i
             from . import graph
             x = graph.apply(s.get("post"),x,c,st)
         else:
-            x = fx.apply(s.get("post"), x, c, st)
+            x = fx.apply(s.get("post"), x, c, st, subject=mask)
         for rec, alpha in boundaries:
             r = legibility.edge_contrast(x, alpha)
             if r and r[0] <= 0.3:
@@ -831,6 +857,7 @@ def run(E, out, scale=1.0, shots=None, stills=None, log=sys.stderr, workers=None
         os.makedirs(out_dir, exist_ok=True)
         stem_dir = os.path.splitext(out)[0] + "_stems"
         buses = sound.build(E, all_shots)
+        spoken = E.pop("_dialogue", None)
         E = _with_audio_features(E, buses)
         a0 = int(round(starts[lo] / float(fps) * sound.SR))
         a1 = int(round((starts[hi - 1] + all_shots[hi - 1]["frames"]) / float(fps) * sound.SR))
@@ -882,6 +909,8 @@ def run(E, out, scale=1.0, shots=None, stills=None, log=sys.stderr, workers=None
              "words": sum(len(l.get("text", "").split()) + len(l.get("words", []))
                           for l in all_shots[k].get("layers", []) if l["type"] in TEXT_TYPES)}
             for k in range(lo, hi)]
+        if spoken:
+            res["checks"]["dialogue"] = spoken
         res["checks"]["captions"] = [
             {"start_s": (starts[k] - starts[lo] + l.get("start", 0) + ch["start"]) / fps,
              "end_s": (starts[k] - starts[lo] + min(all_shots[k]["frames"], l.get("start", 0) + ch["end"])) / fps,

@@ -15,6 +15,16 @@ PCM source-audio clips, without changing the old 0.1 representation. See the
 source-handle and no-link/ripple restrictions. The general B0 multi-track
 design remains informative.
 
+`oep.otio/0.4` adds constant-speed picture shots to the 0.1/0.2 profiles. A retimed
+clip carries exactly one `LinearTimeWarp.1` effect (`time_scalar` 0.1 to 10), its
+timeline length in `metadata.oep.frames`, and a `source_range` whose duration counts
+timeline frames, as OTIO core does. Retimed shots are picture only (`keep_audio` false)
+and cannot sit beside C1 dissolves; animated speed stays a Studio render feature. The
+independent executor retimes with the renderer's own FFmpeg chain, so both show the same
+source frames, including at fractional speeds (`lib/tests/test_retime_interchange.py`).
+How Resolve reads this effect is measured separately (`tools/resolve_speed_probe.py`);
+the offline Resolve handoff refuses speed until that measurement is recorded.
+
 ## Conformance and traceability
 
 The numbered rows below are the only normative requirements in this draft. Each row

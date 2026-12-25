@@ -25,8 +25,8 @@ CLASSIFIERS=('Development Status :: 3 - Alpha','Environment :: Console','Intende
 
 
 def assets():
-    patterns=['web/*.html','guides/*.md','profiles/*.json','schemas/*.schema.json','fonts/*.ttf','fonts/*.txt','fonts/hershey/*',
-              'protocol/*.md','protocol/fixtures/*.json','protocol/fixtures/asr/*','protocol/fixtures/native/*','recipes/*.md','sounds/README.md','sounds/*/*.ogg','sounds/*/License.txt','sounds/*/pack.json','tools/*.swift','tools/check_oep_spec.py','tools/check_asr.py','tools/compare_asr.py','tools/compose_tracks.py','tools/index_observations.py','tools/check_public_tree.py','tools/public-tree-policy.json','bench/tasks/*.json','vendor/gl-transitions/*',
+    patterns=['web/*.html','guides/*.md','profiles/*.json','styles/*.json','gfx/*.json','schemas/*.schema.json','fonts/*.ttf','fonts/*.txt','fonts/hershey/*',
+              'protocol/*.md','protocol/fixtures/*.json','protocol/fixtures/asr/*','protocol/fixtures/native/*','recipes/*.md','sounds/README.md','sounds/*/*.ogg','sounds/*/License.txt','sounds/*/pack.json','tools/*.swift','tools/blender_overlay.py','tools/check_oep_spec.py','tools/check_asr.py','tools/compare_asr.py','tools/compose_tracks.py','tools/index_observations.py','tools/find_worker.py','tools/check_public_tree.py','tools/public-tree-policy.json','bench/tasks/*.json','vendor/gl-transitions/*','vendor/openfilm/*',
               'requirements/visual-search-macos-arm64-py312.txt','examples/first-cut.*.json','examples/demo.*.json']
     found={ROOT/'AGENTS.md',ROOT/'README.md',ROOT/'studio',ROOT/'THIRD_PARTY_NOTICES.md'}
     if (ROOT/'LICENSE').is_file():

@@ -3,6 +3,7 @@
 Does not import spec, render, sound, or baked Resolve artifacts.
 """
 import json
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -22,7 +23,12 @@ def execute(path,out):
     for k,s in enumerate(model['shots']):
         inputs+=['-i',s['source']['path']];start=s['start'];n=s['frames'];duration=n/fps
         starts[s['id']]=at;at+=n
-        filters.append('[%d:v:0]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS,scale=%d:%d:force_original_aspect_ratio=increase:flags=bicubic,crop=%d:%d:(iw-ow)*%s:(ih-oh)*%s,setsar=1,format=yuv420p[v%d]'%(k,start,start+n,w,h,w,h,*s['focus'],k))
+        speed=s.get('speed',1)
+        # A retimed shot uses the renderer's own chain (setpts, then fps) on a few spare
+        # source frames, so both executors pick the same frames; pad and trim to n exactly.
+        retime=(',setpts=PTS/%g,fps=%d,tpad=stop_mode=clone:stop=%d,trim=end_frame=%d'%(speed,fps,n,n)) if speed!=1 else ''
+        end=min(s['source']['frames'],start+math.ceil(n*speed)+1) if speed!=1 else start+n
+        filters.append('[%d:v:0]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS%s,scale=%d:%d:force_original_aspect_ratio=increase:flags=bicubic,crop=%d:%d:(iw-ow)*%s:(ih-oh)*%s,setsar=1,format=yuv420p[v%d]'%(k,start,end,retime,w,h,w,h,*s['focus'],k))
         if s['keep_audio'] and s['source']['audio']:
             gain=0 if s['keep_audio'] is True else s['keep_audio']
             filters.append('[%d:a:0]atrim=start=%.12f:duration=%.12f,asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=%sdB,afade=t=in:d=0.012,afade=t=out:st=%.12f:d=0.012,apad,atrim=duration=%.12f[a%d]'%(k,start/fps,duration,gain,max(0,duration-.012),duration,k))
@@ -45,13 +51,17 @@ def execute(path,out):
             fade=",aeval='val(0)*(%s)|val(1)*(%s)'"%(expression,expression)
         filters.append('[%d:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=start_sample=%d:end_sample=%d,asetpts=PTS-STARTPTS,volume=%sdB:precision=float%s,adelay=%dS:all=1[ind%d]'%(index,start,start+samples,c['gain_db'],fade,delay,j))
         audio.append('[ind%d]'%j)
+    audible=bool(model['cues']) or any(s['keep_audio'] and s['source']['audio'] for s in model['shots'])
     independent=bool(model.get('independent_audio'));proof=Path(str(out)+'.pcm.wav') if independent else None
     if independent:
         I.require(not proof.exists() and proof!=path,'Pre-master PCM output exists; choose a new export path')
         filters.append(''.join(audio)+'amix=inputs=%d:duration=first:normalize=0,asplit=2[a_pre][a_master]'%len(audio))
         filters.append('[a_master]loudnorm=I=%s:TP=-1:LRA=11,aresample=48000[a]'%model['target_lufs'])
-    else:
+    elif audible:
         filters.append(''.join(audio)+'amix=inputs=%d:duration=first:normalize=0,loudnorm=I=%s:TP=-1:LRA=11,aresample=48000[a]'%(len(audio),model['target_lufs']))
+    else:
+        # Nothing audible (every shot silent or retimed): loudnorm turns digital silence into NaN.
+        filters.append(''.join(audio)+'amix=inputs=%d:duration=first:normalize=0,aresample=48000[a]'%len(audio))
     out.parent.mkdir(parents=True,exist_ok=True)
     stage=None;proof_stage=None
     try:

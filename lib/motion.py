@@ -134,7 +134,113 @@ def stabilize_path(frames, smooth=15):
     return average - path, confidence
 
 
-def warp(frame, correction, zoom=1):
+def steady(frame, analysis, i):
+    """Frame i of a stabilised shot (or its matte): the same sampling for both."""
+    i = min(i, len(analysis["correction"]) - 1)
+    turn = analysis["rotation"][i] if "rotation" in analysis else 0.
+    return warp(frame, analysis["correction"][i], analysis["zoom"], turn)
+
+
+REACH, MAX_ZOOM = 8, 1.25
+
+
+def camera_move(a, b):
+    """How the camera moved from grey frame a to b: (dx, dy, turn in radians, clockwise), confidence.
+
+    The move is found over the whole frame at half size, then again in twelve parts of it. A move and
+    a turn are fitted to the parts that agree, so one thing crossing the picture is not the camera.
+    Ported from OpenFilm's stabilize.mjs (MIT, vendor/openfilm/LICENSE)."""
+    h, w = a.shape
+    halve = lambda f: (f[:h // 2 * 2:2, :w // 2 * 2:2] + f[1:h // 2 * 2:2, :w // 2 * 2:2]
+                       + f[:h // 2 * 2:2, 1:w // 2 * 2:2] + f[1:h // 2 * 2:2, 1:w // 2 * 2:2]) / 4
+
+    def unlike(p, q, y0, y1, x0, x1, dx, dy):
+        return float(np.abs(p[y0:y1, x0:x1] - q[y0 + dy:y1 + dy, x0 + dx:x1 + dx]).mean())
+
+    ha, hb = halve(a), halve(b)
+    hh, hw = ha.shape
+    best, gx, gy = math.inf, 0, 0
+    for dy in range(-REACH, REACH + 1):
+        for dx in range(-REACH, REACH + 1):
+            d = unlike(ha, hb, REACH, hh - REACH, REACH, hw - REACH, dx, dy)
+            if d < best:
+                best, gx, gy = d, dx, dy
+    if best > 40 / 255:  # another picture (a cut, a flash)
+        return (0., 0., 0.), 0.
+    cx, cy, edge = 2 * gx, 2 * gy, 2 * REACH + 4
+    cols, rows = (4, 3) if w >= h else (3, 4)
+    bw, bh = (w - 2 * edge) // cols, (h - 2 * edge) // rows
+    parts = []
+    peak = lambda l, m, r: float(np.clip((l - r) / (2 * (l - 2 * m + r)), -.5, .5)) if l - 2 * m + r > 1e-9 else 0.
+    for row in range(rows):
+        for col in range(cols):
+            x0, y0 = edge + col * bw, edge + row * bh
+            seen = np.array([[unlike(a, b, y0, y0 + bh, x0, x0 + bw, cx + dx, cy + dy)
+                              for dx in range(-3, 4)] for dy in range(-3, 4)])
+            iy, ix = np.unravel_index(np.argmin(seen), seen.shape)
+            if ix in (0, 6) or iy in (0, 6):
+                continue
+            low = seen[iy, ix]
+            curve = min(seen[iy, ix - 1] + seen[iy, ix + 1], seen[iy - 1, ix] + seen[iy + 1, ix]) - 2 * low
+            if curve < .5 / 255:  # flat (a sky, a wall): it says nothing of the camera
+                continue
+            parts.append((x0 + bw / 2 - w / 2, y0 + bh / 2 - h / 2,
+                          cx + ix - 3 + peak(seen[iy, ix - 1], low, seen[iy, ix + 1]),
+                          cy + iy - 3 + peak(seen[iy - 1, ix], low, seen[iy + 1, ix]), curve))
+    if len(parts) < 3:
+        return (2. * gx, 2. * gy, 0.), .2
+
+    def fit(ps):
+        x, y, u, v, weight = np.array(ps).T
+        mx, my, mu, mv = (np.average(k, weights=weight) for k in (x, y, u, v))
+        x, y, u, v = x - mx, y - my, u - mu, v - mv
+        spread = np.sum(weight * (x * x + y * y))
+        turn = float(np.sum(weight * (x * v - y * u)) / spread) if spread > 0 else 0.
+        return float(mu + turn * my), float(mv - turn * mx), turn
+
+    m = fit(parts)
+    near = [p for p in parts if math.hypot(p[2] - (m[0] - m[2] * p[1]), p[3] - (m[1] + m[2] * p[0])) < 1.5]
+    if 3 <= len(near) < len(parts):
+        m = fit(near)
+    return m, len(near) / (rows * cols)
+
+
+def _fits(w, h, zoom, dx, dy, turn):
+    """Whether the enlarged window, moved and turned, stays inside the picture."""
+    ca, sa = math.cos(turn), math.sin(turn)
+    for cx, cy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        x, y = cx * w / (2 * zoom) - dx, cy * h / (2 * zoom) - dy
+        if abs(ca * x - sa * y) > w / 2 + 1e-6 or abs(sa * x + ca * y) > h / 2 + 1e-6:
+            return False
+    return True
+
+
+def _least(test, lo, hi, steps=30):
+    for _ in range(steps):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if test(mid) else (mid, hi)
+    return hi
+
+
+def steady_plan(correction, turn, w, h, crop=True):
+    """Ease corrections that would need more than MAX_ZOOM, then find the zoom that hides every edge."""
+    correction, turn = np.array(correction, float), np.array(turn, float)
+    if not crop:
+        return correction, turn, 1.
+    zoom = 1.
+    for i in range(len(turn)):
+        dx, dy = correction[i]
+        if not _fits(w, h, MAX_ZOOM, dx, dy, turn[i]):
+            keep = 1 - _least(lambda cut: _fits(w, h, MAX_ZOOM, dx * (1 - cut), dy * (1 - cut), turn[i] * (1 - cut)), 0, 1)
+            correction[i] *= keep
+            turn[i] *= keep
+            dx, dy = correction[i]
+        if not _fits(w, h, zoom, dx, dy, turn[i]):
+            zoom = _least(lambda z: _fits(w, h, z, dx, dy, turn[i]), zoom, MAX_ZOOM)
+    return correction, turn, float(min(MAX_ZOOM, zoom * 1.002))
+
+
+def warp(frame, correction, zoom=1, turn=0.):
     # RGB and matte share this exact sampling transform.
     is_mask = frame.ndim == 2
     x = frame[..., None] if is_mask else frame
@@ -142,6 +248,10 @@ def warp(frame, correction, zoom=1):
     yy, xx = np.mgrid[:h, :w].astype(np.float32)
     sx = (xx - (w - 1) / 2) / zoom + (w - 1) / 2 - correction[0]
     sy = (yy - (h - 1) / 2) / zoom + (h - 1) / 2 - correction[1]
+    if turn:
+        ca, sa = np.float32(math.cos(turn)), np.float32(math.sin(turn))
+        ux, uy = sx - (w - 1) / 2, sy - (h - 1) / 2
+        sx, sy = ca * ux - sa * uy + (w - 1) / 2, sa * ux + ca * uy + (h - 1) / 2
     out = stylize.bilinear(x.astype(np.float32), sx, sy)
     return out[..., 0] if is_mask else out
 
@@ -156,7 +266,8 @@ def analyze_stabilization(source, shot, E, W, H, g0):
         identity = [(i, Path(source % i).stat().st_mtime_ns) for i in sorted(set(numbers))]
     else:
         identity = Path(source).stat().st_mtime_ns
-    key_data = ["studio.stabilization/1", str(Path(source).resolve()), identity, analysis_shot, W, H,
+    turning = bool(shot['stabilize'].get('rotation'))
+    key_data = ["studio.stabilization/2-rotation" if turning else "studio.stabilization/1", str(Path(source).resolve()), identity, analysis_shot, W, H,
                 E['canvas']['fps'], g0, E.get('seed'), E.get('_audio_features')]
     key = hashlib.sha256(json.dumps(
         key_data, sort_keys=True,
@@ -170,15 +281,15 @@ def analyze_stabilization(source, shot, E, W, H, g0):
     # Only two tiny grey frames are needed to estimate each camera step.
     small_path = []
     previous = None
-    path = np.zeros(2)
+    path = np.zeros(3 if turning else 2)
     confidence = []
     shape = None
     for raw in render._decode(source, analysis_shot, W, H, E['canvas']['fps'], g0, E['_beat'],
                               E.get('_audio_features'), E['seed']):
-        current = gray(raw)
+        current = gray(raw, 192) if turning else gray(raw)
         shape = current.shape
         if previous is not None:
-            delta, cf = translation(previous, current)
+            delta, cf = camera_move(previous, current) if turning else translation(previous, current)
             path += delta
         else:
             cf = 1.
@@ -191,16 +302,24 @@ def analyze_stabilization(source, shot, E, W, H, g0):
                                               E.get('_audio_features')), 15)) // 2))
              for i in range(len(path))]
     r = max(radii)
-    padded = np.pad(path, ((r, r), (0, 0)), mode='edge')
+    # Turning mode mirrors the path about its ends, so a pan keeps its speed there.
+    padded = np.pad(path, ((r, r), (0, 0)), **(dict(mode='reflect', reflect_type='odd') if turning and len(path) > 1
+                                               else dict(mode='edge')))
     avg = np.stack([padded[i + r - rad:i + r + rad + 1].mean(0) for i, rad in enumerate(radii)])
-    correction = (avg - path) * [W / shape[1], H / shape[0]]
-    if shot['stabilize'].get('crop', 'auto') == 'auto':
+    correction = (avg - path)[:, :2] * [W / shape[1], H / shape[0]]
+    turn = None
+    if turning:
+        correction, turn, zoom = steady_plan(correction, (path - avg)[:, 2], W, H,
+                                             shot['stabilize'].get('crop', 'auto') == 'auto')
+    elif shot['stabilize'].get('crop', 'auto') == 'auto':
         maximum = np.max(abs(correction), axis=0)
         zoom = max(W / max(1, W - 2 * maximum[0]), H / max(1, H - 2 * maximum[1])) * 1.002
     else:
         zoom = 1.
     result = dict(schema='studio.stabilization/1', correction=correction.tolist(), zoom=float(zoom),
                   confidence=confidence)
+    if turning:
+        result.update(schema='studio.stabilization/2-rotation', rotation=turn.tolist())
     import tempfile
     with tempfile.NamedTemporaryFile(mode="w", dir=root, prefix=".stabilize-", delete=False) as temporary:
         json.dump(result, temporary)

@@ -136,13 +136,13 @@ class TempoProfileTests(scratch.TestCase):
 
     def test_unsupported_features_zero_frames_bad_map_and_hard_handles(self):
         base = self.document(); cases=[]
-        for k,v in (('bpm',120),('captions',{})):
-            d=copy.deepcopy(base);d[k]=v;cases.append(d)
-        for k,v in (('fx',[]),('post',[]),('layers',[]),('recipe','kinetic_words'),('transition',{}),('speed',1),('keep_audio',True),('reverse',False),('step',1)):
+        d=copy.deepcopy(base);d['bpm']=120;cases.append(d)
+        # Things that would have to guess a beat: recipes, word cycles beside other layers, pulses inside a panel.
+        pulse={'base':1,'pulse':.1,'every':1}
+        for k,v in (('recipe','kinetic_words'),('layers',[{'type':'text','text':'A','size':.1},{'type':'text','words':['A','B'],'size':.1}]),
+                    ('layers',[{'type':'panel','source':'main','box':[0,0,1,1],'scale':pulse}]),('focus',[pulse,.5])):
             d=copy.deepcopy(base);d['shots'][0][k]=v;cases.append(d)
-        for k,v in (('source',{}),('focus',{'from':[0,0],'to':[1,1]}),('in_s',False)):
-            d=copy.deepcopy(base);d['shots'][0][k]=v;cases.append(d)
-        for k,v in (('sfx',[]),('drums',[]),('chords',[]),('clips',[]),('bus_fx',{}),('fx',[])):
+        for k,v in (('drums',[]),('chords',[])):
             d=copy.deepcopy(base);d['audio'][k]=v;cases.append(d)
         d=copy.deepcopy(base);d['shots'][0]['frames']=10;cases.append(d)
         d=copy.deepcopy(base);d['shots'][0]['beats']=.001;cases.append(d)
@@ -159,6 +159,39 @@ class TempoProfileTests(scratch.TestCase):
         d=copy.deepcopy(base);d['shots'][1]['in_s']=2.;self.write(d)
         refused=self.work/'refused.mp4';self.cli('render',str(self.path),'--draft','--out',str(refused),ok=False)
         self.assertFalse(refused.exists())
+
+    def test_everything_else_equals_written_out_frames(self):
+        """The map only sets shot lengths, so the picture and sound match an edit with those lengths typed in."""
+        d=self.document();a,b,c,e=d['shots']
+        a.update(keep_audio=False,fx=[{'type':'grade','contrast':1.2}],post=[{'type':'film_grain','amount':.05}],speed=.5)
+        b.update(beats=2,layers=[{'type':'text','text':'HI','size':.3,'at':[.5,.5],'in':{'type':'slam','frames':4}}])
+        c.update(fx=[{'type':'grade','exposure':{'from':1,'to':1.4}}]);e.update(beats=1,transition={'type':'dissolve','frames':3})
+        d['audio']['sfx']=[{'type':'impact','shot':'B','frame':2}]
+        mapped=spec.load(str(self.path),document=copy.deepcopy(d));self.assertEqual(spec.check(mapped)[0],[])
+        self.assertEqual(mapped['_tempo']['profile'],'frame-timed-v1')
+        plain=copy.deepcopy(d);plain.pop('tempo_map')
+        for s,m in zip(plain['shots'],mapped['shots']):s.pop('beats',None);s['frames']=m['frames']
+        plain=spec.load(str(self.path),document=plain);self.assertEqual(spec.check(plain)[0],[])
+        def pictures(E):
+            starts=np.cumsum([0]+[s['frames'] for s in E['shots']])[:-1].tolist()
+            return [fr.copy() for _,_,fr in render.stream(E,96,64,starts,range(len(E['shots'])),str(self.work),None)]
+        x,y=pictures(mapped),pictures(plain)
+        self.assertEqual(len(x),mapped['_tempo']['total_frames']);self.assertTrue(all(np.array_equal(p,q) for p,q in zip(x,y)))
+        from .. import sound
+        x,y=sound.build(mapped,mapped['shots']),sound.build(plain,plain['shots'])
+        self.assertTrue(all(np.array_equal(x[k],y[k]) for k in x))
+
+    def test_pulses_in_any_effect_follow_the_map(self):
+        d=self.document();d['shots']=[{'name':'A','beats':4,'background':{'color':'#204060'},'layers':[
+            {'type':'rect','at':[.5,.5],'size':[.2,.2],'color':'#ffffff'}],'post':[{'type':'transform','zoom':{'base':1,'pulse':.5,'every':1,'decay':1}},{'type':'film_grain','amount':.01}]}]
+        e=spec.load(str(self.path),document=d)
+        errors=spec.check(e)[0]
+        self.assertEqual(errors,[]);self.assertIn('pulse_clock',e['_tempo'])
+        from ..ease import Ctx,val
+        from ..tempo import TempoMap
+        clock=TempoMap(d['tempo_map']);value=d['shots'][0]['post'][0]['zoom'];n=e['shots'][0]['frames']
+        peaks=[g for g in range(n) if val(value,Ctx(g,n,g,25,None,1,1,1,None,clock))>1.49]
+        self.assertEqual(peaks,[clock.frame_at_beat(b,25) for b in range(4)])
 
     def test_ops_legacy_and_modern_refuse_without_writes(self):
         self.write(self.document()); before=tree(self.work)
@@ -195,7 +228,7 @@ class TempoProfileTests(scratch.TestCase):
                'sources':{'still':'still.png'},'shots':[{'name':str(i),'source':'still','beats':1} for i in range(4)]}
         loaded=spec.load(str(self.path),document=still);self.assertFalse(spec.check(loaded)[0])
         self.assertEqual([s['frames'] for s in loaded['shots']],[12,13,25,25])
-        for invalid in (dict(base,shots=base['shots']*3),dict(base,shots=[{'frames':10001,'background':{'color':'#000000'}}])):
+        for invalid in (dict(base,shots=base['shots']*3),dict(base,shots=[{'frames':15001,'background':{'color':'#000000'}}])):
             with self.assertRaises(ValueError):spec.load(str(self.path),document=invalid)
 
     def test_large_timing_manifest_is_complete_mcp_json(self):

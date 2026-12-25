@@ -47,7 +47,105 @@ def exposure_effect(shot, length, clock, fps):
     return True
 
 
+FRAME_TIMED = 'frame-timed-v1'
+NESTED = ('panel', 'group', 'clone')
+
+
+def follows_beat(node):
+    """True if a value or layer steps on the beat (a pulse with no period of its own, a word cycle, a recipe)."""
+    if isinstance(node, dict):
+        if node.get('type') == 'caption':
+            return False                    # timed by the speech
+        return ('pulse' in node and not node.get('period')) or 'words' in node or 'recipe' in node or any(map(follows_beat, node.values()))
+    return isinstance(node, list) and any(map(follows_beat, node))
+
+
+def _pulses(node, name=''):
+    """Every mapped pulse in a value, with the name of the control it drives."""
+    if isinstance(node, dict):
+        if 'pulse' in node and not node.get('period'):
+            yield name, node
+        for key, value in node.items():
+            yield from _pulses(value, key)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _pulses(value, name)
+
+
+def safe_pulse(name, value, clock, fps):
+    for key, lo, hi in (('every', .25, 64), ('decay', .5, 240)):
+        n = value.get(key, 1 if key == 'every' else 2.5)
+        require(type(n) in (int, float) and lo <= n <= hi, 'a pulse needs %s from %g to %g' % (key, lo, hi))
+    for bpm in clock._bpms:
+        seconds = tempo.number(value.get('every', 1), 'every', positive=True) * 60 / bpm
+        require(seconds * fps >= 2, 'a pulse needs at least two frames between beats in every part of the map')
+        require(name not in ('exposure', 'brightness') or seconds >= Fraction(1, 2), 'a brightness pulse needs at least half a second between beats (flashing)')
+
+
+def frame_timed(document, loaded, reason):
+    """The wider profile: the map sets shot lengths, and everything else is timed in frames or seconds, so the edit
+    is the same edit as one with those frame counts written out. Pulses follow the map in a shot's own effects and
+    layers. Whatever would have to guess a beat is refused, with the reason the strict profile gave."""
+    clock = tempo.TempoMap(document['tempo_map'])
+    require('bpm' not in document, 'use bpm or tempo_map, not both')
+    fps = document.get('canvas', {}).get('fps')
+    require(type(fps) is int and 1 <= fps <= 120, 'integer fps in 1..120 required')
+    shots = document.get('shots')
+    require(isinstance(shots, list) and 1 <= len(shots) <= 256 and all(isinstance(s, dict) for s in shots), '1..256 shots required')
+    cursor, end, rows, lengths, pulses = Fraction(0), 0, [], [], False
+    for i, shot in enumerate(shots):
+        authored = 'beats' in shot
+        require(authored or 'frames' in shot, 'each shot needs exactly one of beats or frames')
+        require(not (authored and 'frames' in shot and not loaded), 'authored beats and frames are mutually exclusive')
+        start, start_beat = end, cursor
+        if authored:
+            cursor += tempo.number(shot['beats'], 'shot beats', positive=True)
+            end = clock.frame_at_beat(cursor, fps)
+        else:
+            count = len(shot['frames']) if isinstance(shot['frames'], list) else shot['frames']
+            require(type(count) is int and count > 0, 'frames must be a positive integer')
+            end += count
+            cursor = clock.beat_at_frame(end, fps)
+        require(end > start, 'zero-frame shot; no rounding/freeze fallback')
+        require(not loaded or shot.get('frames') == end - start, 'stale or altered compiled frame count')
+        for key, value in shot.items():
+            open_parts = key in ('fx', 'post', 'layers') and isinstance(value, list)
+            for item in value if open_parts else [value]:
+                layered = isinstance(item, dict)
+                if key in ('recipe', '_recipe') or (layered and ('words' in item and item.get('type') != 'caption' or 'recipe' in item)):
+                    raise ValueError(reason)
+                if follows_beat(item):
+                    if not open_parts or (key == 'layers' and item.get('type') in NESTED):
+                        raise ValueError(reason)
+                    pulses = True
+                    for name, pulse in _pulses(item):
+                        safe_pulse(name, pulse, clock, fps)
+        rows.append({'shot_index': i, 'shot_id': shot.get('id'), 'timing': 'beats' if authored else 'frames',
+                     'start_frame': start, 'end_frame': end, 'start_beat': str(start_beat), 'end_beat': str(cursor),
+                     'end_rounding_frames': str(Fraction(end) - clock.seconds_at_beat(cursor) * fps)})
+        lengths.append(end - start)
+    require(Fraction(end, fps) <= 600, 'mapped timeline exceeds ten minutes')
+    manifest = {'profile': FRAME_TIMED, 'fps': fps, 'shots': rows, 'total_frames': end,
+                'attachment_policy': 'everything but shot lengths, pulses, drums and chords is timed in frames or seconds',
+                'operations': CONTRACT['operations']}
+    if pulses:
+        manifest['pulse_clock'] = CONTRACT['pulse']
+    for name, module in (('score', tempo_score), ('chords', tempo_chords)):
+        part = module.schedule(document, clock, end)
+        if part is not None:
+            manifest[name] = part
+    return lengths, manifest
+
+
 def compile(document, loaded=False):
+    """The strict profiles when they fit (with their own guarantees), the wider frame-timed one otherwise."""
+    try:
+        return _strict(document, loaded)
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        return frame_timed(document, loaded, str(exc))
+
+
+def _strict(document, loaded=False):
     allowed = TOP | ({'_beat', '_caption_notes', '_edit_dir', '_tempo'} if loaded else {'_edit_dir'})
     require(not set(document) - allowed, 'unsupported top-level fields: ' + ', '.join(sorted(set(document) - allowed)))
     clock = tempo.TempoMap(document['tempo_map'])
@@ -133,7 +231,8 @@ def compile(document, loaded=False):
 def prepare(document):
     lengths, manifest = compile(document)
     for shot, count in zip(document['shots'], lengths):
-        shot['frames'] = count
+        if not isinstance(shot.get('frames'), list):      # a list of exact source frames is already its length
+            shot['frames'] = count
     document['_tempo'] = manifest
 
 
@@ -148,6 +247,8 @@ def check(document, err):
 def handles(document, probes, err):
     """Use the already-established packet-CFR proof, not container duration guesses."""
     from . import footage, interchange
+    if document.get('_tempo', {}).get('profile') == FRAME_TIMED:
+        return          # the ordinary footage checks apply, as they would to written-out frame counts
     fps = document['canvas']['fps']
     proofs = {}
     for shot in document['shots']:
@@ -179,17 +280,12 @@ def map_schema():
 
 
 def document_schema():
-    return {'not': {'anyOf': [{'required': ['bpm']}, {'required': ['captions']}]}, 'properties': {
+    return {'not': {'required': ['bpm']}, 'properties': {
         'canvas': {'properties': {'fps': {'type': 'integer', 'minimum': 1, 'maximum': 120}}},
-        'shots': {'maxItems': 256, 'items': {'additionalProperties': False, 'properties': {
-            **{key: {} for key in SHOT}, 'keep_audio': {'const': False},
-            **{key: {'type': 'array', 'minItems': 1, 'maxItems': 1, 'items': exposure_schema()} for key in ('fx','post')},
-            'layers': {'type':'array','minItems':1,'maxItems':1,'items':tempo_words.layer_schema()},
-            'beats': {'type': 'number', 'exclusiveMinimum': 0}, 'frames': {'type': 'integer', 'minimum': 1}},
+        'shots': {'maxItems': 256, 'items': {
+            'not': {'required': ['recipe']},
             'oneOf': [{'required': ['beats'], 'not': {'required': ['frames']}}, {'required': ['frames'], 'not': {'required': ['beats']}}]}},
-        'audio': {'additionalProperties': False, 'properties': {'target_lufs': {}, 'drums':tempo_score.drums_schema(), 'chords':tempo_chords.chords_schema(), 'music': {
-            'type': 'object', 'required': ['file'], 'additionalProperties': False,
-            'properties': {key: {} for key in ('file', 'in_s', 'start_s', 'gain_db')}}}}}}
+        'audio': {'properties': {'drums': tempo_score.drums_schema(), 'chords': tempo_chords.chords_schema()}}}}
 
 
 def exposure_schema():

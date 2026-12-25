@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from .ease import EASE, val
-from . import grading, qualifier, sdr_transform
+from . import grading, huecurves, qualifier, sdr_transform
 
 LUMA = np.array([0.299, 0.587, 0.114], np.float32)
 FX = {}       # name -> function(x, p, c, state)
@@ -110,7 +110,7 @@ def _grade_hsl(x,p,c,st):
     return qualifier.apply(x,p['qualifier'],mode=p.get('mode','grade'),**{name:val(p.get(name),c,values[0]) for name,values in grading.SPECS.items()})
 
 
-@fx("grade", "exposure", "contrast", "saturation", "gamma", "warm", "teal")
+@fx("grade", "exposure", "contrast", "saturation", "gamma", "warm", "teal", "temperature")
 def _grade(x, p, c, st):
     # In-place float32 arithmetic on one working copy: same maths, a fraction of the allocations.
     x = x * np.float32(val(p.get("exposure"), c, 1.0))
@@ -137,6 +137,10 @@ def _grade(x, p, c, st):
         for ch, (a, b) in enumerate(zip((-teal, teal * 0.25, teal), (warm, warm * 0.35, -warm))):
             if a or b:
                 x[..., ch] += shadow * np.float32(a) + light * np.float32(b)
+    heat = val(p.get("temperature"), c, 0.0)
+    if heat:        # white balance: every tone moves, brightness doesn't, so it works on dark shots where `warm` can't
+        gain = np.array([1 + .22 * heat, 1 + .02 * heat, 1 - .3 * heat], np.float32)
+        x *= gain / (gain @ LUMA)
     return np.clip(x, 0, 1, out=x)
 
 
@@ -189,6 +193,11 @@ def _motion_blur(x, p, c, st):
     return smear(x, val(p.get("amount"), c, 0.05) * c.W, bool(p.get("vertical")))
 
 
+@fx("hue_curves", *huecurves.KEYS)
+def _hue_curves(x, p, c, st):
+    return huecurves.apply(x, p)
+
+
 @fx("blur", "radius")
 def _blur(x, p, c, st):
     r = val(p.get("radius"), c, 0.01) * c.W
@@ -197,6 +206,62 @@ def _blur(x, p, c, st):
     img = _pil(x)
     small = img.resize((max(1, img.width // 4), max(1, img.height // 4)), Image.BILINEAR)
     return _np(small.filter(ImageFilter.GaussianBlur(r / 4.0)).resize(img.size, Image.BILINEAR))
+
+
+REDACT_MODES = ("pixelate", "blur", "solid")
+
+
+@fx("redact", "box", "track", "mode", "size", "color")
+def _redact(x, p, c, st):
+    """Hide a rectangle: a face, a number plate, a name. Animate `box`, or give `track`: one
+    [shot frame, x, y, width, height] row per frame (`studio follow --shot` writes it)."""
+    h, w = x.shape[:2]
+    if "track" in p:
+        rows = p["track"]
+        frame = c.i + p.get("from_frame", 0)
+        bx, by, bw, bh = min(rows, key=lambda r: abs(r[0] - frame))[1:]
+    else:
+        bx, by, bw, bh = val(p.get("box"), c)
+    x0, y0 = max(0, int(math.floor(bx * w))), max(0, int(math.floor(by * h)))
+    x1, y1 = min(w, int(math.ceil((bx + bw) * w))), min(h, int(math.ceil((by + bh) * h)))
+    if x1 <= x0 or y1 <= y0:
+        return x
+    out = x.copy()
+    part = x[y0:y1, x0:x1]
+    mode = p.get("mode", "pixelate")
+    if mode == "solid":
+        out[y0:y1, x0:x1] = color(p.get("color", "#000000"))
+        return out
+    # Average into cells first in both modes: detail that is averaged away can't be sharpened back.
+    cell = max(2, int(round(val(p.get("size"), c, .035) * w)))
+    small = _pil(part).resize((max(1, round((x1 - x0) / cell)), max(1, round((y1 - y0) / cell))), Image.BOX)
+    out[y0:y1, x0:x1] = _np(small.resize((x1 - x0, y1 - y0), Image.NEAREST if mode == "pixelate" else Image.BICUBIC))
+    return out
+
+
+def check_redact(p, c):
+    """Why a redact effect is not usable, or None."""
+    if p.get("mode", "pixelate") not in REDACT_MODES:
+        return "redact mode must be " + ", ".join(REDACT_MODES)
+    if "track" in p:
+        rows = p["track"]
+        if "box" in p or not isinstance(rows, list) or not rows or not all(
+                isinstance(r, list) and len(r) == 5 and all(type(v) in (int, float) and math.isfinite(v) for v in r)
+                and r[3] > 0 and r[4] > 0 for r in rows) or any(b[0] <= a[0] for a, b in zip(rows, rows[1:])):
+            return "redact track must be [shot frame, x, y, width, height] rows in frame order, without a box"
+        return None if val(p.get("size"), c, .035) >= .01 else "redact size below 0.01 leaves the content readable"
+    try:
+        for i in sorted({0, c.n // 2, max(0, c.n - 1)}):
+            box = val(p.get("box"), c.local(i, c.n))
+            if len(box) != 4 or not all(math.isfinite(float(v)) for v in box) or box[2] <= 0 or box[3] <= 0:
+                return "redact needs a box [x, y, width, height] in frame fractions"
+            if box[0] >= 1 or box[1] >= 1 or box[0] + box[2] <= 0 or box[1] + box[3] <= 0:
+                return "redact box is outside the frame, so it hides nothing"
+        if float(val(p.get("size"), c, .035)) < .01:
+            return "redact size below 0.01 leaves the content readable"
+    except (TypeError, ValueError, KeyError):
+        return "redact needs a box [x, y, width, height] in frame fractions"
+    return None
 
 
 @fx("zoom_blur", "amount")
@@ -462,6 +527,7 @@ def write_cube(path, effects, size=33, title="studio grade"):
     for e in effects:
         if e["type"] not in COLOR_ONLY:
             continue
+        if e.get('within'):raise ValueError('an effect inside a shape (within) cannot become a LUT: a LUT changes the whole frame')
         if e['type']=='grade_hsl':raise ValueError('grade_hsl LUT export is unsupported; inspect/render its colour-domain mask instead of silently omitting it')
         if e['type']=='grade_lgg':
             grading.validate(e)
@@ -478,17 +544,25 @@ def write_cube(path, effects, size=33, title="studio grade"):
     return path
 
 
-COLOR_ONLY = {"grade", "grade_lgg", "grade_curves", "grade_hsl", "bw", "tint", "invert", "lut"}
+COLOR_ONLY = {"grade", "hue_curves", "grade_lgg", "grade_curves", "grade_hsl", "bw", "tint", "invert", "lut"}
 
 
-COMMON = {"id", "type", "from_frame", "to_frame"}
+COMMON = {"id", "type", "from_frame", "to_frame", "within"}
 
 
-def apply(effects, x, c, st):
+def apply(effects, x, c, st, subject=None):
     for k, p in enumerate(effects or []):
         if c.i < p.get("from_frame", 0) or c.i >= p.get("to_frame", 10 ** 9):
             continue
         lc = c.local(c.i - p.get("from_frame", 0), min(c.n, p.get("to_frame", c.n)) - p.get("from_frame", 0))
+        if p.get("within"):
+            # Only inside a shape (which may follow a face or an object): the rest of the frame stays as it was.
+            from . import layerfx
+            a = layerfx.alpha(p["within"], lc, (0, 0, x.shape[1], x.shape[0]), subject)[..., None]
+            if a.max() > 0:
+                done = FX[p["type"]](x.copy(), {q: v for q, v in p.items() if q != "within"}, lc, st.setdefault(k, {}))
+                x = x + (done - x) * a
+            continue
         x = FX[p["type"]](x, p, lc, st.setdefault(k, {}))
     return x
 

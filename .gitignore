@@ -13,3 +13,9 @@ evals/frames/
 .studio-activity.jsonl
 .studio-live.jpg*
 *.revisions.json
+.*.hand-edits.json
+**/media/.look/
+examples/gfx/*.mov
+examples/gfx/hf-title/fonts/
+examples/gfx/hf-title/gsap.min.js
+.hyperframes/

@@ -2,11 +2,11 @@
 import json
 import os
 
-from . import grading, tempo_profile, captions, emoji, footage, fx, layerfx, layers, matte, media, recipes, sdr_transform
+from . import adjust, grading, tempo_profile, captions, emoji, footage, fx, layerfx, layers, matte, media, recipes, sdr_transform
 from .ease import Ctx, EASE
 # The validators live in themed modules; they are re-exported here so `spec.<name>` keeps working.
-from .spec_common import HERE, INTERPOLATIONS, SHOT, TOP, _check_footage, _check_subject, _number, _values
-from .spec_layers import (_check_group, _check_layer_fx, _check_mask, _check_mosh, _check_new_layer, _check_panel,
+from .spec_common import _sample_values, HERE, INTERPOLATIONS, SHOT, TOP, _check_footage, _check_subject, _number, _values
+from .spec_layers import (_check_within, _check_group, _check_layer_fx, _check_mask, _check_mosh, _check_new_layer, _check_panel,
                           _check_stylize, _check_track, _check_typecraft, _check_text_stroke)
 from .spec_shots import _check_clone, _check_reveal, _check_wave3_shot, _warn_cut_edge
 from .spec_audio import check_audio
@@ -43,6 +43,7 @@ def load(path, document=None, expand_captions=True):
         tempo_profile.prepare(E)
     beat = E["canvas"]["fps"] * 60.0 / E["bpm"] if E.get("bpm") else None
     E["_beat"] = beat
+    named = E.get("adjust")
     for k, s in enumerate(E.get("shots", [])):
         s.setdefault("name", "shot %d" % (k + 1))
         if isinstance(s.get("frames"), list):
@@ -50,6 +51,8 @@ def load(path, document=None, expand_captions=True):
             s["frames"] = len(s["frames"])
         if "frames" not in s and "beats" in s and beat:
             s["frames"] = int(round(s["beats"] * beat))
+        if s.get("chroma_key"):
+            s.setdefault("cutout", True)     # a keyed person stands over the shot's background
         authored = {id(L) for L in nested.descendants(s.get("layers", []))}
         try:
             recipes.expand(s, E["canvas"]["fps"], beat)
@@ -70,6 +73,8 @@ def load(path, document=None, expand_captions=True):
             for effect in L["fx"] if isinstance(L.get("fx"), list) else []:
                 if isinstance(effect, dict) and effect.get("type") == "lut" and isinstance(effect.get("file"), str):
                     effect["file"] = absolute(effect["file"])
+    if named:
+        adjust.expand(E)
     A = E.setdefault("audio", {})
     if A.get("music", {}).get("file"):
         A["music"]["file"] = absolute(A["music"]["file"])
@@ -143,8 +148,9 @@ def check(E):
             if not any(L.get("type") == "caption" for s in E.get("shots", []) for L in s.get("layers", [])):
                 warn("captions: no shot got captions. Captions go on shots that keep their audio at speed 1 "
                      "(keep_audio), or list shot names in captions.shots.")
-    for k in set(E) - TOP - ({"_beat", "_caption_notes", "_edit_dir", "_picture_tracks"} | ({"_tempo"} if "tempo_map" in E else set())):
+    for k in set(E) - TOP - ({"_beat", "_caption_notes", "_edit_dir", "_picture_tracks", "_dialogue"} | ({"_tempo"} if "tempo_map" in E else set())):
         err("unknown top-level key '%s'; allowed: %s" % (k, sorted(TOP)))
+    adjust.check(E, err)
     W, H, fps = E["canvas"]["width"], E["canvas"]["height"], E["canvas"]["fps"]
     beat = E["_beat"]
     if W % 2 or H % 2:
@@ -262,18 +268,24 @@ def check(E):
                 err("%s: matte expects file, start, cleanup and source_aligned" % w)
             else:
                 if "source_aligned" in pack and (type(pack["source_aligned"]) is not bool or
-                        (pack["source_aligned"] and (not pack.get("file") or
-                         not footage.is_sequence(E["sources"].get(s.get("source"), ""))))):
-                    err("%s: source-aligned mattes require image sequences for both footage and mask" % w)
+                        (pack["source_aligned"] and (not pack.get("file") or not s.get("source") or
+                         (footage.is_photo(E["sources"].get(s["source"], "")) and
+                          not footage.is_sequence(E["sources"].get(s["source"], "")))))):
+                    err("%s: source-aligned mattes need a mask sequence and a video or image-sequence source" % w)
                 if "cleanup" in pack and type(pack["cleanup"]) is not bool:
                     err("%s: matte.cleanup must be true or false" % w)
                 if "file" in pack:
                     try:
                         if type(pack.get("start", 1)) is not int or not isinstance(pack["file"], str):
                             raise TypeError
-                        first = pack["file"] % pack.get("start", 1)
-                        if not os.path.isfile(first):
-                            err("%s: matte sequence missing first frame %s" % (w, first))
+                        need = [pack.get("start", 1)]
+                        if pack.get("source_aligned") and not footage.is_sequence(E["sources"].get(s.get("source"), "")):
+                            need = footage.aligned_numbers("", pack, s, fps, g, beat, None, E["seed"])
+                            need = [min(need), max(need)]
+                        for number in need:
+                            if not os.path.isfile(pack["file"] % number):
+                                err("%s: matte sequence missing frame %s" % (w, pack["file"] % number))
+                                break
                     except (TypeError, ValueError):
                         err("%s: matte.file needs a sequence pattern such as mask/%%04d.png" % w)
         if "subject" in s:
@@ -312,12 +324,17 @@ def check(E):
                 if bad:
                     err("%s: effect '%s' has unknown key(s) %s; allowed: %s"
                         % (w, t, sorted(bad), sorted(fx.PARAMS[t] | fx.COMMON - {"type"})))
+                for key in ("from_frame", "to_frame"):
+                    if key in e and type(e[key]) is not int:
+                        err("%s: effect '%s' %s must be a whole number of frames" % (w, t, key))
                 grading.check(e,w,err)
+                if e.get("within"):
+                    _check_within(e, stage, s, Ctx(0, n, g, fps, beat, W, H, E["seed"]), w, err, warn)
                 if t == sdr_transform.EFFECT:
                     sdr_transform.check_shot(e, s, stage, effect_index, E["sources"], w, err)
                 _check_stylize(e, Ctx(0,n,g,fps,beat,W,H,E["seed"]), w, err)
                 _check_mosh(e,Ctx(0,n,g,fps,beat,W,H,E["seed"]),w,err)
-                _values({k:v for k,v in e.items() if k not in {"mask","map","qualifier"}}, "%s effect '%s'" % (w, t), err)
+                _values({k:v for k,v in e.items() if k not in {"mask","map","qualifier","within"} and not (t == "hue_curves" and k != "width")}, "%s effect '%s'" % (w, t), err)
         for L in s.get("layers", []):
             t = L.get("type")
             if t not in layers.DRAW:
@@ -411,6 +428,21 @@ def check(E):
                 if (type(L.get("stagger", 2)) is not int or L.get("stagger", 2) < 0
                         or type(L.get("settle", 8)) is not int or L.get("settle", 8) < 1):
                     err("%s: kinetic_text needs stagger >= 0 and settle >= 1, in whole frames" % w)
+                    continue
+            if t == "type3d":
+                from . import type3d
+                try:
+                    angles = [v for k, d in (("yaw", -22), ("pitch", 8)) for v in _sample_values(L.get(k, d), Ctx(0, n, g, fps, beat, W, H, E["seed"]))]
+                    depths = _sample_values(L.get("depth", .22), Ctx(0, n, g, fps, beat, W, H, E["seed"]))
+                    fine = all(_number(v, -80) and v <= 80 for v in angles) and all(_number(v, 0) and v <= 1.5 for v in depths)
+                except (TypeError, ValueError, KeyError, ArithmeticError):
+                    fine = False
+                if not isinstance(L.get("text"), str) or not L["text"].strip() or "\n" in L["text"] or not layers.font_path(L.get("font", "impact")):
+                    err("%s: type3d needs one line of text and a known font" % w)
+                    continue
+                if L.get("material", "flat") not in type3d.MATERIALS or not fine:
+                    err("%s: type3d takes material %s, yaw and pitch within 80 degrees, and depth 0 to 1.5 (of the letter height)"
+                        % (w, "/".join(type3d.MATERIALS)))
                     continue
             if t == "mesh3d" and L.get("shape", "gem") not in ("gem", "cube", "torus"):
                 err("%s: mesh3d shape must be gem, cube, or torus" % w)

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cutctl review</title>
@@ -20,7 +21,7 @@
   --ui:"IBM Plex Sans",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,monospace;
   --ease:cubic-bezier(.22,1,.36,1);--control:6px;--panel:10px;
-  --head:56px;--side:352px;--ruler-height:26px;
+  --head:56px;--side:392px;--ruler-height:26px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -88,6 +89,55 @@ header{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(132px,240
 .tc em{font-style:normal;color:var(--text2)}
 
 #center{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+#viewbar{min-height:48px;flex:none;display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--s1);border-bottom:1px solid var(--rule)}
+#nowState{display:flex;align-items:center;gap:8px;min-width:0;color:var(--text2);font-size:12px}
+#nowState .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nowState .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dim)}
+#nowState.fresh .dot{background:var(--pass)}
+#nowState.busy .dot{background:var(--text);animation:live-dot 1.6s var(--ease) infinite}
+#nowState.bad .dot{background:var(--fail)}
+.menuwrap{position:relative;flex:none}
+.menuwrap .btn .i{margin-right:-4px}
+#makeMenu{position:absolute;top:calc(100% + 4px);right:0;width:288px;padding:8px;z-index:15;background:var(--s1);border:1px solid var(--rule2);border-radius:var(--panel)}
+#makeMenu>button{display:grid;gap:4px;width:100%;padding:8px;text-align:left;background:transparent;border:0;border-radius:var(--control)}
+#makeMenu>button:hover:not(:disabled){background:var(--s3)}
+#makeMenu b{font-weight:500}
+#makeMenu span{color:var(--text2);font-size:12px}
+#makeMenu .exports{display:grid;gap:8px;margin-top:8px;padding:12px 8px 8px;border-top:1px solid var(--rule)}
+#makeMenu .checks{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#makeMenu label{display:flex;align-items:center;gap:8px;min-height:24px;color:var(--text2);font-size:12px}
+input[type=checkbox]{accent-color:var(--text2)}
+#hold{position:absolute;display:none;pointer-events:none}
+#wordFind{min-width:0;flex:1;height:32px;padding:0 8px;border:1px solid var(--rule2);border-radius:var(--control);background:var(--ink)}
+#words{padding:12px 16px;line-height:1.7;user-select:none}
+#words p{margin:0 0 12px}
+#words .w{padding:2px;border-radius:4px;cursor:pointer;color:var(--text2)}
+#words .w:hover{background:var(--s3);color:var(--text)}
+#words .w.on{color:var(--ink);background:var(--text)}
+#words .w.pick{color:var(--hot);background:rgba(255,106,61,.12)}
+#words .w.hit{color:var(--text);text-decoration:underline;text-underline-offset:4px}
+#words .w.odd{border-bottom:1px dotted var(--dim)}
+.change{padding:12px 16px;border-bottom:1px solid var(--rule)}
+.change .who{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:12px}
+.change .who i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.change.you .who i{background:var(--hot)}
+.change button{display:block;width:100%;margin-top:4px;padding:4px 8px;text-align:left;border:0;border-radius:var(--control);background:transparent;overflow-wrap:anywhere}
+.change button:hover{background:var(--s2)}
+.change .more{margin:4px 8px 0;color:var(--dim);font-size:12px}
+.fields{display:grid;gap:12px}
+.field{display:grid;gap:4px;color:var(--text2);font-size:12px}
+.field input:not([type=checkbox]):not([type=color]),.field select,.field textarea{width:100%;max-width:none;height:32px;padding:0 8px;border:1px solid var(--rule2);border-radius:var(--control);background:var(--ink);color:var(--text);font-size:14px}
+.field textarea{height:auto;min-height:32px;padding:4px 8px;resize:vertical}
+.field input[type=color]{width:44px;height:32px;padding:4px;border:1px solid var(--rule2);border-radius:var(--control);background:var(--ink)}
+.field.bad :is(input,textarea){border-color:var(--fail)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.layerEdit{display:grid;gap:8px;padding:12px;background:var(--s2);border:1px solid var(--rule);border-radius:var(--panel)}
+.layerEdit .cap{display:flex;align-items:center;justify-content:space-between;color:var(--text2);font-size:12px}
+.shotActs{display:flex;flex-wrap:wrap;gap:4px}
+#fieldError:not(:empty){margin:0;color:var(--on-fail)}
+details.more>summary{min-height:32px;line-height:32px;color:var(--text2);font-size:12px}
+#agentpop .thumbs{display:flex;gap:4px;margin-top:8px;overflow:auto}
+#agentpop .thumbs img{height:72px;border-radius:4px;background:var(--ink)}
 #monitor{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--ink)}
 #monitor video,#monitor img.live{position:absolute;display:block;background:#000}
 #videoB{visibility:hidden}
@@ -118,12 +168,44 @@ header{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(132px,240
 
 aside{background:var(--s1);overflow:hidden;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--rule)}
 .tabs{display:flex;flex:none;border-bottom:1px solid var(--rule)}
-.tabs button{flex:1;min-height:36px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text2);font-weight:500}
+.tabs button{flex:1 1 auto;min-height:36px;padding:0 4px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text2);font-weight:500}
 .tabs button:focus-visible,#tlScroll:focus-visible{outline-offset:-3px}
 .tabs button.on,.tabs button:hover{color:var(--text);background:var(--s2)}
 .tabs button.on{border-bottom-color:var(--text2)}
 .tabs .n{margin-left:4px;color:var(--dim);font:12px var(--mono)}
 .tabs .n:empty{display:none}
+#chatLog{display:flex;flex-direction:column;gap:16px;padding:16px;overflow-wrap:anywhere}
+.said{display:grid;gap:4px;max-width:100%}
+.said p{margin:0;white-space:pre-wrap}
+.said.you{justify-self:end;align-self:flex-end;max-width:88%;padding:8px 12px;border-radius:var(--panel);background:var(--s3)}
+.said .at{color:var(--dim);font-size:12px}
+.said .did{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.said .err{color:var(--on-fail)}
+.said details summary{color:var(--dim);font-size:12px}
+.said ul{margin:4px 0 0;padding:0 0 0 16px;color:var(--text2);font-size:12px}
+.lead{display:grid;gap:12px;color:var(--text2)}
+.lead p{margin:0}.lead b{color:var(--text);font-weight:500}
+.lead .btn{justify-content:flex-start;white-space:normal;height:auto;min-height:32px;padding:4px 12px;text-align:left}
+#chatBox,.adds{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--rule)}
+#chatBox .row,.adds .row{display:flex;align-items:center;gap:8px}
+#chatBox textarea{width:100%;min-height:64px;max-height:180px}
+#chatAt{color:var(--text2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mic[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:var(--ink)}
+.adds{border-top:0;border-bottom:1px solid var(--rule)}
+.adds p{margin:0;color:var(--dim);font-size:12px}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.item .pic{grid-row:1/4;width:72px;height:72px;border:1px solid var(--rule);border-radius:var(--control);background:var(--ink);object-fit:contain;display:grid;place-items:center;color:var(--dim);font-size:12px}
+.item .nm{color:var(--text);font-weight:500;overflow-wrap:anywhere}
+.item .mt{color:var(--text2);font-size:12px;overflow-wrap:anywhere}
+.item .mt.bad{color:var(--on-fail)}
+.item .acts{display:flex;flex-wrap:wrap;gap:4px}
+.item .acts .btn{height:28px;padding:0 8px;font-size:12px}
+.item audio{width:100%;height:32px;grid-column:1/-1}
+.bar{height:4px;border-radius:2px;background:var(--s3);overflow:hidden}.bar i{display:block;height:100%;background:var(--text2);transform-origin:left;transform:scaleX(0)}
+#drop{position:fixed;inset:8px;z-index:60;display:grid;place-items:center;border:1px dashed var(--text2);border-radius:var(--panel);background:rgba(15,15,16,.92);font-size:20px;pointer-events:none}
+#viewer{width:min(880px,92vw);max-height:88vh;padding:16px;border:1px solid var(--rule2);border-radius:var(--panel);background:var(--s1);color:var(--text)}
+#viewer::backdrop{background:rgba(0,0,0,.6)}
+#viewer :is(video,img){display:block;max-width:100%;max-height:68vh;margin:12px auto 0}
 .tabpane{display:none;flex:1;min-height:0;flex-direction:column}
 .tabpane.on{display:flex}
 .scroll{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:var(--rule2) transparent}
@@ -233,6 +315,12 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
   #agentpop .row{grid-template-columns:auto auto minmax(0,1fr)}
   button,select,summary{min-width:44px;min-height:44px}
   #center{overflow:visible}
+  #viewbar{flex-wrap:wrap;padding:8px;gap:8px}
+  #nowState{order:9;flex:1 0 100%}
+  .field input:not([type=checkbox]):not([type=color]),.field select,.field textarea,.field input[type=color],#wordFind{min-height:44px}
+  #makeMenu{right:0;width:min(320px,calc(100vw - 16px))}
+  #makeMenu label{min-height:44px}
+  #words .w{padding-block:8px}
   #monitor{flex:none;height:clamp(252px,46dvh,440px);--control-space:56px}
   #app.focus-mode #monitor{height:clamp(280px,66dvh,640px)}
   #tools{top:4px;left:8px;transform:none;flex-direction:row;padding:0}
@@ -264,6 +352,7 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
   #tlwrap{flex:none;height:var(--tlh,330px);touch-action:pan-y}
   #toast{left:8px;right:8px;flex-wrap:wrap;overflow-wrap:anywhere}
 }
+@media(max-width:1100px){.tabs button{padding:0 2px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -271,6 +360,7 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-pcut" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-7 6 7 6"/></symbol>
@@ -286,6 +376,9 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.7M12 16.6v.4"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 <div id="app">
@@ -306,11 +399,26 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
   <div id="agentpop" role="dialog" aria-label="Recent agent activity"></div>
 
   <section id="center">
+    <div id="viewbar">
+      <div class="seg" id="viewSeg" role="group" aria-label="What the monitor shows"><button data-view="now" title="The edit as it is this moment (V)">Now</button><button data-view="rev" title="A finished render (V)">Rendered</button></div>
+      <div id="nowState" role="status"><span class="dot"></span><span class="txt"></span></div>
+      <span class="sp"></span>
+      <button class="btn" id="undoEdit" hidden title="Undo your last edit">Undo my edit</button>
+      <button class="btn" id="jobStop" hidden>Stop</button>
+      <div class="menuwrap"><button class="btn go" id="makeBtn" aria-expanded="false" aria-controls="makeMenu">Render<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div id="makeMenu" hidden>
+          <button data-run="draft"><b>Draft</b><span>Half size, for a quick look</span></button>
+          <button data-run="render"><b>Full render</b><span>Final quality, saved as a new version</span></button>
+          <button data-run="critic"><b>Check it</b><span>Measure the latest full render</span></button>
+          <div class="exports"><b>Export the latest render</b><div class="checks"><label><input type="checkbox" value="reels" checked>Reels</label><label><input type="checkbox" value="tiktok">TikTok</label><label><input type="checkbox" value="shorts">Shorts</label><label><input type="checkbox" value="youtube">YouTube</label><label><input type="checkbox" value="whatsapp">WhatsApp</label><label><input type="checkbox" value="master">4K master</label></div><button class="btn" data-run="deliver">Export</button></div>
+        </div></div>
+    </div>
     <div id="monitor">
       <div id="empty">Loading…</div>
       <video id="video" preload="auto" playsinline style="display:none"></video>
       <video id="videoB" preload="auto" playsinline muted></video>
       <img class="live" id="liveImg" style="display:none" alt="Frame the agent is rendering now">
+      <canvas id="hold" aria-hidden="true"></canvas>
       <canvas id="overlay" style="display:none"></canvas>
       <div id="tools" role="toolbar" aria-label="Marking tools">
         <button class="btn on" data-tool="box" title="Region (B)" aria-label="Mark a region"><svg class="i"><use href="#i-box"/></svg></button>
@@ -341,13 +449,26 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
       <div class="seg" id="cmpSeg" title="Compare with another revision (C)"><button data-m="off" class="on">A</button><button data-m="flip" title="Flip between A and B (F)">Flip</button><button data-m="wipe" title="Drag the line">Wipe</button><button data-m="side">Side</button></div>
       <select id="revB" title="Revision B" aria-label="Revision B" style="display:none;max-width:120px"></select>
       <span class="sep"></span>
-      <div class="seg"><button id="safeBtn" title="Platform safe zones (S)">Safe</button><button id="textBtn" title="Measured text boxes (T)">Text</button><button id="liveBtn" title="The frame the agent is rendering now" style="display:none">Live</button></div>
+      <div class="seg"><button id="safeBtn" title="Platform safe zones (S)">Safe</button><button id="textBtn" title="Measured text boxes (T)">Text</button><button id="liveBtn" title="The frame being rendered now" style="display:none">Live</button></div>
+      <button class="btn sq" id="shotBtn" title="Save this frame as a picture (Shift+S)" aria-label="Save this frame as a picture"><svg class="i"><use href="#i-cam"/></svg></button>
       <span class="info" id="info"></span></div><div id="transportPopup" hidden></div>
     </div>
   </section>
 
   <aside id="right">
-    <div class="tabs" role="tablist"><button class="on" data-tab="notes">Notes<span class="n" id="noteCount"></span></button><button data-tab="inspect">Shot</button><button data-tab="critic">Critic<span class="n" id="criticCount"></span></button></div>
+    <div class="tabs" role="tablist"><button data-tab="chat">Chat<span class="n" id="chatCount"></span></button><button class="on" data-tab="notes">Notes<span class="n" id="noteCount"></span></button><button data-tab="inspect">Shot</button><button data-tab="words">Words</button><button data-tab="media">Media</button><button data-tab="changes">Changes<span class="n" id="changeCount"></span></button><button data-tab="critic">Critic<span class="n" id="criticCount"></span></button></div>
+    <div class="tabpane" id="tab-chat">
+      <div class="ph" id="chatHead"><label class="lab" for="chatAgent">Agent</label><select id="chatAgent"></select><span class="sp"></span><button class="btn" id="chatNew">New chat</button></div>
+      <div class="scroll" id="chatLog" role="log" aria-label="Conversation"></div>
+      <div id="chatBox"><div id="chatAt"></div><textarea id="chatText" aria-label="Message to your agent" placeholder="What should change?"></textarea>
+        <div class="row"><button class="btn sq mic" data-mic="chatText" aria-label="Hold to speak" aria-pressed="false" title="Hold to speak (M)"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button><span class="lab keyboard-hint"><kbd>↵</kbd> to send</span><span class="sp"></span>
+          <button class="btn" id="chatStop" hidden>Stop</button><button class="btn go" id="chatSend">Send</button></div></div>
+    </div>
+    <div class="tabpane" id="tab-media">
+      <div class="adds"><div class="row"><button class="btn go" id="addFiles">Add files</button><button class="btn" id="linkFile">Link from this Mac</button><input type="file" id="filePick" multiple hidden accept="video/*,image/*,audio/*,.mkv,.txt,.md,.srt,.vtt,.csv"></div>
+        <p>Added files are copied into the project. Link big footage to use it where it is.</p></div>
+      <div class="scroll" id="mediaList"></div>
+    </div>
     <div class="tabpane on" id="tab-notes">
       <div class="scroll" id="notesScroll">
         <div id="asks"></div>
@@ -370,7 +491,7 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
             <select id="noteKind" aria-label="Kind"><option value="">kind…</option><option>picture</option><option>sound</option><option>text</option><option>timing</option><option>motion</option><option>colour</option><option>story</option><option>other</option></select></div>
           <div class="scope" id="scope"></div>
           <textarea id="noteText" aria-label="Note" placeholder="What should change here?"></textarea>
-          <div class="row"><span class="lab keyboard-hint"><kbd>⌘</kbd> <kbd>↵</kbd> to add</span><span class="sp"></span>
+          <div class="row"><button class="btn sq mic" data-mic="noteText" aria-label="Hold to speak" aria-pressed="false" title="Hold to speak (M)"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button><span class="lab keyboard-hint"><kbd>⌘</kbd> <kbd>↵</kbd> to add</span><span class="sp"></span>
             <button class="btn" id="clearSel" title="Clear marks (Esc)">Clear</button><button class="btn go" id="addNote">Add note</button></div>
         </div>
         <div class="ph"><span class="lab">On this edit</span><span class="sp"></span>
@@ -380,6 +501,8 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
       </div>
     </div>
     <div class="tabpane" id="tab-inspect"><div id="copyStatus" role="status" aria-live="polite"></div><div class="scroll" id="inspect"></div></div>
+    <div class="tabpane" id="tab-words"><div class="ph"><input id="wordFind" type="search" placeholder="Find a word" aria-label="Find a word"><span class="lab" id="wordCount"></span></div><div class="scroll" id="words"></div></div>
+    <div class="tabpane" id="tab-changes"><div class="ph"><label class="lab"><input type="checkbox" id="followBox"> Jump to each change</label></div><div class="scroll" id="changes"></div></div>
     <div class="tabpane" id="tab-critic"><div class="scroll" id="critic"></div></div>
   </aside>
 
@@ -397,6 +520,8 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
     <div id="tlwrap"><canvas id="tlBase"></canvas><canvas id="tlTop"></canvas><div id="tlScroll" tabindex="0" role="region" aria-label="Scroll timeline tracks"><div></div></div></div>
   </section>
 </div>
+<div id="drop" hidden>Drop to add to this project</div>
+<dialog id="viewer" aria-label="Preview"></dialog>
 <div id="tlTip" role="tooltip" hidden></div>
 <div id="toast"><span id="toastTxt"></span><button class="btn go" id="toastBtn">View</button><button class="btn sq" id="toastX" aria-label="Dismiss"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="box">
@@ -404,6 +529,7 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
   <table>
     <tr><td><kbd>Space</kbd> / <kbd>K</kbd></td><td>Play / pause</td></tr>
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>One frame (with <kbd>Shift</kbd>: one second)</td></tr>
+    <tr><td>Hold <kbd>M</kbd></td><td>Speak a message or a note; it is written out on this Mac</td></tr>
     <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Previous / next cut</td></tr>
     <tr><td><kbd>J</kbd> <kbd>L</kbd></td><td>Back one second / play</td></tr>
     <tr><td>hold <kbd>R</kbd></td><td>Plays while held and marks the range you sweep; release to write the note</td></tr>
@@ -417,6 +543,8 @@ kbd{background:var(--s3);border:1px solid var(--rule2);border-radius:4px;padding
     <tr><td><kbd>Esc</kbd></td><td>Clear range, region and drawing</td></tr>
     <tr><td><kbd>Shift</kbd> <kbd>L</kbd></td><td>Loop the marked range</td></tr>
     <tr><td><kbd>S</kbd> / <kbd>T</kbd></td><td>Safe zones / measured text boxes</td></tr>
+    <tr><td><kbd>V</kbd></td><td>Switch between the edit as it is now and the last render</td></tr>
+    <tr><td><kbd>Shift</kbd> <kbd>S</kbd></td><td>Save this frame as a picture</td></tr>
     <tr><td><kbd>+</kbd> <kbd>−</kbd> <kbd>\</kbd></td><td>Zoom timeline / fit (or ⌘ + scroll)</td></tr>
     <tr><td><kbd>,</kbd> / <kbd>.</kbd></td><td>Back / forward one beat (when BPM is set)</td></tr>
     <tr><td><kbd>]</kbd> / <kbd>Shift+F</kbd></td><td>Toggle side panel / focus picture (Esc exits focus)</td></tr>
@@ -438,7 +566,7 @@ const api = async (url, body) => {
   return j;
 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const vv = v => "v" + String(v).padStart(4, "0");
+const vv = v => v === "now" ? "Now" : v === 0 ? "live" : "v" + String(v).padStart(4, "0");
 const palette = getComputedStyle(document.documentElement);
 const tone = name => palette.getPropertyValue("--" + name).trim();
 const P = {
@@ -604,6 +732,7 @@ async function boot(){
 }
 function revOptions(revs){ return revs.slice().reverse().map(r => `<option value="${r.version}">${vv(r.version)}${r.media_available===false?" · "+esc(r.media_state||"unavailable"):""}${r.draft?" draft":""} · ${esc((r.note||""))}</option>`).join(""); }
 async function openEdit(key, keepRev){
+  const switching = S.edit !== key; if (switching) { S.now = null; S.words = null; S.film = null; }
   personData=null;personEpoch++;renderPersonVerdicts();
   if (S.edit !== key) tlScroll.scrollTop = 0;
   S.edit = key; try { localStorage.setItem("studio.edit", key); } catch {}
@@ -615,11 +744,9 @@ async function openEdit(key, keepRev){
   $("#revSel").innerHTML = revOptions(revs); $("#revB").innerHTML = revOptions(revs);
   $("#revSel").onchange = () => selectRev(+$("#revSel").value, true);
   $("#revB").onchange = () => setB(+$("#revB").value);
-  connect();
-  if (!revs.length) {
-    $("#empty").style.display = ""; $("#empty").innerHTML = "Nothing rendered yet";
-    video.style.display = overlay.style.display = "none"; S.rev = null; renderAll(); return;
-  }
+  S.changes = S.data.changes || [];
+  if (switching) { S.chat = null; S.media = []; S.uploads = []; renderMedia([]); } connect(); renderChanges(); loadWords(); loadChat(); loadMedia(); renderJob(S.data.job);
+  if (!revs.length || wantNow()) { if (!revs.length) S.rev = null; renderAll(); return showNow(); }
   const playable=revs.filter(r=>r.media_available!==false), usable=playable.length?playable:revs;
   const full = usable.filter(r => !r.draft), pool = full.length ? full : usable, latest = pool[pool.length - 1];
   const v = keepRev && revs.find(r => r.version === keepRev) ? keepRev : latest.version;
@@ -627,6 +754,8 @@ async function openEdit(key, keepRev){
   await selectRev(v, false);
 }
 async function selectRev(v, keepPlace){
+  if (v === "now") return showNow();
+  setView("rev");
   personData=null;personEpoch++;renderPersonVerdicts();
   const prevShot = keepPlace && S.rev ? shotAt(S.frame) : null, prevOff = prevShot ? S.frame - prevShot.start : 0;
   selectedItem=null; S.rev = S.data.revisions.find(r => r.version === v);
@@ -658,6 +787,7 @@ async function selectRev(v, keepPlace){
   layoutStage(); renderAll(); loadPersonVerdicts();
 }
 async function loadKeep(){
+  if (!S.rev || S.rev.version === "now") return;
   if (!S.notes.some(n => isKeep(n) && n.status === "open")) return;
   const v = S.rev.version;
   try { const k = await api(`/api/keep?edit=${encodeURIComponent(S.edit)}&v=${v}`); if (S.rev?.version === v) { S.keep = k; renderNotes(); } } catch {}
@@ -682,7 +812,7 @@ function renderPersonVerdicts(){
 }
 async function loadPersonVerdicts(){
   const epoch=++personEpoch,version=S.rev?.version;personData=null;renderPersonVerdicts();
-  if(!version){$('#personStatus').textContent='Choose a rendered revision.';return;}
+  if(!version || version === 'now'){$('#personStatus').textContent='Verdicts are for finished renders. Switch to Rendered to leave one.';return;}
   try{
     const data=await api(`/api/verdicts?edit=${encodeURIComponent(S.edit)}&v=${version}`);
     if(epoch!==personEpoch || S.rev?.version!==version)return;
@@ -717,7 +847,7 @@ function onFrame(force){
   const sh = shotAt(S.frame);
   $("#fnum").textContent = "f " + S.frame; $("#shotName").textContent = sh ? sh.name : "";
   if (S.hold) { S.sel = [Math.min(S.hold.a, S.frame), Math.max(S.hold.a, S.frame)]; renderScope(); }
-  syncB(force); ensureVisible(); drawTop(); drawOverlay(); renderInspectorLite();
+  syncB(force); ensureVisible(); drawTop(); drawOverlay(); renderInspectorLite(); markWord();
 }
 const rvfc = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
 function tick(now, meta){
@@ -800,7 +930,7 @@ function layoutStage(){
   const x0 = (W - (w * cols + gap)) / 2, y0 = controls + (H - controls - h) / 2;
   S.rectA = {x:x0, y:y0, w, h}; S.rectB = side ? {x:x0 + w + gap, y:y0, w, h} : {...S.rectA};
   const place = (el, r) => Object.assign(el.style, {left:r.x + "px", top:r.y + "px", width:r.w + "px", height:r.h + "px"});
-  place(video, S.rectA); place($("#liveImg"), S.rectA); place(videoB, S.rectB); applyB();
+  place(video, S.rectA); place($("#hold"), S.rectA); place($("#liveImg"), S.rectA); place(videoB, S.rectB); applyB();
   sizeOverlay();
 }
 const videoRect = () => S.rectA || {x:0, y:0, w:1, h:1};
@@ -944,7 +1074,7 @@ async function applyMix(){
 function drawMixInfo(){
   $('#mixKeys').querySelectorAll('button').forEach(b=>{b.disabled=!hasStems();b.setAttribute('aria-pressed',String(S.mix[b.dataset.stem][b.dataset.mix]));});
   const on = stemMode() && hasStems();
-  $("#mixInfo").innerHTML = on ? `<span class="chip open">PLAYING STEMS: ${STEMS.filter(audible).map(k => ({score:"score", sfx:"effects", location:"location"})[k]).join(" + ") || "silent"}</span>` : "";
+  $("#mixInfo").innerHTML = on ? `<span class="chip open">Playing ${STEMS.filter(audible).map(k => ({score:"score", sfx:"effects", location:"location"})[k]).join(" + ") || "silent"}</span>` : "";
 }
 function toggleMix(k, what){ if (!hasStems()) return; S.mix[k][what] = !S.mix[k][what]; applyMix(); }
 
@@ -965,6 +1095,7 @@ function layout(){
   const heights = TRACKS.map(([id,,h]) => {
     if (id === 'ruler') return h;
     if (UIState.hidden.includes(id)) return 0;
+    if (S.view === 'now' && (id === 'score' || id === 'location')) return 0; // the preview has one mixed track
     if (id === 'layers') return LAYER_STEP * (ll.n || 1) + 4;
     const minimum = id === 'notes' || id === 'critic' ? 24 : 14;
     return Math.max(minimum, Math.round(h * scale));
@@ -1000,6 +1131,7 @@ function ensureVisible(){ if (!S.zoom) return; const vis = tlW() / S.zoom;
   if (S.frame < S.scroll || S.frame > S.scroll + vis * 0.97) { S.scroll = Math.max(0, S.frame - vis * 0.1); clampScroll(); S.dirty = true; } }
 function drawWave(ctx, data, y, h, color, gmax, dimmed){
   if (h <= 0) return;
+  if (!data && (S.view === "now" || !h)) return;
   if (!data) { ctx.fillStyle = P.dim; ctx.font = FONT(400, 11, UI); ctx.fillText("no stem", HEAD + 8, y + h/2 + 4); return; }
   const n = data.peak.length, mid = y + h / 2, W = tlW(); ctx.fillStyle = color;
   const a = dimmed ? 0.22 : 1;
@@ -1072,9 +1204,9 @@ function selectItem(it){
 }
 top_.addEventListener('pointerleave', () => $('#tlTip').hidden=true);
 function drawBase(){
-  S.dirty = false; const L = layout(), W = $("#tlwrap").clientWidth, H = $("#tlwrap").clientHeight, ctx = bctx;
+  S.dirty = false; if (S.rev && !(S.zoom > 0)) fit(); S.dirty = false; const L = layout(), W = $("#tlwrap").clientWidth, H = $("#tlwrap").clientHeight, ctx = bctx;
   buildHitMap(L); ctx.clearRect(0, 0, W, H); ctx.textBaseline = "alphabetic";
-  if (!S.rev) { ctx.fillStyle = P.dim; ctx.font = FONT(400, 12, UI); ctx.fillText("No render yet", HEAD + 10, 40); return; }
+  if (!S.rev) { ctx.fillStyle = P.dim; ctx.font = FONT(400, 12, UI); ctx.fillText(S.view === "now" ? "" : "No render yet", HEAD + 10, 40); return; }
   TRACKS.forEach(([id], k) => { const t = L[id]; if (!t.h) return; ctx.save(); if(id!=="ruler"){ctx.beginPath();ctx.rect(0,RULER_HEIGHT,W,H-RULER_HEIGHT);ctx.clip();} ctx.fillStyle = id === "ruler" ? P.s2 : (k % 2 ? P.ink : P.s1);
     ctx.fillRect(0, t.y, W, t.h); ctx.fillStyle = P.rule2; ctx.fillRect(0, t.y + t.h - 1, W, 1); ctx.restore(); });
   ctx.fillStyle = P.s2; ctx.fillRect(0, 0, HEAD, L.height); ctx.fillStyle = P.rule2; ctx.fillRect(HEAD - 1, 0, 1, L.height);
@@ -1110,6 +1242,9 @@ function drawBase(){
     ctx.save(); ctx.beginPath(); ctx.rect(x0, T.y, x1 - x0 - 4, T.h); ctx.clip();
     ctx.font = FONT(400, 14, UI); ctx.fillStyle = P.text2; ctx.fillText(String(k + 1).padStart(2, "0"), x0 + 4, T.y + 15);
     ctx.font = FONT(500, 11, UI); ctx.fillStyle = P.text; ctx.fillText(s.name, x0 + 24, T.y + 13.5); ctx.restore();
+    if (S.view === "now") for (const [a, b] of S.now?.spans || []) { const l = Math.max(x0, fx(Math.max(a, s.start))), r2 = Math.min(x1 - 1, fx(Math.min(b, s.start + s.frames)));
+      if (r2 > l) { ctx.fillStyle = "rgba(15,15,16,.55)"; ctx.fillRect(l, T.y + 17, r2 - l, T.h - 19); ctx.fillStyle = P.text2; ctx.fillRect(l, T.y + T.h - 5, r2 - l, 2); } }
+    const flash = S.flash?.get(s.name); if (flash > performance.now()) { ctx.strokeStyle = P.text; ctx.lineWidth = 2; ctx.strokeRect(x0 + 1, T.y + 3, x1 - x0 - 3, T.h - 6); ctx.lineWidth = 1; }
     if (shotInfo(s)?.transition) { ctx.fillStyle = P.text2; ctx.beginPath(); ctx.moveTo(x0, T.y + 2); ctx.lineTo(x0 + 9, T.y + 2); ctx.lineTo(x0, T.y + 11); ctx.fill(); } });
   ctx.restore();
   const LY = L.layers;
@@ -1269,7 +1404,7 @@ $('#inspect').addEventListener('click',e=>{const b=e.target.closest('[data-copy]
 async function addNote(){
   const text = $("#noteText").value.trim(); if (!text || !S.rev) { $("#noteText").focus(); return; }
   const btn = $("#addNote"); btn.disabled = true; btn.textContent = "Saving…";
-  try { const n = await api("/api/notes", {edit:S.edit, text, frames:scopeFrames(), region:S.region, drawing:S.strokes.length ? S.strokes : null,
+  try { const n = await api("/api/notes", {edit:S.edit, now:S.rev.version === "now", text, frames:scopeFrames(), region:S.region, drawing:S.strokes.length ? S.strokes : null,
       keep:S.intent === "keep", kind:$("#noteKind").value || null, version:S.rev.version});
     S.notes.push(n); $("#noteText").value = ""; clearMarks(); S.selNote = n.id; setIntent("change"); renderAll(); }
   catch (e) { alert("Could not save the note: " + e.message); }
@@ -1295,7 +1430,7 @@ function renderNotes(){
       <div class="h">${isKeep(n) ? `<span class="sticker">Keep</span>` : `<span class="chip ${n.status}">${n.status === "wontfix" ? "won’t fix" : n.status}</span>`}${n.kind ? `<span>${esc(n.kind)}</span>` : ""}
         <span>${p.f ? tc(p.f[0]) + (p.f[1] !== p.f[0] ? "–" + tc(p.f[1]).slice(6) : "") : "—"}</span>${n.drawing ? `<span>drawn</span>` : ""}${!sel && agentLast ? `<span class="chip ok">agent replied</span>` : ""}<span class="shot">${esc(shot)}</span></div>
       <div class="txt">${esc(n.text)}</div>
-      ${p.gone ? `<div class="warn">Shot “${esc(shot)}” is not in this revision.</div>` : p.moved ? `<div class="warn" style="color:var(--dim)">Made on ${vv(n.revision)}; shown at its shot here.</div>` : ""}
+      ${p.gone ? `<div class="warn">Shot “${esc(shot)}” is not in this revision.</div>` : p.moved ? `<div class="warn" style="color:var(--dim)">${n.revision ? "Made on " + vv(n.revision) : "Made on the live preview"}; shown at its shot here</div>` : ""}
       ${isKeep(n) && kc && kc.status === "changed" ? `<div class="keepres"><span class="chip changed">changed in ${vv(kc.version)}</span> <span style="color:var(--dim)">difference ${kc.diff}</span></div>` : ""}
       ${isKeep(n) && kc && kc.status === "kept" ? `<div class="keepres"><span class="chip kept">unchanged in ${vv(kc.version)}</span></div>` : ""}
       ${sel && img ? `<img loading="lazy" alt="Still for note ${n.id}" src="/media/file?edit=${encodeURIComponent(S.edit)}&path=${encodeURIComponent(img)}">` : ""}
@@ -1357,21 +1492,23 @@ function renderInspector(){
   const s = shotAt(S.frame); if (!s) return; const info = shotInfo(s) || {};
   const cues = (S.rev.sfx || []).filter(c => c.at_s * S.fps >= s.start && c.at_s * S.fps < s.start + s.frames);
   const k = S.rev.shots.indexOf(s);
-  $("#inspect").innerHTML = `<div class="kv"><h5>SHOT ${String(k + 1).padStart(2, "0")} OF ${S.rev.shots.length}</h5><h4>${esc(s.name)}</h4>
+  $("#inspect").innerHTML = `<div class="kv"><h5>Shot ${k + 1} of ${S.rev.shots.length}</h5><h4>${esc(s.name)}</h4>
+    <div class="r"><span>${s.start}–${s.start + s.frames - 1}</span><span>${sec(s.frames)}</span></div></div>
+    ${editFields(s, info)}
+    <details class="kv more"><summary>Details for the agent</summary>
     <div class="r"><span>edit.json</span>${pointerButton(info.index === undefined ? null : `shots[${info.index}]`)}</div>
-    <div class="r"><span>frames</span><span>${s.start}–${s.start + s.frames - 1} (${sec(s.frames)})</span></div>
     ${info.note ? `<div class="r"><span>why</span><span>${esc(info.note)}</span></div>` : ""}
     ${info.source ? `<div class="r"><span>source</span><span>${esc(info.source)} @ ${info.in_s ?? 0}s</span></div>` : ""}
     ${info.transition ? `<div class="r"><span>transition</span><span>${esc(info.transition)}</span></div>` : ""}
     ${info.fx?.length ? `<div class="r"><span>fx</span><span>${esc(info.fx.join(", "))}</span></div>` : ""}
-    ${info.post?.length ? `<div class="r"><span>post</span><span>${esc(info.post.join(", "))}</span></div>` : ""}</div>
+    ${info.post?.length ? `<div class="r"><span>post</span><span>${esc(info.post.join(", "))}</span></div>` : ""}</details>
     <div class="kv"><h5>Layers</h5>${(info.rows || []).map(r => `<div class="r">${pointerButton(info.index === undefined ? null : `shots[${info.index}].${r.i < 0 ? "recipe" : "layers["+r.i+"]"}`)}<span>${esc(r.type)} · ${esc(r.label)}</span></div>`).join("") || "<span style='color:var(--dim)'>none</span>"}</div>
     <div class="kv"><h5>Sound cues</h5>${cues.map(c => `<div class="r"><span>${(c.at_s).toFixed(2)}s</span><span>${esc(c.sound)} ${pointerButton(c.pointer)}</span></div>`).join("") || "<span style='color:var(--dim)'>none in this shot</span>"}</div>`;
   renderItemPicker(); if(pickerFocused)$('#timelineItem').focus();
 }
 function renderCritic(){
   const c = S.rev?.critic; $("#criticCount").textContent = c?.checks.filter(k => k.status === "FAIL").length || "";
-  if (!c) { $("#critic").innerHTML = `<div class="emptyp">No critic report for this revision.</div>`; return; }
+  if (!c) { $("#critic").innerHTML = `<div class="emptyp">${S.rev?.version === "now" ? "The critic checks finished renders. Make a full render, then choose Check it." : "This render hasn’t been checked. Choose Render, then Check it."}</div>`; return; }
   $("#critic").innerHTML = `<div class="kv"><h5>Verdict</h5><h4><span class="chip ${c.verdict}">${c.verdict}</span></h4><span style="color:var(--dim);font-size:13px">${c.checks.length} warning(s) or failure(s). Click one to jump to the time it names.</span></div>` +
     c.checks.map((k, i) => `<div class="chk" data-i="${i}" role="button" tabindex="0"><span class="chip ${k.status}">${k.status}</span> <b>${esc(k.id)}</b><div class="m">${esc(k.message)}</div>${k.fix ? `<div class="fx">${esc(k.fix)}</div>` : ""}</div>`).join("") +
     `<div class="kv"><h5>Review moments</h5>${(c.moments || []).map(m => `<div class="r chk" data-f="${m.frame}" role="button" tabindex="0"><span>${tc(m.frame)}</span><span>${esc(m.reason)}</span></div>`).join("")}</div>`;
@@ -1379,8 +1516,8 @@ function renderCritic(){
 $("#critic").addEventListener("keydown",e=>{if(e.target.matches(".chk")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.click();}});
 $("#critic").addEventListener("click", e => { const el = e.target.closest("[data-i],[data-f]"); if (!el) return;
   if (el.dataset.f) return seek(+el.dataset.f); const t = times(S.rev.critic.checks[+el.dataset.i].message)[0]; if (t !== undefined) seek(Math.round(t * S.fps)); });
-function showTab(t){ revealPanel(); document.querySelectorAll(".tabs button").forEach(b => {b.classList.toggle("on", b.dataset.tab === t);b.setAttribute("aria-selected",String(b.dataset.tab===t));});
-  document.querySelectorAll(".tabpane").forEach(p => p.classList.toggle("on", p.id === "tab-" + t)); }
+function showTab(t){ revealPanel(); if (t === "chat") { $("#chatCount").textContent = ""; paintAt(); } if (t === "changes") { S.unseen = 0; $("#changeCount").textContent = ""; } document.querySelectorAll(".tabs button").forEach(b => {b.classList.toggle("on", b.dataset.tab === t);b.setAttribute("aria-selected",String(b.dataset.tab===t));});
+  document.querySelectorAll(".tabpane").forEach(p => p.classList.toggle("on", p.id === "tab-" + t)); if (t === "words") { lastWord = -2; markWord(); } }
 document.querySelectorAll('.tabs button').forEach(b=>{b.id='tabButton-'+b.dataset.tab;b.setAttribute('role','tab');b.setAttribute('aria-controls','tab-'+b.dataset.tab);b.setAttribute('aria-selected',String(b.classList.contains('on')));const pane=$('#tab-'+b.dataset.tab);pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',b.id);});
 document.querySelector('.tabs').addEventListener('keydown',e=>{const buttons=[...document.querySelectorAll('.tabs button')],i=buttons.indexOf(e.target);if(i<0||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();e.stopPropagation();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;showTab(buttons[next].dataset.tab);buttons[next].focus();});
 document.querySelector(".tabs").onclick = e => { const t = e.target.closest("button")?.dataset.tab; if (t) showTab(t); };
@@ -1391,8 +1528,13 @@ function connect(){
   const es = S.es = new EventSource("/api/events?edit=" + encodeURIComponent(S.edit));
   es.addEventListener("backlog", e => { JSON.parse(e.data).forEach(r => ingest(r)); paintSoon(); });
   es.addEventListener("activity", e => { const r = JSON.parse(e.data); ingest(r); paintSoon(); onActivity(r); });
+  es.addEventListener("now", e => onNow(JSON.parse(e.data)));
+  es.addEventListener("chat", e => renderChat(JSON.parse(e.data)));
+  es.addEventListener("media", e => renderMedia(JSON.parse(e.data)));
+  es.addEventListener("job", e => renderJob(JSON.parse(e.data)));
+  es.addEventListener("change", e => onChange(JSON.parse(e.data)));
   es.addEventListener("changed", async e => { const what = JSON.parse(e.data);
-    if (what.includes("live") && S.live) $("#liveImg").src = `/media/live?edit=${encodeURIComponent(S.edit)}&t=${Date.now()}`;
+    if (what.includes("live") && S.live && S.view !== "now") $("#liveImg").src = `/media/live?edit=${encodeURIComponent(S.edit)}&t=${Date.now()}`;
     if (what.includes("revisions") || what.includes("notes") || what.includes("edit")) await refresh(); });
 }
 async function refresh(){
@@ -1400,12 +1542,14 @@ async function refresh(){
   S.data = d; S.notes = d.notes; S.asks = d.asks || [];
   const added = d.revisions.filter(r => !before.includes(r.version));
   $("#revSel").innerHTML = revOptions(d.revisions); $("#revB").innerHTML = revOptions(d.revisions);
-  if (S.rev) { $("#revSel").value = S.rev.version; S.rev = d.revisions.find(r => r.version === S.rev.version) || S.rev; }
+  if (S.rev && S.rev.version !== "now") { $("#revSel").value = S.rev.version; S.rev = d.revisions.find(r => r.version === S.rev.version) || S.rev; }
+  if (S.view === "now" && S.now) dressNow();
+  S.changes = d.changes || S.changes; renderChanges(); loadWords();
   if (S.cmp.v) $("#revB").value = S.cmp.v;
-  if (added.length) { const v = added[added.length - 1]; if (!S.rev) selectRev(v.version); else toast(`${vv(v.version)} rendered${v.note ? ": " + v.note : ""}`, () => { $("#revSel").value = v.version; selectRev(v.version, true); }); }
-  loadKeep(); renderAll(); loadPersonVerdicts();
+  if (added.length) { const v = added[added.length - 1]; if (!S.rev) selectRev(v.version); else if (S.cmp.mode === "off") toast(`${vv(v.version)} rendered${v.note ? ": " + v.note : ""}`, () => { $("#revSel").value = v.version; selectRev(v.version, true); }); }
+  loadKeep(); renderAll(); if (S.view !== "now") loadPersonVerdicts();
 }
-function toast(text, go){ $("#toastTxt").textContent = text; $("#toast").style.display = "flex"; $("#toastBtn").onclick = () => { $("#toast").style.display = "none"; go(); }; }
+function toast(text, go){ note(text, "View", go); }
 $("#toastX").onclick = () => $("#toast").style.display = "none";
 function ingest(r){
   if (r.kind === "start") { S.runs.set(r.run, {start:r, rows:[], done:null}); S.feed.push(r.run); }
@@ -1449,8 +1593,9 @@ function paintStatus(){
   let meta = say ? ago(say.t) : "";
   if (busy) { cls = "working"; st = "Working"; const prog = busy.rows.filter(r => r.kind === "progress").pop();
     msg = (say && say.t >= busy.start.t - 120 ? say.text + " · " : "") + busy.start.cmd + (prog ? ` ${prog.done}/${prog.total} frames` : "…");
-    meta = prog ? `${prog.fps} fps` : ago(busy.start.t); pct = prog ? 100 * prog.done / prog.total : 0; }
+    meta = prog ? (prog.fps > 0 ? leftText((prog.total - prog.done) / prog.fps) : "") : ago(busy.start.t); pct = prog ? 100 * prog.done / prog.total : 0; }
   if (waiting.length) { cls = "waiting"; st = "Question"; msg = waiting.length === 1 ? waiting[0].text : waiting.length + " questions for you"; meta = "answer in Notes"; }
+  else if (!busy && last?.done?.code === 1 && last.start.cmd === "critic") { cls = ""; st = "Checked"; msg = "the critic found something to fix"; }
   else if (!busy && last && last.done && last.done.code !== 0) { cls = "failed"; st = "Run failed"; msg = last.start.cmd + " exited " + last.done.code; }
   bar.className = cls + (S.pop ? " open" : ""); bar.querySelector(".st").textContent = st; bar.querySelector(".msg").textContent = msg;
   bar.querySelector(".meta").textContent = meta; bar.querySelector(".fill").style.transform = `scaleX(${Math.max(0, Math.min(1, pct / 100))})`;
@@ -1465,6 +1610,7 @@ function paintPop(){
       if (r.kind === "say") rows.push(popRow(r.t, "Agent", esc(r.text), true));
       else if (r.kind === "ask") rows.push(popRow(r.t, "Asked", esc(r.text), true));
       else if (r.kind === "answer") rows.push(popRow(r.t, "You", esc(r.text)));
+      else if (r.kind === "hand_edit") rows.push(popRow(r.t, "You", esc(r.text)));
       else if (r.kind === "note") rows.push(popRow(r.t, (r.intent === "keep" ? "Keep " : "Note ") + r.id, esc(r.text)));
       else if (r.kind === "note_update") rows.push(popRow(r.t, "Note " + r.id, `<span class="chip ${r.status}">${r.status}</span> ${esc(r.reply || "")}`, r.author !== "you"));
       continue; }
@@ -1473,6 +1619,8 @@ function paintPop(){
       if (r.kind === "check") out.push(`${r.errors ? r.errors + " errors, " : ""}${r.warnings} warnings`);
       if (r.kind === "critic") out.push(`<span class="chip ${r.verdict}">${r.verdict}</span>`);
       if (r.kind === "revision") out.push(`Rendered <button class="jump" data-v="${r.version}">${vv(r.version)}</button>`); }
+    const stills = run.rows.filter(r => r.kind === "still" && r.path).slice(-8);
+    if (stills.length) out.push(`${stills.length} stills<span class="thumbs">${stills.map(r => `<img loading="lazy" alt="Frame ${r.frame}" title="Frame ${r.frame}" src="/media/file?edit=${encodeURIComponent(S.edit)}&path=${encodeURIComponent(r.path)}">`).join("")}</span>`);
     const state = !d ? "running" : d.code === 0 ? (d.seconds + "s") : "exit " + d.code;
     rows.push(popRow(s.t, esc(s.cmd), (out.join(" · ") || "") + ` <span style="color:var(--dim)">${state}</span>`)); }
   const r = $("#agentbar").getBoundingClientRect();
@@ -1488,6 +1636,270 @@ $("#agentpop").addEventListener("click", e => { const v = e.target.dataset?.v; i
 document.addEventListener("pointerdown", e => { if (S.pop && !e.target.closest("#agentpop,#agentbar")) togglePop(false); });
 setInterval(paintSoon, 5000);
 
+// ------------------------------------------------------------------ now: the edit as it stands
+S.view = "rev"; S.now = null; S.film = null; S.flash = new Map(); S.changes = []; S.words = null; S.job = null;
+let nowBeat = null, filmSeq = 0;
+setInterval(() => { if (S.job?.running && !document.hidden) paintNow(); }, 1000);
+const secondsText = s => s < 60 ? Math.max(1, Math.round(s)) + " s" : Math.floor(s / 60) + " min " + Math.round(s % 60) + " s";
+function leftText(s){ return Number.isFinite(s) ? secondsText(s) + " left" : ""; }
+function wantNow(){ let saved = null; try { saved = localStorage.getItem("studio.view"); } catch {}
+  if (saved) return saved === "now";
+  return !!currentRun().busy || (S.changes.length && Date.now() / 1000 - S.changes.at(-1).t < 900); }
+function setView(v){ S.view = v; document.querySelectorAll("#viewSeg button").forEach(b => { b.classList.toggle("on", b.dataset.view === v); b.setAttribute("aria-pressed", String(b.dataset.view === v)); });
+  clearInterval(nowBeat); if (v === "now") { beat(); nowBeat = setInterval(beat, 5000); } paintNow(); }
+async function beat(){ if (document.hidden && S.now?.state === "ready") return; const edit = S.edit;
+  try { const d = await api(`/api/now?edit=${encodeURIComponent(edit)}&near=${S.frame}`); if (S.edit === edit) { renderJob(d.job); if (d.now) onNow(d.now); else paintNow(); } } catch {} }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.view === "now") beat(); });
+function showNow(){ if (S.view === "now") return beat(); try { localStorage.setItem("studio.view", "now"); } catch {}
+  video.pause(); setCompare("off"); personData = null; S.film = null; S.peaks = {}; S.strip = null; S.keep = {}; setLive(false);
+  if (!S.rev) { $("#empty").style.display = ""; $("#empty").textContent = "Preparing the preview…"; }
+  setView("now"); loadPersonVerdicts(); if (S.now) onNow(S.now); }
+function showRendered(){ const revs = S.data?.revisions.filter(r => r.media_available !== false) || [];
+  if (!revs.length) { note("Nothing has been rendered yet"); return; }
+  try { localStorage.setItem("studio.view", "rev"); } catch {}
+  const full = revs.filter(r => !r.draft), v = (full.length ? full : revs).at(-1).version; $("#revSel").value = v; selectRev(v, true); }
+$("#viewSeg").onclick = e => { const v = e.target.closest("button")?.dataset.view; if (v === "now") showNow(); else if (v === "rev" && S.view !== "rev") showRendered(); };
+function dressNow(){ // the preview, shaped like a revision, so every view can draw it
+  const starts = new Map(S.now.shots.map(s => [s.name, s])), D = S.data.doc || {};
+  const sfx = (D.audio?.sfx || []).map((e, i) => { const s = e.shot ? starts.get(e.shot) : {start:0}; return s && {sound:e.type || e.sample || (e.file || "").split("/").pop(), at_s:(s.start + (e.frame || 0)) / S.fps, pointer:`audio.sfx[${i}]`}; }).filter(Boolean);
+  S.rev = {version:"now", shots:S.now.shots, sfx, text:[], stems:[], critic:null, safe_zones:S.data.revisions.at(-1)?.safe_zones || {top:.11, bottom:.16, left:.06, right:.08}, media_available:true};
+  S.total = Math.max(1, S.now.frames || 1);
+}
+function onNow(st){
+  if (!st) return; const was = S.now, wasTotal = S.total; S.now = st; paintNow();
+  if (S.view !== "now" || !st.shots?.length) return;
+  S.fps = st.fps || S.fps;
+  const at = S.rev ? shotAt(S.frame) : null, off = at ? S.frame - at.start : 0, wasFilm = S.film;
+  if (!st.film) { S.dirty = true; return; }
+  if (st.film !== S.film) {
+    S.film = st.film; dressNow(); if (S.total !== wasTotal || !S.zoom) fit();
+    const same = at && S.rev.shots.find(s => at.id ? s.id === at.id : s.name === at.name);
+    swapFilm(same ? same.start + Math.min(off, same.frames - 1) : Math.min(S.frame, S.total - 1), wasFilm === null);
+    renderAll();
+  } else if (JSON.stringify(was?.shots) !== JSON.stringify(st.shots) || JSON.stringify(was?.spans) !== JSON.stringify(st.spans)) { if (S.rev?.version === "now") S.rev.shots = st.shots; S.dirty = true; }
+}
+function swapFilm(frame, first){ // hold the last picture until the new film has its frame, so nothing blinks
+  const playing = !video.paused, seq = ++filmSeq, hold = $("#hold");
+  if (video.videoWidth && !first) { hold.width = video.videoWidth; hold.height = video.videoHeight; try { hold.getContext("2d").drawImage(video, 0, 0); hold.style.display = "block"; } catch {} }
+  $("#empty").style.display = "none"; video.style.display = ""; overlay.style.display = "";
+  video.src = `/media/now?edit=${encodeURIComponent(S.edit)}&f=${S.film}`; S.frame = frame;
+  video.addEventListener("loadedmetadata", () => { if (seq !== filmSeq) return; layoutStage(); video.playbackRate = +$("#rate").value;
+    video.addEventListener("seeked", () => { if (seq !== filmSeq) return; hold.style.display = "none"; if (playing) video.play().catch(() => {}); }, {once:true}); seek(frame); }, {once:true});
+  const key = encodeURIComponent(S.edit);
+  api(`/api/peaks?edit=${key}&v=now`).then(p => { if (seq === filmSeq) { S.peaks = p; S.dirty = true; } }).catch(() => {});
+  if (S.now.state === "ready" || first) { S.stripN = Math.min(240, Math.max(24, Math.round(S.total / Math.max(1, S.fps / 4)))); const img = new Image();
+    img.onload = () => { if (seq === filmSeq) { S.strip = img; S.dirty = true; } }; img.src = `/media/filmstrip?edit=${key}&v=now&n=${S.stripN}&f=${S.film}`; }
+}
+function paintNow(){
+  const st = S.now, el = $("#nowState"), txt = el.querySelector(".txt"); el.className = "";
+  if (S.job?.running && S.view !== "now") { el.className = "busy"; txt.textContent = txt.title = `${S.job.label} · ${secondsText(Date.now() / 1000 - S.job.t)}`; return; }
+  if (S.view !== "now") { const r = S.rev; txt.textContent = r ? `${vv(r.version)}${r.draft ? " draft" : ""}${r.note ? " · " + r.note : ""}` : ""; txt.title = txt.textContent; return; }
+  let t = "Getting ready"; let cls = "busy";
+  if (S.job?.running) { t = S.job.label + " · " + secondsText(Date.now() / 1000 - S.job.t) + " · preview paused"; }
+  else if (st?.state === "ready") { t = "Up to date with the edit"; cls = "fresh"; }
+  else if (st?.state === "invalid") { t = "The edit has a problem: " + (st.problems?.[0] || "it can’t be read"); cls = "bad"; }
+  else if (st?.state === "working" && st.of) { const p = Math.round(100 * (st.done || 0) / st.of), names = st.changed || [];
+    t = `Updating ${names.length === 1 ? "“" + names[0] + "”" : names.length + " shots"} · ${p}%${st.film && (st.spans || []).length ? " · dimmed parts show plain footage" : ""}`; }
+  else if (st?.state === "stopped") { t = "Preview paused"; cls = ""; }
+  el.className = cls; txt.textContent = t; txt.title = (st?.problems || [t]).join("\n");
+}
+
+// ------------------------------------------------------------------ changes, in words
+function note(text, label, go){ $("#toastTxt").textContent = text; $("#toast").style.display = "flex"; const b = $("#toastBtn"); b.hidden = !label; b.textContent = label || "View"; b.onclick = () => { $("#toast").style.display = "none"; go?.(); };
+  clearTimeout(note.t); note.t = setTimeout(() => $("#toast").style.display = "none", 7000); }
+function onChange(c){ if (S.changes.some(x => x.t === c.t)) return; S.changes.push(c); renderChanges();
+  const until = performance.now() + 2600; c.items.forEach(i => i.shot && S.flash.set(i.shot, until)); S.dirty = true; setTimeout(() => S.dirty = true, 2700);
+  if ($("#followBox").checked && c.by !== "you" && video.paused) { const s = shots().find(x => x.name === c.items.find(i => i.shot)?.shot); if (s) seek(s.start); }
+  if (!$("#tab-changes").classList.contains("on") && c.by !== "you") { S.unseen = (S.unseen || 0) + 1; $("#changeCount").textContent = S.unseen; } }
+function renderChanges(){
+  $("#changes").innerHTML = S.changes.slice().reverse().map((c, i) => `<div class="change ${c.by === "you" ? "you" : ""}"><div class="who"><i></i>${c.by === "you" ? "You" : "Agent"}<span>${ago(c.t)}</span></div>${c.items.map(x => `<button data-shot="${esc(x.shot || "")}" title="${esc(x.pointer)}">${esc(x.text)}</button>`).join("")}${c.more ? `<p class="more">and ${c.more} more</p>` : ""}</div>`).join("") || `<div class="emptyp">Every change to the edit will be written here, by the agent or by you</div>`;
+  const u = $("#undoEdit"); u.hidden = !S.data?.undo || S.changes.at(-1)?.by !== "you"; }
+$("#changes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const s = shots().find(x => x.name === b.dataset.shot); if (s) { video.pause(); seek(s.start); } });
+try { $("#followBox").checked = localStorage.getItem("studio.follow") === "1"; } catch {}
+$("#followBox").onchange = () => { try { localStorage.setItem("studio.follow", $("#followBox").checked ? "1" : "0"); } catch {} };
+
+// ------------------------------------------------------------------ words
+async function loadWords(){ const edit = S.edit; try { const d = await api("/api/transcript?edit=" + encodeURIComponent(edit)); if (edit !== S.edit) return; S.words = d; renderWords(); } catch {} }
+function renderWords(){
+  const d = S.words, box = $("#words"); if (!d) return; const q = $("#wordFind").value.trim().toLowerCase();
+  const D = S.data?.doc, starts = []; let clock = 0; for (const s of D?.shots || []) { starts.push(clock); clock += s.frames || 0; }
+  let out = "", last = null, hits = 0;
+  d.words.forEach((w, i) => { if (w.shot !== last) { out += (last === null ? "" : "</p>") + "<p>"; last = w.shot; }
+    const hit = q && w.w.toLowerCase().includes(q); if (hit) hits++; out += `<span class="w${hit ? " hit" : ""}${w.conf !== null && w.conf < .6 ? " odd" : ""}" data-i="${i}"${w.conf !== null && w.conf < .6 ? ` title="Not sure of this word"` : ""}>${esc(w.w)}</span> `; });
+  if (out) out += "</p>";
+  if (d.error) out += `<p class="emptyp">${esc(d.error)}</p>`;
+  if (d.missing.length) out += `<p>${d.words.length ? "Some footage isn’t transcribed yet" : "This footage isn’t transcribed yet"}</p><button class="btn go" id="makeWords">Transcribe the speech</button>`;
+  else if (!d.words.length && !d.error) out = `<div class="emptyp">No shot keeps its original sound, so there are no spoken words</div>`;
+  box.innerHTML = out; $("#wordCount").textContent = q ? hits + (hits === 1 ? " match" : " matches") : ""; const b = $("#makeWords"); if (b) b.onclick = () => run("words"); lastWord = -2; markWord(); paintPick(); }
+let lastWord = -2;
+function markWord(){ const W = S.words?.words; if (!W?.length || !$("#tab-words").classList.contains("on") || !wordsMatch()) return;
+  let i = W.findIndex(w => S.frame >= w.a && S.frame < Math.max(w.b, w.a + 1)); if (i === lastWord) return;
+  const box = $("#words"); box.querySelector(".w.on")?.classList.remove("on"); lastWord = i; if (i < 0) return;
+  const el = box.querySelector(`[data-i="${i}"]`); el?.classList.add("on"); if (el && !video.paused) { const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - b.height / 3; } }
+// The words follow the current edit; an older render may be cut differently.
+const wordsMatch = () => S.view === "now" || S.rev?.shots.reduce((a, s) => a + s.frames, 0) === (S.data?.doc?.shots || []).reduce((a, s) => a + (s.frames || 0), 0);
+let pick = null;
+function paintPick(){ $("#words").querySelectorAll(".w").forEach(el => el.classList.toggle("pick", !!pick && +el.dataset.i >= Math.min(...pick) && +el.dataset.i <= Math.max(...pick))); }
+$("#words").addEventListener("pointerdown", e => { const el = e.target.closest(".w"); if (!el) return; if (!wordsMatch()) { note("This render is cut differently from the words", "See Now", showNow); return; }
+  const start = +el.dataset.i, W = S.words.words; video.pause(); pick = null; paintPick(); let moved = false;
+  const mv = ev => { const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.("#words .w"); if (!over) return; if (+over.dataset.i !== start) moved = true; if (moved) { pick = [start, +over.dataset.i]; paintPick(); } };
+  const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up);
+    if (!moved) return seek(W[start].a); const a = Math.min(...pick), b = Math.max(...pick); S.sel = [W[a].a, Math.max(W[a].a, W[b].b - 1)]; seek(S.sel[0]); renderScope(); drawTop();
+    note(`Marked “${W.slice(a, b + 1).map(w => w.w).join(" ").slice(0, 60)}”`, "Write a note", () => { showTab("notes"); $("#noteText").focus(); }); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up); });
+$("#wordFind").oninput = renderWords;
+$("#wordFind").onkeydown = e => { if (e.key === "Enter") { const hits = [...$("#words").querySelectorAll(".hit")]; if (!hits.length) return; const next = hits.find(h => S.words.words[+h.dataset.i].a > S.frame) || hits[0]; seek(S.words.words[+next.dataset.i].a); next.scrollIntoView({block:"center"}); } };
+
+// ------------------------------------------------------------------ changing the edit by hand
+const plain = v => typeof v === "number";
+function editFields(s, info){
+  const k = info.index, D = S.data?.doc?.shots?.[k]; if (k === undefined || !D) return "";
+  const f = (label, pointer, value, attrs = "", scale = 1) => `<label class="field">${label}<input type="number" data-p="${pointer}" data-scale="${scale}" value="${+(value / scale).toFixed(3)}" ${attrs}></label>`;
+  const p = `shots[${k}]`; let out = "";
+  if (plain(D.frames)) out += `<div class="pair">${f("Length, seconds", p + ".frames", D.frames, 'min="0.1" step="0.1" data-whole="1"', S.fps)}${D.source ? f("Starts in the footage at", p + ".in_s", D.in_s || 0, 'min="0" step="0.1"') : ""}</div>`;
+  if (D.source && D.keep_audio !== undefined) out += f("Original sound, dB", p + ".keep_audio", D.keep_audio === true ? 0 : D.keep_audio || 0, 'min="-60" max="24" step="1"');
+  const layers = (D.layers || []).map((L, j) => { if (typeof L.text !== "string") return ""; const q = `${p}.layers[${j}]`, big = plain(L.fit) ? "fit" : plain(L.size) ? "size" : null;
+    return `<div class="layerEdit"><div class="cap"><span>${esc(L.type === "text" ? "Text" : L.type)}</span><button class="btn" data-del="${q}">Remove</button></div>
+      <label class="field">Words<textarea rows="2" data-p="${q}.text">${esc(L.text)}</textarea></label>
+      <div class="pair">${big ? f("Size, %", `${q}.${big}`, L[big], 'min="1" max="150" step="0.5"', .01) : ""}<label class="field">Colour<input type="color" data-p="${q}.color" value="${/^#[0-9a-f]{6}/i.test(L.color || "") ? L.color.slice(0, 7) : "#ffffff"}"></label></div>
+      ${Array.isArray(L.at) && L.at.every(plain) ? `<div class="pair">${f("Across, %", q + ".at#0", L.at[0], 'step="1"', .01)}${f("Down, %", q + ".at#1", L.at[1], 'step="1"', .01)}</div>` : ""}</div>`; }).join("");
+  const numbers = ["fx", "post"].flatMap(part => (D[part] || []).flatMap((e, n) => Object.entries(e).filter(([a, v]) => plain(v) && !a.endsWith("_frame")).map(([a, v]) => f(`${e.type}: ${a.replace(/_/g, " ")}`, `${p}.${part}[${n}].${a}`, v, 'step="0.01"'))));
+  const C = S.data.doc.captions, caps = C ? `<details class="more"><summary>Captions on every shot</summary><div class="fields"><div class="pair">${f("Size, %", "captions.size", C.size ?? .052, 'min="1" step="0.1"', .01)}${f("Words at a time", "captions.max_words", C.max_words ?? 3, 'min="1" max="12" step="1" data-whole="1"')}</div>
+    <div class="pair"><label class="field">Colour<input type="color" data-p="captions.color" value="${(C.color || "#ffffff").slice(0, 7)}"></label><label class="field">Spoken word<input type="color" data-p="captions.highlight" value="${(C.highlight || "#ffe600").slice(0, 7)}"></label></div></div></details>` : "";
+  const A = S.data.doc.audio || {}, sounds = (A.sfx || []).map((e, i) => [e, i]).filter(([e]) => e.shot === D.name).map(([e, i]) => `<div class="pair">${f(`${e.type || e.sample || "sound"}, dB`, `audio.sfx[${i}].gain_db`, e.gain_db ?? 0, 'min="-60" max="24" step="1"')}<button class="btn" data-del="audio.sfx[${i}]">Remove</button></div>`).join("");
+  const music = A.music ? f("Music, dB", "audio.music.gain_db", A.music.gain_db ?? 0, 'min="-60" max="24" step="1"') : "";
+  const n = S.data.doc.shots.length;
+  return `<div class="kv"><h5>Change it yourself</h5><p id="fieldError" role="alert"></p><div class="fields">${out}${layers}${sounds || music ? `<details class="more"><summary>Sounds</summary><div class="fields">${sounds}${music}</div></details>` : ""}${numbers.length ? `<details class="more"><summary>Effects</summary><div class="fields">${numbers.join("")}</div></details>` : ""}${caps}
+    <div class="shotActs"><button class="btn sq" data-move="-1" ${k ? "" : "disabled"} aria-label="Move this shot earlier" title="Move this shot earlier"><svg class="i"><use href="#i-prev"/></svg></button><button class="btn sq" data-move="1" ${k < n - 1 ? "" : "disabled"} aria-label="Move this shot later" title="Move this shot later"><svg class="i"><use href="#i-next"/></svg></button>
+      <button class="btn" data-split="1" title="Cut this shot in two at the playhead">Split here</button><button class="btn" data-del="${p}" ${n > 1 ? "" : "disabled"}>Delete shot</button></div></div></div>`;
+}
+async function change(ops, field){
+  try { const r = await api("/api/edit", {edit:S.edit, base:S.data.sha, ops}); if (!r.items.length) return;
+    S.data.sha = r.sha; if (S.view !== "now") showNow(); note(r.items[0].text, "Undo", undoMine); }
+  catch (e) { field?.closest(".field")?.classList.add("bad"); const out = $("#fieldError"); if (out) out.textContent = e.message; else note(e.message); if (/refreshed/.test(e.message)) refresh(); }
+}
+async function undoMine(){ try { const r = await api("/api/undo", {edit:S.edit}); S.data.sha = r.sha; note("Undone"); } catch (e) { note(e.message); } }
+$("#undoEdit").onclick = undoMine;
+$("#inspect").addEventListener("change", e => { const el = e.target; if (!el.dataset.p) return; el.closest(".field").classList.remove("bad"); let [p, part] = el.dataset.p.split("#"), v = el.value;
+  if (el.type === "number") { if (v === "") return; v = +v * +el.dataset.scale; v = el.dataset.whole ? Math.round(v) : +v.toFixed(5); }
+  if (part !== undefined) { const at = p.match(/\d+/g).map(Number), now = S.data.doc.shots[at[0]].layers[at[1]].at.slice(); now[+part] = v; v = now; }
+  change([{op:"set", pointer:p, value:v}], el); });
+$("#inspect").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const s = shotAt(S.frame), k = s && shotInfo(s)?.index;
+  if (b.dataset.del) change([{op:"delete", pointer:b.dataset.del}]);
+  else if (b.dataset.move) change([{op:"move", from:k, to:k + +b.dataset.move}]);
+  else if (b.dataset.split) change([{op:"split", shot:k, frame:S.frame - s.start}]); });
+
+// ------------------------------------------------------------------ render, check, export
+const makeBtn = $("#makeBtn"), makeMenu = $("#makeMenu");
+function closeMake(restore){ if (makeMenu.hidden) return; makeMenu.hidden = true; makeBtn.setAttribute("aria-expanded", "false"); if (restore) makeBtn.focus(); }
+makeBtn.onclick = () => { makeMenu.hidden = !makeMenu.hidden; makeBtn.setAttribute("aria-expanded", String(!makeMenu.hidden)); };
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".menuwrap")) closeMake(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !makeMenu.hidden) { e.preventDefault(); e.stopImmediatePropagation(); closeMake(true); } }, true);
+makeMenu.addEventListener("click", e => { const a = e.target.closest("[data-run]")?.dataset.run; if (!a) return; closeMake(true);
+  run(a, a === "deliver" ? {presets:[...makeMenu.querySelectorAll(".checks input:checked")].map(i => i.value)} : {}); });
+async function run(action, options){ try { renderJob(await api("/api/run", {edit:S.edit, action, options})); } catch (e) { note(e.message); } }
+function renderJob(j){ const was = S.job; S.job = j; const on = !!j?.running; $("#jobStop").hidden = !on; $("#jobStop").title = on ? "Stop: " + j.label : "";
+  makeMenu.querySelectorAll("[data-run]").forEach(b => b.disabled = on); paintNow();
+  if (was?.running && !on && j) { if (j.cancelled) note(j.label + " stopped"); else if (j.code) note(`${j.label} didn’t finish: ${j.message || "no reason given"}`);
+    else if (j.action === "deliver") note("Exported to the delivery folder beside the edit"); else if (j.action === "critic") { refresh(); note("Checked", "See the result", () => { showRendered(); showTab("critic"); }); } else if (j.action === "words") { loadWords(); note("Transcribed", "See the words", () => showTab("words")); } } }
+$("#jobStop").onclick = () => api("/api/cancel", {edit:S.edit}).then(renderJob).catch(e => note(e.message));
+
+// ------------------------------------------------------------------ chat with the person's own agent
+const AGENT_HOME = {claude:"goes to Anthropic, on your own Claude plan", gemini:"goes to Google, on your own account", local:"stays on this Mac", server:"goes to the address you set"};
+function lookingAt(){
+  if (!S.rev && !S.data?.doc) return {}; const f = S.frame, s = shotAt(f), out = {frame:f, time:tc(f), view:S.view === "now" ? "the live preview" : "a finished render"};
+  if (S.view !== "now" && S.rev) out.version = S.rev.version; if (S.sel) out.range = S.sel.slice();
+  if (s) { const at = f - s.start, info = S.data.layers?.[s.name]; Object.assign(out, {shot:s.name, shot_frame:at}); if (info) out.shot_index = info.index;
+    const seen = (info?.rows || []).filter(r => r.i >= 0 && ["text","caption","type3d"].includes(r.type) && at >= (r.start || 0) && (r.end == null || at < r.end));
+    if (seen.length === 1) Object.assign(out, {layer:seen[0].i, layer_type:seen[0].type, text:seen[0].label.slice(0, 120)}); }
+  return out;
+}
+function paintAt(){ const w = lookingAt(), t = !w.time ? "" : "Looking at " + (w.range ? `${tc(w.range[0])} – ${tc(w.range[1])}` : w.time) + (w.shot ? " · " + w.shot : ""); if ($("#chatAt").textContent !== t) $("#chatAt").textContent = t; }
+setInterval(() => { if ($("#tab-chat").classList.contains("on")) paintAt(); }, 250);
+$("#chatAgent").addEventListener("change", e => { if (S.chat) renderChat(S.chat); if (S.chat?.messages.length) note("What you write and what it reads " + (AGENT_HOME[e.target.value] || "goes to its maker")); });
+function renderChat(c){
+  const box = $("#chatLog"), low = box.scrollHeight - box.scrollTop - box.clientHeight < 60, was = S.chat; S.chat = c; const has = c.agents.length > 0;
+  $("#chatHead").hidden = !has; $("#chatBox").hidden = !has; const pick = $("#chatAgent"), now = pick.value || c.agent;
+  pick.innerHTML = c.agents.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join(""); if (c.agents.some(a => a.id === now)) pick.value = now; pick.disabled = c.working || c.agents.length < 2;
+  $("#chatNew").disabled = c.working || !c.messages.length; $("#chatStop").hidden = !c.working; $("#chatSend").disabled = c.working;
+  if (!has) { box.innerHTML = `<div class="lead"><p><b>No agent found on this Mac</b></p><p>Install Claude Code or Gemini CLI and sign in once in Terminal, or put a model file in ~/.cutctl/models for llama.cpp to run here. Then reload this page. Everything else here works without one.</p></div>`; return; }
+  if (!c.messages.length) box.innerHTML = `<div class="lead"><p>Say what you want while you watch. Your agent sees which shot and frame you are on.</p>${["Make this text bigger", "This part drags, tighten it", "Add captions to everything said"].map(t => `<button class="btn" data-try>${t}</button>`).join("")}<p class="at">It can only change files in this project. What you write and what it reads ${AGENT_HOME[pick.value] || "goes to its maker"}.</p></div>`;
+  else box.innerHTML = c.messages.map(m => { if (m.from === "you") return `<div class="said you"><p>${esc(m.text)}</p>${m.looking ? `<span class="at">${esc(m.looking)}</span>` : ""}</div>`;
+    const steps = m.steps || [], name = c.agents.find(a => a.id === m.from)?.name || m.from;
+    return `<div class="said"><span class="at">${esc(name)}${m.state === "working" ? " · " + esc(m.step) : m.took ? " · " + Math.round(m.took) + " s" : ""}</span>${m.text ? `<p>${esc(m.text)}</p>` : ""}${m.error ? `<p class="err">${esc(m.error)}</p>` : ""}${m.state === "stopped" ? `<p class="at">Stopped</p>` : ""}
+      ${steps.length ? `<details data-id="${m.id}"><summary>${steps.length} step${steps.length > 1 ? "s" : ""}</summary><ul>${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ul></details>` : ""}
+      ${m.changed ? `<div class="did"><span class="at">${m.undone ? "Undone" : "Changed " + esc(m.changed.slice(0, 3).join(", ")) + (m.changed.length > 3 ? ` and ${m.changed.length - 3} more` : "")}</span>${m.undoable ? `<button class="btn" data-undo="${m.id}">Undo this</button>` : m.mixed ? `<span class="at">You edited too while it worked, so there is no one-step undo</span>` : ""}</div>` : ""}</div>`; }).join("");
+  (S.openSteps ||= new Set()).forEach(id => box.querySelector(`details[data-id="${id}"]`)?.setAttribute("open", ""));
+  if (low || !was) box.scrollTop = box.scrollHeight;
+  if (was?.working && !c.working && !$("#tab-chat").classList.contains("on")) { $("#chatCount").textContent = "1"; note("Your agent replied", "Read it", () => showTab("chat")); }
+}
+$("#chatLog").addEventListener("toggle", e => { const id = e.target.dataset?.id; if (id) S.openSteps[e.target.open ? "add" : "delete"](id); }, true);
+$("#chatLog").addEventListener("click", e => { if (e.target.closest("[data-try]")) { $("#chatText").value = e.target.textContent; $("#chatText").focus(); }
+  const id = e.target.closest("[data-undo]")?.dataset.undo; if (id) api("/api/chat/undo", {edit:S.edit, id}).then(renderChat).catch(x => note(x.message)); });
+async function sendChat(){ const text = $("#chatText").value.trim(); if (!text || S.chat?.working) return; $("#chatSend").disabled = true;
+  try { const c = await api("/api/chat", {edit:S.edit, text, looking:lookingAt(), agent:$("#chatAgent").value}); $("#chatText").value = ""; renderChat(c); $("#chatLog").scrollTop = 1e9; } catch (x) { note(x.message); $("#chatSend").disabled = false; } }
+$("#chatSend").onclick = sendChat;
+$("#chatText").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); } if (e.key === "Escape") e.target.blur(); });
+$("#chatStop").onclick = () => api("/api/chat/stop", {edit:S.edit}).then(renderChat).catch(e => note(e.message));
+$("#chatNew").onclick = () => api("/api/chat/new", {edit:S.edit}).then(renderChat).catch(e => note(e.message));
+
+// ------------------------------------------------------------------ media: add, link, look
+const big = n => n > 1e9 ? (n / 1e9).toFixed(1) + " GB" : n > 1e6 ? Math.round(n / 1e6) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
+const lasts = s => s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}` : s.toFixed(1) + " s";
+function renderMedia(rows){ if (rows) S.media = rows; const q = i => `edit=${encodeURIComponent(S.edit)}&id=${i}`, ups = S.uploads || [];
+  const list = ups.map(u => `<div class="item"><span class="pic">…</span><span class="nm">${esc(u.name)}</span><span class="mt${u.error ? " bad" : ""}">${u.error ? esc(u.error) : "Copying " + Math.round(u.p * 100) + "%"}</span><div class="acts">${u.error ? `<button class="btn" data-drop="${u.n}">Dismiss</button>` : `<div class="bar" style="width:100%"><i style="transform:scaleX(${u.p})"></i></div>`}</div></div>`)
+    .concat([...(S.media || [])].reverse().map(r => { const facts = [r.width ? `${r.width}×${r.height}` : "", r.duration ? lasts(r.duration) : "", big(r.size), r.linked ? "linked" : ""].filter(Boolean).join(" · ");
+      const state = r.missing ? "This file has moved or been deleted" : r.state === "waiting" ? "Waiting to be looked at" : r.state === "looking" ? "Looking through it" : r.state === "failed" ? "Couldn’t analyse it: " + r.why : [r.shots > 1 ? r.shots + " shots" : "", r.said ? `“${r.said.slice(0, 90)}${r.said.length > 90 ? "…" : ""}”` : ""].filter(Boolean).join(" · ");
+      return `<div class="item">${["video","image"].includes(r.kind) && !r.missing ? `<img class="pic" loading="lazy" alt="" src="/media/thumb?${q(r.id)}">` : `<span class="pic">${{audio:"Sound",text:"Text"}[r.kind] || "Missing"}</span>`}<span class="nm">${esc(r.name)}</span><span class="mt${r.missing || r.state === "failed" ? " bad" : ""}">${esc(facts)}${state ? "<br>" + esc(state) : ""}</span>
+        <div class="acts">${r.missing || r.kind === "text" ? "" : `<button class="btn" data-play="${r.id}">Preview</button>`}<button class="btn" data-use="${r.id}">Mention</button><button class="btn" data-remove="${r.id}">Remove</button></div></div>`; }));
+  $("#mediaList").innerHTML = list.join("") || `<div class="lead" style="padding:16px"><p>Nothing added yet. Drop clips, photos, music, a logo or a script anywhere on this page.</p></div>`; }
+function upload(file){ S.uploads ||= []; const u = {n:Math.random().toString(36).slice(2), name:file.name, p:0}; S.uploads.push(u); renderMedia();
+  return new Promise(done => { const x = new XMLHttpRequest(); x.open("POST", `/api/upload?edit=${encodeURIComponent(S.edit)}&name=${encodeURIComponent(file.name)}`); x.setRequestHeader("X-Studio", "1"); x.setRequestHeader("Content-Type", "application/octet-stream");
+    let last = 0; x.upload.onprogress = e => { u.p = e.loaded / e.total; if (Date.now() - last > 200) { last = Date.now(); renderMedia(); } };
+    x.onloadend = async () => { let d = {}; try { d = JSON.parse(x.responseText); } catch {} if (x.status === 200) { S.uploads = S.uploads.filter(o => o !== u); await loadMedia(); } else { u.error = d.error || "It couldn’t be added. Is cutctl still running?"; renderMedia(); } done(); }; x.send(file); }); }
+async function addFiles(files){ showTab("media"); for (const f of files) await upload(f); }
+async function loadMedia(){ const edit = S.edit; try { const d = await api("/api/media?edit=" + encodeURIComponent(edit)); if (edit === S.edit) renderMedia(d.items); } catch {} }
+async function loadChat(){ const edit = S.edit; try { const c = await api("/api/chat?edit=" + encodeURIComponent(edit)); if (edit === S.edit) renderChat(c); } catch {} }
+$("#addFiles").onclick = () => $("#filePick").click(); $("#filePick").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+$("#linkFile").onclick = async () => { const b = $("#linkFile"); b.disabled = true; b.textContent = "Choose in the window"; try { const d = await api("/api/media/link", {edit:S.edit}); if (d.refused.length) note(d.refused[0]); await loadMedia(); } catch (x) { note(x.message); } b.disabled = false; b.textContent = "Link from this Mac"; };
+$("#mediaList").addEventListener("click", e => { const d = e.target.closest("button")?.dataset; if (!d) return; const r = (S.media || []).find(x => x.id === (d.play || d.use || d.remove));
+  if (d.drop) { S.uploads = S.uploads.filter(u => u.n !== d.drop); renderMedia(); }
+  else if (d.use && r) { const chat = S.chat?.agents.length, box = chat ? $("#chatText") : $("#noteText"); showTab(chat ? "chat" : "notes"); box.value = (box.value ? box.value.trimEnd() + " " : "") + `“${r.name}” `; box.focus(); }
+  else if (d.remove) api("/api/media/remove", {edit:S.edit, id:d.remove}).then(x => { loadMedia(); note(x.linked ? "Unlinked. The file is still where it was" : "Moved to the project’s media/removed folder"); }).catch(x => note(x.message));
+  else if (d.play && r) { video.pause(); const src = `/media/item?edit=${encodeURIComponent(S.edit)}&id=${r.id}`, v = $("#viewer"); v.innerHTML = `<div class="ph" style="border:0;padding:0"><b>${esc(r.name)}</b><span class="sp"></span><button class="btn" autofocus>Close</button></div>${r.kind === "image" ? `<img alt="" src="${src}">` : `<video controls autoplay src="${src}"></video>`}`; v.querySelector("button").onclick = () => v.close(); v.showModal(); } });
+$("#viewer").addEventListener("close", () => { $("#viewer").innerHTML = ""; });
+let dragDepth = 0; const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
+addEventListener("dragenter", e => { if (hasFiles(e)) { e.preventDefault(); dragDepth++; $("#drop").hidden = false; } });
+addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener("dragleave", e => { if (hasFiles(e) && --dragDepth <= 0) { dragDepth = 0; $("#drop").hidden = true; } });
+addEventListener("drop", e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; $("#drop").hidden = true; addFiles([...e.dataTransfer.files]); });
+
+// ------------------------------------------------------------------ hold to speak
+const micTarget = () => $("#tab-notes").classList.contains("on") || !S.chat?.agents.length ? "noteText" : "chatText";
+let mic = null;
+async function listen(target){
+  if (mic) return; const m = mic = {target, held:true, parts:[]}; const lit = on => document.querySelectorAll(".mic").forEach(b => b.setAttribute("aria-pressed", String(on)));
+  if (!navigator.mediaDevices?.getUserMedia) { mic = null; return note("This browser can’t record sound"); }
+  showTab(target === "chatText" ? "chat" : "notes"); m.playing = !video.paused; video.pause();
+  try { m.stream = await navigator.mediaDevices.getUserMedia({audio:true}); } catch { mic = null; return note("Allow the microphone for this page, then hold again"); }
+  if (!m.held) { m.stream.getTracks().forEach(t => t.stop()); mic = null; return note("Hold the key while you speak"); }
+  m.rec = new MediaRecorder(m.stream); m.rec.ondataavailable = e => m.parts.push(e.data); lit(true); const box = $("#" + target), hint = box.placeholder; box.placeholder = "Listening";
+  m.rec.onstop = async () => { m.stream.getTracks().forEach(t => t.stop()); lit(false); box.placeholder = "Writing it out"; clearTimeout(m.limit);
+    try { const blob = new Blob(m.parts, {type:m.rec.mimeType}); const r = await fetch("/api/voice?edit=" + encodeURIComponent(S.edit), {method:"POST", headers:{"X-Studio":"1", "Content-Type":m.rec.mimeType}, body:blob}); const d = await r.json(); if (!r.ok) throw new Error(d.error);
+      box.value = (box.value ? box.value.trimEnd() + " " : "") + d.text; box.dispatchEvent(new Event("input")); box.focus(); } catch (x) { note(x.message); } box.placeholder = hint; mic = null; };
+  m.rec.start(); m.limit = setTimeout(hush, 110000);
+}
+function hush(){ if (!mic) return; mic.held = false; if (mic.rec?.state === "recording") mic.rec.stop(); }
+document.querySelectorAll(".mic").forEach(b => { b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture(e.pointerId); listen(b.dataset.mic); }); b.addEventListener("pointerup", hush); b.addEventListener("pointercancel", hush);
+  b.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); listen(b.dataset.mic); } }); b.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); hush(); } }); });
+addEventListener("blur", hush);
+
+// ------------------------------------------------------------------ a frame as a picture
+function saveFrame(){ if (!video.videoWidth) return; const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext("2d").drawImage(video, 0, 0);
+  c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${projectMenu.textContent.trim().replace(/[^\w-]+/g, "-")}-frame-${S.frame}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    note(S.view === "now" ? "Saved at preview size. Switch to Rendered for full quality" : "Frame saved"); }, "image/png"); }
+$("#shotBtn").onclick = saveFrame;
+
 // ------------------------------------------------------------------ keys + boot
 function updateInfo(){ $("#info").textContent = S.rev ? `${S.fps} fps · ${tc(S.total)}${S.data.bpm ? " · " + S.data.bpm + " bpm" : ""}` : ""; }
 const CMP = ["off", "flip", "wipe", "side"];
@@ -1499,7 +1911,8 @@ document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey) { if (e.key === "=" || e.key === "-") { e.preventDefault(); zoomAt(e.key === "=" ? 1.5 : 1 / 1.5); }
     else if (e.key === "z" && S.strokes.length) { e.preventDefault(); $("#undoStroke").click(); } return; }
   const k = e.key, sh = e.shiftKey; let done = true;
-  if (k === "r" || k === "R") { if (!e.repeat && S.rev && !S.hold) { S.hold = {a:S.frame}; S.sel = [S.frame, S.frame]; if (video.paused) video.play(); drawTop(); } }
+  if (k === "m" || k === "M") { if (!e.repeat) listen(micTarget()); }
+  else if (k === "r" || k === "R") { if (!e.repeat && S.rev && !S.hold) { S.hold = {a:S.frame}; S.sel = [S.frame, S.frame]; if (video.paused) video.play(); drawTop(); } }
   else if (k === " " || k === "k" || k === "K") togglePlay();
   else if (k === "ArrowLeft") { video.pause(); seek(S.frame - (sh ? S.fps : 1)); }
   else if (k === "ArrowRight") { video.pause(); seek(S.frame + (sh ? S.fps : 1)); }
@@ -1519,6 +1932,7 @@ document.addEventListener("keydown", e => {
   else if (k === "]") togglePanel();
   else if (k === "g") togglePop();
   else if (k === "Escape") { clearMarks(); togglePop(false); showHelp(false); }
+  else if (k === "S" && sh) saveFrame(); else if (k === "v") S.view === "now" ? showRendered() : showNow();
   else if (k === "s") $("#safeBtn").click(); else if (k === "t") $("#textBtn").click();
   else if (k === "+" || k === "=") zoomAt(1.5); else if (k === "-") zoomAt(1 / 1.5); else if (k === "\\") fit();
   else if (k === "?") showHelp(true);
@@ -1526,6 +1940,7 @@ document.addEventListener("keydown", e => {
   if (done) e.preventDefault();
 });
 document.addEventListener("keyup", e => {
+  if (e.key === "m" || e.key === "M") hush();
   if ((e.key === "r" || e.key === "R") && S.hold) { video.pause(); const a = S.hold.a; S.hold = null;
     S.sel = [Math.min(a, S.frame), Math.max(a, S.frame)]; if (S.sel[0] === S.sel[1]) S.sel = null;
     renderScope(); drawTop(); showTab("notes"); $("#noteText").focus({preventScroll:true}); }

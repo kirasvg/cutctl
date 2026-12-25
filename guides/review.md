@@ -6,6 +6,9 @@ standard library and the files cutctl already writes.
 
 ## What the person sees
 
+- **Now and Rendered.** *Now* is the edit as it stands: a small film that is rebuilt a few seconds after
+  every save, whoever made it. Unchanged shots are reused, the shot under the playhead comes first, and
+  parts still being made are dimmed on the timeline. *Rendered* shows finished versions. `V` switches.
 - **Program monitor.** The selected revision, frame-accurate. Toggle the platform safe
   zones (`S`) and the text boxes measured at render time (`T`). **Live** shows the frame an
   agent is rendering right now.
@@ -21,8 +24,14 @@ standard library and the files cutctl already writes.
   side against revision B. B follows A by shot, so a retimed revision still lines up.
 - **Stems.** `M` and `S` on the score, effects and location tracks mute or solo them; playback
   then comes from the render's stems (Web Audio) instead of the finished mix.
-- **Notes, Shot, Critic.** Notes are conversations: the agent's replies (in lime mono) and
-  yours sit under each note, with a reply box on the selected one; its questions sit at the
+- **Render menu.** Draft, full render, critic and exports, with progress and **Stop**. A full render still
+  needs the brief and concept files.
+- **Media, Chat and speaking.** See the next section.
+- **Shot, Words, Changes.** Shot has fields for the text, size, colour and timing the person can change
+  directly; **Undo my edit** puts it back unless someone has changed the edit since. Words lists what is
+  said: click a word to go there, drag across words to mark that range. Changes says in plain words what
+  each save did and who made it. `notes` and `next` tell agents about hand edits, so they keep them.
+- **Notes, Critic.** Notes are conversations: the agent's replies and yours sit under each note, with a reply box on the selected one; its questions sit at the
   top until you answer. Shot shows the shot under the playhead with its `edit.json` pointer,
   layers and cues. Critic jumps to the times its checks name.
 
@@ -30,6 +39,34 @@ Shortcuts: `Space`/`K` play, `←`/`→` frame (`Shift` one second), `↑`/`↓`
 playing to sweep a range, `I`/`O` range, `X` whole shot, `B`/`P`/`A` region, grease pencil and
 arrow, `⌘Z` undo a stroke, `N` note, `Shift`+`N` keep note, `⌘↵` save, `Esc` clear, `?` all of
 them. Drag on the picture to mark a region or draw; drag on the timeline to mark a range.
+
+## Media, chat and speaking
+
+**Media.** Drop clips, pictures, sound or plain text anywhere on the page. Files are checked, then copied to
+`media/` in the project and listed in `media/library.json`. **Link from this Mac** uses a file where it is, for
+big footage. Clips are analysed in the background (`perceive`, one at a time, never during a render); the sheets
+and `footage.json` are in the item's `looked` folder. Remove moves a copy to `media/removed`, only unlinks a
+linked file, and refuses while the edit uses it.
+
+**Chat.** cutctl has no AI. If Claude Code or Gemini CLI is installed and signed in, the Chat tab starts it
+in the project folder and shows its replies beside the live preview. Each message carries the frame, the shot,
+a single text element on screen and any marked range, so "make this bigger" is enough. There is one conversation
+per project. **Stop** ends the reply. **Undo this** puts back every small text file the latest reply changed
+(edit, plan, captions, graphics), and refuses if any has changed since; renders are left alone.
+
+What the agent can reach:
+
+- Claude Code runs in its restricted mode with file tools for this folder only, plus cutctl's tools confined to
+  it. It has no shell, web or other tools, and none of the person's own settings, skills or servers.
+- Gemini gets the same list through its settings file. That path has not been checked against a live reply.
+- Outside the folder, cutctl's tools open only files the person linked, or that the edit used before the
+  agent touched it. That list is in `~/.studio/links.json`, where the agent can't write.
+- API keys in the shell are not passed on, so a message uses the person's own sign-in, never a metered key.
+- Messages, and whatever the agent reads, go to that agent's maker. The conversation is kept in
+  `~/.studio/chat`.
+
+**Speaking.** Hold `M`, or a microphone button, and talk. On release the words appear in the message or note to
+read before sending. Whisper runs on this machine and the recording is deleted at once.
 
 ## The look
 

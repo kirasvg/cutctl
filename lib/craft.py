@@ -85,4 +85,13 @@ def check(E):
                 _is_yellow(C.get("highlight", "#ffe600")):
             warns.append("refuse: captions are the template look (white, one yellow word popping); give them "
                          "the piece's own type, colour and motion")
+
+    # Footage shown twice reads as running out of material (Timeline-Bench, arXiv 2609.35143).
+    from . import rhythm
+    named = {s.get("name"): s for s in shots}
+    twice = [r for r in rhythm.repeats(E) if not excused(named[r[3]]) and not excused(named[r[4]])]
+    if twice:
+        clip, a, b, one, two = twice[0]
+        warns.append("repeat: %s %.1f-%.1f s is shown in '%s' and again in '%s'%s; use another part, or put refuse-ok and the reason in a shot's note"
+                     % (clip, a, b, one, two, " (and %d more)" % (len(twice) - 1) if len(twice) > 1 else ""))
     return warns

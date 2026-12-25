@@ -150,7 +150,7 @@ class DrumTests(scratch.TestCase):
             with self.assertRaises(ValueError):spec.load(str(self.path))
             self.assertEqual(self.path.read_bytes(),before)
         # Even without drums, a low-FPS map cannot allocate unbounded stereo buses.
-        d=self.document();d['audio'].pop('drums');d['canvas']['fps']=1;d['shots']=[{'frames':121,'background':{'color':'#204060'}}]
+        d=self.document();d['audio'].pop('drums');d['canvas']['fps']=1;d['shots']=[{'frames':601,'background':{'color':'#204060'}}]
         with self.assertRaises(ValueError):spec.load(str(self.path),document=d)
 
 

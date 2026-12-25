@@ -1,0 +1,346 @@
+{
+ "project": "heygen-com/hyperframes",
+ "licence": "Apache-2.0",
+ "commit": "554ce634464d08a50096ef2a2f34e14066cfe1d9",
+ "vetted": "2026-12-25",
+ "checks": "rendered twice offline with hyperframes 0.10.15: identical frames, transparent ground, no network; each picture looked at. Left out: cards that imitate a real brand or person's post",
+ "blocks": {
+  "camcorder-hud": {
+   "title": "Camcorder HUD",
+   "about": "Responsive REC, battery, editable date placeholder, and timeline-driven counter overlay for creator-camera and camcorder treatments",
+   "page": "camcorder-hud.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4,
+   "variables": {},
+   "transparent": 0.984,
+   "files": {
+    "camcorder-hud.html": "f7e1b992a4ad93195ada7dc0ecb3ed0beb3916c8a40ac7a518b7745bf5f8810b",
+    "demo.html": "0cd040032d4f744bb92d16f30ce431b3ea0733ec1e9c81b8c01ea72eab5f682f"
+   }
+  },
+  "freeze-frame-dressing": {
+   "title": "Freeze-Frame Dressing",
+   "about": "Timeline-driven paper, tape, and flash dressing for a freeze-frame or background-removed subject",
+   "page": "freeze-frame-dressing.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4,
+   "variables": {},
+   "transparent": 0.166,
+   "files": {
+    "demo-cutout.webp": "47bad99ea6861b47333eb1fb29cb7eab72bf1de5c9d76a9dfd5cb676f12c7f4f",
+    "demo.html": "6ff10f08abd3cf10e829df11a61b4fab243b8fdfbf9a3417c89a318210455e35",
+    "freeze-frame-dressing.html": "8175acc1768cf941b9b6b5694aa10f11216823f43a57c74c4c9bcf9a581ec87a"
+   }
+  },
+  "hw-path-text": {
+   "title": "Text Along a Path",
+   "about": "Handwriting flowing along any SVG path with a per-character reveal; the path is the only geometry input",
+   "page": "hw-path-text.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 6,
+   "variables": {},
+   "transparent": 0.99,
+   "files": {
+    "assets/fonts/Caveat-700-latin.woff2": "891951df5e8b5b0f0bc760d31375405e795c666b5add70437de12d4a6482b33f",
+    "demo.html": "74f5164468d68739ccc79c48de3bb1d79e15f33ab77faef0b8796687474e054b",
+    "hw-path-text.html": "0641285d5248335fa7ef69dabcbcf960c792614d13fc5105568879224e1b3d92"
+   }
+  },
+  "hw-pipeline": {
+   "title": "Hand-Drawn Flowchart",
+   "about": "Wobbled boxes with handwritten labels joined by curved connectors, drawing on in sequence from a node list",
+   "page": "hw-pipeline.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 7,
+   "variables": {},
+   "transparent": 0.981,
+   "files": {
+    "assets/fonts/Caveat-700-latin.woff2": "891951df5e8b5b0f0bc760d31375405e795c666b5add70437de12d4a6482b33f",
+    "demo.html": "f3a80333701bb5f3eee6536084722e90f33d3774f66d634f2a5d4998dd32f9b3",
+    "hw-pipeline.html": "5f2d91c91d37dd6b57a015a02361c67c9a62ca33849b901b3bebad8157fb7dbb"
+   }
+  },
+  "hw-text-cloud": {
+   "title": "Speech Bubble",
+   "about": "Hand-drawn speech bubble with a positionable tail: outline draws on, paper fill fades in, handwritten text types per character; boils",
+   "page": "hw-text-cloud.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 6,
+   "variables": {},
+   "transparent": 0.951,
+   "files": {
+    "assets/fonts/Caveat-700-latin.woff2": "891951df5e8b5b0f0bc760d31375405e795c666b5add70437de12d4a6482b33f",
+    "hw-text-cloud.html": "d0aafa7d638560b1fff46564320d03358fe1203a7d1d27ebcba4df68a296bb93"
+   }
+  },
+  "hw-title": {
+   "title": "Handwritten Title",
+   "about": "Handwritten display text with a scalar-driven word-by-word highlight sweep and a seeded squiggle underline sized to the text; boils",
+   "page": "hw-title.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 6,
+   "variables": {},
+   "transparent": 0.965,
+   "files": {
+    "assets/fonts/Caveat-700-latin.woff2": "891951df5e8b5b0f0bc760d31375405e795c666b5add70437de12d4a6482b33f",
+    "demo.html": "acb9cca01e84e19a3cfe8d45cd83eeebd76744edb892dd42ebf3e84434bcafb6",
+    "hw-title.html": "4ced2ce725fde59d21f5d34a4b4787bb5dd778b8a9267852a4dac587d6e296e8"
+   }
+  },
+  "hw-write-title": {
+   "title": "Handwritten Write-On Title",
+   "about": "True glyph write-on: filled Caveat letterforms revealed by baked per-glyph centerline strokes traced in real stroke order with a curvature-adaptive pen-velocity ease (fast on straights, slow into curves, inter-stroke pen",
+   "page": "hw-write-title.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 6,
+   "variables": {},
+   "transparent": 0.996,
+   "files": {
+    "assets/baked/caveat-pen.js": "d7fff8f92e60c6901b3db8b9c0e0f5e1ea4df81f1ea5075b4b8224bbf12b5b0a",
+    "assets/fonts/Caveat-700-latin.woff2": "891951df5e8b5b0f0bc760d31375405e795c666b5add70437de12d4a6482b33f",
+    "hw-write-title.html": "da7375c1acedf86f3cf5839f6bc75ef3817d674752aaf462a9e0d0e471ac7e90"
+   }
+  },
+  "lt-accent-underline": {
+   "title": "Lower Third \u2014 Accent Underline",
+   "about": "Cardless lower third for footage overlay: name rises, an accent rule draws left-to-right, role fades in; text-shadowed for legibility",
+   "page": "lt-accent-underline.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.971,
+   "files": {
+    "lt-accent-underline.html": "08e62fd35e14b99dd35e658b941f2b33781ff1cadb428d7b9626d69cfe3c4fe7"
+   }
+  },
+  "lt-bold-block": {
+   "title": "Lower Third \u2014 Bold Block",
+   "about": "High-energy podcast lower third: solid dark block wipes in, uppercase name slams up, accent tag pops",
+   "page": "lt-bold-block.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.966,
+   "files": {
+    "lt-bold-block.html": "76a8470adf0bb1a8f3b2738efd206dfb151110b5fe65a3506a7d1852f804fce2"
+   }
+  },
+  "lt-clean-bar": {
+   "title": "Lower Third \u2014 Clean Bar",
+   "about": "Minimal white-card lower third for podcasts/interviews: accent tab, name + role, clip-wipe entrance",
+   "page": "lt-clean-bar.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.968,
+   "files": {
+    "lt-clean-bar.html": "6648b428ea74128368545a5cdf8d83a82e75dc468e9d3bbbac933e1463df5a67"
+   }
+  },
+  "lt-color-block": {
+   "title": "Lower Third \u2014 Color Block",
+   "about": "High-energy lower third: bold accent-color block slides in with overshoot, condensed name + mono role",
+   "page": "lt-color-block.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.947,
+   "files": {
+    "lt-color-block.html": "6fd10042c2bfb1998566f5626d1f301d0d87244d19c793ca4c30d7b8562fa640"
+   }
+  },
+  "lt-dark-card": {
+   "title": "Lower Third \u2014 Dark Card",
+   "about": "Charcoal card lower third for bright footage: name, drawn accent underline, role; slide-up entrance",
+   "page": "lt-dark-card.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.944,
+   "files": {
+    "lt-dark-card.html": "b0386837dd6eccb06613a18b06d2ac9b17b3db755b80874d0e6c0d1aaa084bb7"
+   }
+  },
+  "lt-kicker-name": {
+   "title": "Lower Third \u2014 Kicker Name",
+   "about": "Cardless lower third with an accent eyebrow/kicker tag, heavy name, and a drawn baseline; for footage",
+   "page": "lt-kicker-name.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.977,
+   "files": {
+    "lt-kicker-name.html": "d802508401c2a14fb532fc6a71043f7daa908a4d8570bcda0fa2712cf2d2ead3"
+   }
+  },
+  "lt-mask-reveal": {
+   "title": "Lower Third \u2014 Mask Reveal",
+   "about": "Cardless lower third: an accent sweep crosses and clip-path-reveals a heavy name, role fades up; for footage",
+   "page": "lt-mask-reveal.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.978,
+   "files": {
+    "lt-mask-reveal.html": "7f348ec3124e211f7ec8e7241f21220134504ab713143e3f9dc10e016892e2e3"
+   }
+  },
+  "lt-neon-border": {
+   "title": "Neon Border",
+   "about": "Two arcs of light travel the edge of a rounded panel and snap corner to corner, trailing a soft three-layer bloom. A lower third for a name and role.",
+   "page": "lt-neon-border.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {
+    "name": "Dr. Maya Chen",
+    "role": "Host \u00b7 Neuroscientist",
+    "accent": "#cc9149",
+    "movement": "step",
+    "speed": 1.6,
+    "cornerRadius": 26,
+    "thickness": 5,
+    "arcLength": 22,
+    "glow": 1
+   },
+   "transparent": 0.891,
+   "files": {
+    "lt-neon-border.html": "073000c8a2b634ff71a9509733293f17e8cde3f19094f4bf2407710bccbfbecb"
+   }
+  },
+  "lt-side-rule": {
+   "title": "Lower Third \u2014 Side Rule",
+   "about": "Cardless lower third with a vertical accent bar; condensed display name + mono role, text-shadowed for footage",
+   "page": "lt-side-rule.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.974,
+   "files": {
+    "lt-side-rule.html": "faa20504273f478a470bb1fa99fc5ea81fb5709b279a9acee8b15b4996917527"
+   }
+  },
+  "lt-soft-pill": {
+   "title": "Lower Third \u2014 Soft Pill",
+   "about": "Rounded white pill lower third for podcasts/interviews: status dot, name + role, scale-pop entrance",
+   "page": "lt-soft-pill.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.959,
+   "files": {
+    "lt-soft-pill.html": "e1f14e3b482622e6005beec80678bc70ad661e15f3db3e3461fae414a81d5c83"
+   }
+  },
+  "lt-stack-bars": {
+   "title": "Lower Third \u2014 Stack Bars",
+   "about": "Two stacked bars: a dark name bar wipes from the left, an accent role bar wipes from the right",
+   "page": "lt-stack-bars.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 4.8,
+   "variables": {},
+   "transparent": 0.977,
+   "files": {
+    "lt-stack-bars.html": "ff98825092de17e862c8c24bd8acca839840548ef64b7fcbbb2710fe6dc130cf"
+   }
+  },
+  "mk-callout-highlight": {
+   "title": "Word-Sweep Highlight",
+   "about": "A sentence whose word-by-word emphasis is driven by a single scalar \u2014 tween it to sync the highlight with a voiceover",
+   "page": "mk-callout-highlight.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 8,
+   "variables": {},
+   "transparent": 0.989,
+   "files": {
+    "mk-callout-highlight.html": "230f62094dc65caf30b116ada699cc4fabbe4ce41784463feb5361ab34ef9591"
+   }
+  },
+  "mk-line-graph": {
+   "title": "Minimal Line Graph",
+   "about": "One or two SVG series draw on with dots popping and value labels riding the draw front; dim baseline axis, x-labels, color-dot legend",
+   "page": "mk-line-graph.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 7,
+   "variables": {},
+   "transparent": 0.986,
+   "files": {
+    "mk-line-graph.html": "7f277f1a048c41a394f66555820c524b8d1d5ac0e2363b4828c393ed34cd1801"
+   }
+  },
+  "yt-prism-title": {
+   "title": "Chromatic Fringe Title",
+   "about": "Display title on a transparent root: blur-focus entrance, red/blue fringe that settles then breathes, perspective bow, slow scale drift",
+   "page": "yt-prism-title.html",
+   "size": [
+    1920,
+    1080
+   ],
+   "duration_s": 6,
+   "variables": {},
+   "transparent": 0.935,
+   "files": {
+    "yt-prism-title.html": "db0dd9c48989fed988565f286dfba5c0692584e5c2a1f70952df2e6570b97a25"
+   }
+  }
+ }
+}

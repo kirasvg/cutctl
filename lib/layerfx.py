@@ -14,7 +14,8 @@ EFFECTS = GEOMETRY | {"grade", "bw", "tint", "invert", "flash", "bloom", "halati
 EFFECTS |= {"duotone", "posterize", "pixelate", "halftone", "sketch", "kaleidoscope"}
 
 MASK_KEYS = {
-    "rect": {"box", "radius"}, "circle": {"at", "radius", "track", "frame", "size", "offset", "smooth"},
+    "rect": {"box", "radius", "rows"}, "ellipse": {"box", "rows"},
+    "circle": {"at", "radius", "track", "frame", "size", "offset", "smooth"},
     "text": {"text", "font", "fit", "size", "at"},
     "subject": set(), "image": {"file"},
 }
@@ -68,6 +69,17 @@ def _mask_file(path, w, h):
         return image.convert("L").resize((w, h), Image.BILINEAR)
 
 
+def _row(rows, i):
+    """The tracked box at a frame: between two rows it moves in a straight line."""
+    if i <= rows[0][0]:
+        return rows[0][1:]
+    for a, b in zip(rows, rows[1:]):
+        if i <= b[0]:
+            t = (i - a[0]) / float(b[0] - a[0])
+            return [p + (q - p) * t for p, q in zip(a[1:], b[1:])]
+    return rows[-1][1:]
+
+
 def masks(spec):
     return spec if isinstance(spec, list) else [spec] if spec else []
 
@@ -93,11 +105,13 @@ def alpha(spec, c, region, subject=None):
         else:
             im = Image.new("L", size)
             d = ImageDraw.Draw(im)
-            if kind == "rect":
-                mx, my, mw, mh = val(m["box"], c)
+            if kind in {"rect", "ellipse"}:
+                mx, my, mw, mh = _row(m["rows"], c.i) if m.get("rows") else val(m["box"], c)
                 box = (round(mx*c.W)-left, round(my*c.H)-top,
                        round((mx+mw)*c.W)-left-1, round((my+mh)*c.H)-top-1)
-                if box[0] <= box[2] and box[1] <= box[3]:
+                if box[0] <= box[2] and box[1] <= box[3] and kind == "ellipse":
+                    d.ellipse(box, fill=255)
+                elif box[0] <= box[2] and box[1] <= box[3]:
                     d.rounded_rectangle(box, radius=max(0, val(m.get("radius"), c, 0)*c.W), fill=255)
             elif kind == "circle":
                 mx, my = m["_track"][min(c.i,len(m["_track"])-1)] if "_track" in m else val(m.get("at"), c, [.5, .5])

@@ -27,3 +27,13 @@ that yields up to 32 images. The report includes decoded frame ordinals,
 presentation timestamps, model and input hashes, a visual similarity score
 and an RGB histogram baseline. Check the shot before using a match in an
 edit. Use `--cache-embeddings` to reuse the last gallery locally.
+
+## Find a moment by describing it
+
+```bash
+cutctl find "a red car" footage/ --sheet found.jpg
+```
+
+Ranks moments against the words with a small local model, and searches transcripts for what was said. `cutctl find --setup` fetches
+the model once (SigLIP 2, Apache-2.0, about 410 MB, checksummed, into `~/.cutctl/search`); nothing is uploaded.
+Scores only rank moments against each other: there is always a best match, even when nothing fits, so look at the sheet.

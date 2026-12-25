@@ -1,0 +1,61 @@
+{
+ "about": "Deep navy and ivory, tidy grotesk captions, a gentle rise on the title.",
+ "best_for": "brands, product talk",
+ "captions": {
+  "style": "karaoke",
+  "max_words": 4,
+  "font": "space_grotesk",
+  "size": 0.042,
+  "color": "#f1e9cd",
+  "highlight": "#8fb7ff",
+  "stroke": 0.2,
+  "stroke_color": "#16243b",
+  "at": [
+   0.5,
+   0.71
+  ]
+ },
+ "fx": [
+  {
+   "type": "grade",
+   "contrast": 1.06,
+   "saturation": 0.92,
+   "teal": 0.05
+  }
+ ],
+ "punch": [
+  [
+   0,
+   0.04
+  ],
+  0.08
+ ],
+ "sfx": {
+  "title": "swell",
+  "cuts": [
+   "tick"
+  ],
+  "gap_s": 8
+ },
+ "sfx_vs_voice_db": -11,
+ "title": {
+  "font": "space_grotesk",
+  "size": 0.05,
+  "color": "#f1e9cd",
+  "backing": "#22375a",
+  "at": [
+   0.5,
+   0.2
+  ],
+  "seconds": 2.4,
+  "lines": 2,
+  "in": {
+   "type": "slide",
+   "frames": 7
+  },
+  "out": {
+   "type": "fade",
+   "frames": 5
+  }
+ }
+}

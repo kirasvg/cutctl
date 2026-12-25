@@ -40,6 +40,19 @@ def sequence_numbers(pattern, shot, fps, start, beat, audio=None, seed=0):
     return [min(last, base + i) for i in indices]
 
 
+def aligned_numbers(path, pack, shot, fps, start, beat, audio=None, seed=0):
+    """Mask numbers for a source-aligned matte: the source's own numbers for an image sequence; for a
+    video, `matte.start` plus the source frame counted at the edit's rate (what `studio track` writes)."""
+    if is_sequence(path):
+        return sequence_numbers(path, shot, fps, start, beat, audio, seed)
+    picks = selection(shot, fps, start, beat, audio, seed)
+    if picks is None:
+        speed = 0 if shot.get("hold") else shot.get("speed", 1)
+        picks = [math.floor(i * speed + 1e-9) for i in range(shot["frames"])]
+    base = pack.get("start", 1) + round(shot.get("in_s", 0) * fps)
+    return [base + i for i in picks]
+
+
 def is_photo(path):
     return os.path.splitext(path)[1].lower() in PHOTO_EXTENSIONS
 

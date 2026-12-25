@@ -22,7 +22,7 @@ _ACTIVE=None
 _BUSY=threading.local()
 _POPEN=subprocess.Popen
 _JSON_LOADS=json.loads
-_ALLOWED={'multicam','shorts','bench-horizon','bench-evidence','teardown','resolve','speech-cleanup-audition','track-plane','search','observation-index','translate-captions','verdict-evidence','translation-probe','upscale-probe','import-otio','talk-cleanup','match-grade','flow-probe','visual-observe','scopes','sound-events','sound-events-score','doctor','prune','catalog','schema','guide','capabilities','probe','check','render','critic','perceive','deliver','bench','ids','apply','undo','recover','revision','interchange','execute','proxy','notes','say','sounds','sheet','palette','key','transcribe','next','matte','plate','lut','overlay','mcp','jobs','_job_worker'}
+_ALLOWED={'find','upscale','style','fit-music','follow','talk-edit','multicam','shorts','bench-horizon','bench-evidence','teardown','resolve','speech-cleanup-audition','track-plane','search','observation-index','translate-captions','verdict-evidence','translation-probe','upscale-probe','import-otio','talk-cleanup','match-grade','flow-probe','visual-observe','scopes','sound-events','sound-events-score','doctor','prune','catalog','schema','guide','capabilities','probe','check','render','critic','perceive','deliver','bench','ids','apply','undo','recover','revision','interchange','execute','proxy','notes','say','sounds','sheet','palette','key','transcribe','next','matte','plate','lut','overlay','mcp','jobs','_job_worker'}
 _PATH_KEYS={'file','path','target_url','map','plate','matte','profile','font','index','requested','critic_report','delivery','edit'}
 _FORMATS='mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,wav,mp3,flac,ogg,image2,image2pipe,png_pipe,jpeg_pipe,rawvideo,f32le,f64le,s16le,lavfi'
 
@@ -40,7 +40,15 @@ class Policy:
         if not self.root.is_dir():raise Denied('Workspace must be an existing directory: '+str(self.root))
         self.data=[runtime.ROOT/p for p in ('fonts','guides','profiles','protocol','recipes','sounds','web','tools','bench')]
         self.data += list((runtime.ROOT/'schemas').glob('*.schema.json'))+[runtime.ROOT/'AGENTS.md',runtime.ROOT/'README.md',runtime.ROOT/'studio',runtime.ROOT/'lib',runtime.ROOT/'__init__.py']
+        # Speech models by exact name, read only: without them a confined agent can't know what anyone says.
+        self.data += [Path.home()/'.cache/whisper'/n for n in ('ggml-large-v3-turbo-q8_0.bin','ggml-large-v3-turbo.bin','ggml-small.bin','ggml-base.bin','ggml-medium.bin','ggml-silero-v5.1.2.bin')]
         self.sounds=Path.home()/'.studio/sounds'
+        # Single media files the person linked to this project. The list is outside the project, so nothing confined can add to it.
+        self.linked=set()
+        try:
+            from . import shelf
+            self.linked={Path(p).resolve() for p in shelf.Shelf().linked(self.root/'edit') if shelf.kind(p)}
+        except (OSError,ValueError,AttributeError,TypeError):pass
         self.system=[Path(sys.base_prefix),Path(sys.prefix)]+[Path(p) for p in site.getsitepackages()]+[Path(site.getusersitepackages())]
         self.system += [Path('/System/Library'),Path('/Library/Developer'),Path('/usr/lib'),Path('/usr/share/zoneinfo'),Path('/private/etc/localtime')]
     @staticmethod
@@ -56,7 +64,7 @@ class Policy:
         path=Path(value).expanduser()
         if not path.is_absolute():path=Path(base or Path.cwd())/path
         path=path.resolve()
-        readonly=any(self.beneath(path,p.resolve()) for p in self.data) or self.beneath(path,self.sounds.resolve())
+        readonly=path in self.linked or any(self.beneath(path,p.resolve()) for p in self.data) or self.beneath(path,self.sounds.resolve())
         if write:
             if str(path)=='/dev/null':return path
             if not self.beneath(path,self.root) or readonly:raise Denied('Write outside workspace or into read-only package/sounds: '+str(path))
@@ -66,7 +74,7 @@ class Policy:
     def asset(self,value,base=None,write=False):
         # Unlike interpreter reads, user-directed assets never use runtime allowances.
         path=self.path(value,write=write,base=base)
-        if not write and not (self.beneath(path,self.root) or any(self.beneath(path,p.resolve()) for p in self.data) or self.beneath(path,self.sounds.resolve())):
+        if not write and not (self.beneath(path,self.root) or path in self.linked or any(self.beneath(path,p.resolve()) for p in self.data) or self.beneath(path,self.sounds.resolve())):
             raise Denied('Asset outside workspace/package/sounds: '+str(path))
         if re.search(r'%0?\d*d',str(path)):
             pattern=re.sub(r'%0?\d*d','*',str(path))
@@ -103,8 +111,8 @@ class Policy:
         if args.cmd=='render':
             if getattr(args,'workers',None) not in (None,1):raise Denied('Confined render currently supports one worker only')
             args.workers=1
-        write_keys={'out','out_file','cache','audition'}
-        path_keys=write_keys|{'edit','file','files','video','operations','tsx','pattern','matte','paths','preview_proxy','request','execute','report'}
+        write_keys={'out','out_file','cache','audition','masks','preview'}
+        path_keys=write_keys|{'edit','file','files','video','operations','tsx','pattern','matte','paths','preview_proxy','request','execute','report','plan','choices','transcript'}
         if args.cmd=='bench':
             if args.bench_cmd=='run':raise Denied('bench run launches arbitrary agent commands and requires an unrestricted local CLI')
             path_keys.update(('output','runs'));write_keys.add('output')
@@ -123,6 +131,11 @@ class Policy:
         if not isinstance(args,(list,tuple)) or not args:raise Denied('Shell/string subprocesses are not supported in workspace mode')
         argv=[os.fsdecode(x) for x in args];exe=Path(argv[0]);name=exe.name
         python=name.startswith('python') or exe.resolve()==Path(sys.executable).resolve()
+        if len(argv)==4 and argv[1]=='-I' and Path(argv[2]).resolve()==runtime.ROOT/'tools/find_worker.py':
+            # The search model's own Python: this one script, on a job file inside the workspace.
+            from . import find
+            if Path(argv[0])==find.python():
+                self.asset(argv[3]);return argv
         if python:
             if len(argv)<2 or Path(argv[1]).resolve()!=runtime.ROOT/'studio':raise Denied('Only the Studio launcher may run Python in workspace mode')
             # A connected tool's argv is data, not authorization to widen its root.
@@ -133,7 +146,7 @@ class Policy:
                 if requested is not None and Path(requested).expanduser().resolve()!=self.root:
                     raise Denied('A child tool cannot change its inherited workspace')
             return argv
-        helper=name in ('seg','look','ocr','sound_events','speech_native','foreground','visual_native','vt_flow','vt_upscale','translation_native') and (self.beneath(exe.resolve(),runtime.cache_dir()) or self.beneath(exe.resolve(),runtime.ROOT/'tools/.build'))
+        helper=name in ('seg','look','track','upscale','ocr','sound_events','speech_native','foreground','visual_native','vt_flow','vt_upscale','translation_native') and (self.beneath(exe.resolve(),runtime.cache_dir()) or self.beneath(exe.resolve(),runtime.ROOT/'tools/.build'))
         if name not in ('ffmpeg','ffprobe','swiftc','whisper-cli') and not helper:raise Denied('Unsupported child executable: '+name)
         if name in ('ffmpeg','ffprobe'):
             if any(flag in argv for flag in ('-version','-filters','-encoders','-formats','-hwaccels')):return argv

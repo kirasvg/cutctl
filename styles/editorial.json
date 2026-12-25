@@ -1,0 +1,70 @@
+{
+ "about": "A magazine column: italic serif captions, warm film grade, one soft shutter.",
+ "best_for": "stories, fashion, craft",
+ "captions": {
+  "style": "plain",
+  "max_words": 6,
+  "font": "instrument_italic",
+  "size": 0.046,
+  "color": "#fff6e6",
+  "highlight": "#fff6e6",
+  "stroke": 0.12,
+  "stroke_color": "#1d120a",
+  "case": "lower",
+  "at": [
+   0.5,
+   0.71
+  ]
+ },
+ "fx": [
+  {
+   "type": "grade",
+   "exposure": 1.02,
+   "contrast": 1.08,
+   "saturation": 0.86,
+   "warm": 0.05
+  }
+ ],
+ "post": [
+  {
+   "type": "film_grain",
+   "amount": 0.028
+  }
+ ],
+ "punch": [
+  0,
+  [
+   0.03,
+   0.08
+  ],
+  0.05
+ ],
+ "sfx": {
+  "cuts": [
+   "shutter"
+  ],
+  "gap_s": 9
+ },
+ "sfx_vs_voice_db": -12,
+ "title": {
+  "font": "instrument",
+  "size": 0.07,
+  "color": "#fff6e6",
+  "stroke": 0.03,
+  "stroke_color": "#1d120a",
+  "at": [
+   0.5,
+   0.2
+  ],
+  "seconds": 2.6,
+  "lines": 2,
+  "in": {
+   "type": "slide",
+   "frames": 8
+  },
+  "out": {
+   "type": "fade",
+   "frames": 6
+  }
+ }
+}

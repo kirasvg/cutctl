@@ -214,3 +214,39 @@ Do not stack it on a different FX stage or assume one frame represents the shot.
 The numeric method uses the installed local NumPy and Pillow; no model/download.
 References: [NumPy linear quantiles](https://numpy.org/doc/stable/reference/generated/numpy.quantile.html)
 and [Pillow image modes, loading and size](https://pillow.readthedocs.io/en/stable/reference/Image.html).
+
+## Curves by hue, and effects inside a shape
+
+`hue_curves` picks colours the way a colourist does. Hues are degrees or names (red, orange, yellow, green,
+cyan, blue, purple, magenta, pink, skin). Greys never move.
+
+```json
+{"type": "hue_curves", "hue_vs_sat": [["green", 0.4]], "hue_vs_hue": [["orange", 8]], "lum_vs_sat": [[0, 0.3], [0.3, 1]]}
+```
+
+`hue_vs_sat` multiplies saturation, `hue_vs_hue` turns the hue in degrees, `hue_vs_lum` lifts or lowers it (-0.5 to 0.5).
+`lum_vs_sat` and `sat_vs_sat` change saturation by brightness and by saturation. `width` is the reach of one hue point (30).
+
+Any effect takes `within`, which limits it to a shape, or to the person:
+
+```json
+{"type": "grade", "exposure": 1.4, "within": {"shape": "ellipse", "box": [0.3, 0.2, 0.4, 0.4], "feather": 0.1}}
+{"type": "grade", "saturation": 0, "within": {"shape": "subject", "invert": true}}
+```
+
+The `subject` shape works in a shot's `post` list only.
+
+To make the shape follow something, run `cutctl follow clip.mp4 --what object --box X Y W H --edit my.edit.json --shot NAME --out track.json`: the report holds a
+`within` with one row per tracked frame (`"rows": [[frame, x, y, w, h], ...]`) to paste in.
+
+`grade.temperature` (-1 to 1) is white balance: it warms or cools every tone and keeps brightness. `warm` only
+tints highlights, so on a dark shot it does nothing you can see.
+
+## One look across several shots
+
+```json
+"adjust": [{"shots": "all", "except": ["title"], "fx": [{"type": "grade", "temperature": 0.2}]},
+           {"from": "arrival", "to": "sunset", "post": [{"type": "film_grain", "amount": 0.03}]}]
+```
+
+Each entry runs after a shot's own effects. Remove the entry, or set `"off": true`, and every shot is back as it was.

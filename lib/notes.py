@@ -105,14 +105,14 @@ def _box_hit(box, region):
     return _overlap(box[0], box[2], x, x + w) and _overlap(box[1], box[3], y, y + h)
 
 
-def context(edit, rev, f0, f1, region=None):
+def context(edit, rev, f0, f1, region=None, side=None):
     """What is on screen and in the mix between frames f0 and f1 of a revision."""
     from . import spec, entities
     raw_pointers = {}
     try:
         raw_pointers = {e["id"]: entities.text_pointer(p) for _, p, e in entities.walk(json.loads(Path(edit).read_text())) if e.get("id")}
     except (OSError, ValueError): pass
-    side = sidecar(rev["file"])
+    side = sidecar(rev["file"]) if side is None else side
     fps = None
     try:
         E = spec.load(str(edit))
@@ -268,13 +268,20 @@ def _still(rev, frame, region, out, drawing=None):
 
 
 def add(edit, text, start_frame, end_frame=None, region=None, kind=None, version=None, author="you",
-        drawing=None, keep=False):
-    """A note asking for a change, or with keep=True one asking that this range stays as it is."""
+        drawing=None, keep=False, now=None):
+    """A note asking for a change, or with keep=True one asking that this range stays as it is.
+
+    now: {"file", "shots"} of the live preview, for a note on the edit as it stands rather than on a render."""
     if not str(text).strip():
         raise ValueError("a note needs text")
     drawing = _clean_drawing(drawing)
-    rev = _revision(edit, version)
-    side = sidecar(rev["file"])
+    if now is not None:
+        if keep:
+            raise ValueError("Keep needs a rendered version, so there is something to compare later renders with")
+        rev, side = {"version": 0, "file": now["file"]}, {"shots": now["shots"]}
+    else:
+        rev = _revision(edit, version)
+        side = sidecar(rev["file"])
     total = sum(s["frames"] for s in side.get("shots", [])) or None
     f0 = int(start_frame)
     f1 = int(end_frame if end_frame is not None else start_frame)
@@ -289,7 +296,7 @@ def add(edit, text, start_frame, end_frame=None, region=None, kind=None, version
         region = _bbox(drawing)
     if kind is not None and kind not in KINDS:
         raise ValueError("kind must be one of %s" % (KINDS,))
-    ctx = context(edit, rev, f0, f1, region)
+    ctx = context(edit, rev, f0, f1, region, side)
     anchor, best = None, 0
     for s in side.get("shots", []):  # the shot holding most of the range carries the note
         cover = min(f1, s["start"] + s["frames"] - 1) - max(f0, s["start"]) + 1
@@ -437,7 +444,12 @@ def markdown(edit, notes):
     from . import verdicts
     judgments=verdicts.view(edit,bind=False)["verdicts"]
     unavailable=[r for r in revisions(edit,True) if not r["media_available"]]
-    if not notes and not asks(edit) and not unavailable and not judgments:
+    try:
+        from . import desk
+        mine = [r for r in desk.Desk().hand_edits(edit) if not r.get("undone")][-6:]
+    except (OSError, ValueError):
+        mine = []
+    if not notes and not asks(edit) and not unavailable and not judgments and not mine:
         return "No notes for %s." % edit
     revs = revisions(edit)
     latest = revs[-1] if revs else None
@@ -452,6 +464,10 @@ def markdown(edit, notes):
         lines += ["Unavailable revision media: "+", ".join("v%04d (%s)"%(r["version"],r["media_state"]) for r in unavailable), ""]
     if latest:
         lines += ["Latest render: v%04d (%s)" % (latest["version"], latest["file"]), ""]
+    if mine:
+        lines += ["## Changed by the person, by hand", "",
+                  "These are already in the edit file. Read it again before changing it, and don't undo them.", ""]
+        lines += ["- %s" % i["text"] for r in mine for i in r["items"][:6]] + [""]
     qs = asks(edit)
     if qs:
         lines.append("## Your questions")
@@ -473,7 +489,7 @@ def markdown(edit, notes):
             "frames %d-%d (%.2f-%.2f s)" % (f0, f1, f0 / fps, (f1 + 1) / fps)
         label = "KEEP" if is_keep(n) else n["status"]
         lines.append("## Note %d [%s]%s: %s" % (n["id"], label, " (%s)" % n["kind"] if n.get("kind") else "", n["text"]))
-        lines.append("- Where: %s of v%04d%s" % (where, n["revision"], ", region x=%.2f y=%.2f w=%.2f h=%.2f of the frame"
+        lines.append("- Where: %s of %s%s" % (where, "v%04d" % n["revision"] if n["revision"] else "the edit as it stood (live preview)", ", region x=%.2f y=%.2f w=%.2f h=%.2f of the frame"
                                                 % tuple(n["region"]) if n.get("region") else ""))
         if latest and latest["version"] != n["revision"]:
             now, why = remap(n, side)

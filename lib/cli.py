@@ -111,6 +111,57 @@ def build_parser():
         if command == "recover": p.add_argument("--abandon", action="store_true",
                                                 help="keep the document as it is now and close an interrupted transaction")
 
+    p = sub.add_parser("live", help="refresh the small preview of the edit as it is now (the review page runs this for you)")
+    p.add_argument("edit")
+    p.add_argument("--near", type=int, default=0, help="frame being watched; its shot is refreshed first")
+    p.add_argument("--words", action="store_true", help="instead, transcribe the shots that keep their sound")
+
+    p = sub.add_parser("blocks", help="ready-made overlays (lower thirds, handwriting, callouts, a graph), vetted for offline use")
+    p.add_argument("query", nargs="?", help="filter by name or description")
+    p.add_argument("--add", metavar="NAME", help="fetch one block (from a pinned, hash-checked source)")
+    p.add_argument("--out", help="new folder for --add")
+
+    p = sub.add_parser("style", help="give a plain talking cut a named look: captions, grade, camera rhythm, sounds and a title")
+    p.add_argument("edit", nargs="?", help="leave out to list the styles")
+    p.add_argument("--name", help="a style name, or your own .json")
+    p.add_argument("--title", help="words for an opening title")
+    p.add_argument("--keep", action="append", default=[], help="shot to leave as it is; repeat")
+    p.add_argument("--out", help="new edit.json (written next to the edit)")
+
+    p = sub.add_parser("upscale", help="enlarge a small clip up to 4x with Apple's on-device model (macOS 26+)")
+    p.add_argument("file")
+    p.add_argument("--out", required=True, help="new .mov (ProRes) or .mp4")
+    p.add_argument("--long-side", type=int, default=1920, help="pixels on the longer side (default 1920)")
+    p.add_argument("--in", dest="start", type=float, default=0.0, help="start this many seconds in")
+    p.add_argument("--seconds", type=float, help="length to enlarge")
+    p.add_argument("--json", action="store_true")
+
+    p = sub.add_parser("fit-music", help="shorten or loop a song on the beat so it ends with the video")
+    p.add_argument("file")
+    size = p.add_mutually_exclusive_group(required=True)
+    size.add_argument("--edit", help="fit to this edit's length")
+    size.add_argument("--seconds", type=float)
+    p.add_argument("--drop-at", help="put the song's biggest lift here: seconds, or a shot name with --edit")
+    p.add_argument("--bpm", type=float, help="when the beat isn't found")
+    p.add_argument("--anchor", type=float, help="seconds of a known downbeat")
+    p.add_argument("--preview", help="also write the result as a WAV to listen to")
+    p.add_argument("--out", help="save the report")
+
+    p = sub.add_parser("talk-edit", help="edit talking footage by its words: fillers, stutters, abandoned starts, best takes and long pauses")
+    actions = p.add_subparsers(dest="talk_action", required=True)
+    q = actions.add_parser("propose", help="list every line, what is wrong in it, which lines are takes of the same sentence, and a suggested cut")
+    q.add_argument("files", nargs="+", help="one or more recordings, in order")
+    q.add_argument("--transcript", action="append", required=True, help="studio transcribe --verbatim output; repeat, one per recording")
+    q.add_argument("--out", required=True)
+    q = actions.add_parser("build", help="write the cut as edit.json, with re-timed words and a list of what was removed")
+    q.add_argument("--plan", required=True)
+    q.add_argument("--choices", help='your decisions: {"keep":[],"drop":[],"cut":[],"leave":[]} or {"lines":[ids in a new order]}')
+    q.add_argument("--out", required=True, help="new folder")
+    q.add_argument("--size", help="WxH (default: vertical or landscape HD, from the footage)")
+    q.add_argument("--fps", type=int)
+    q.add_argument("--max-pause", type=float, default=.6, help="shorten pauses longer than this many seconds (default 0.6)")
+    q.add_argument("--punch-in", type=float, default=0, help="zoom every other piece by this much, e.g. 0.08, to soften jump cuts")
+
     p = sub.add_parser("talk-cleanup",help="acoustic quiet proposals; explicit audition/commit, guarded undo")
     p.add_argument("edit")
     p.add_argument("--out",help="new proposal JSON (never overwrites an existing file)")
@@ -168,15 +219,18 @@ def build_parser():
     p.add_argument("--platform", help="safe zones for tiktok, reels, shorts, any (or 4:5, 1:1, 16:9); "
                    "default: the edit's platform, else the profile's")
 
-    p = sub.add_parser("gfx", help="render a raea .tsx composition with alpha and print a video layer for it")
-    p.add_argument("tsx")
-    p.add_argument("--out", required=True, help="output .mov (ProRes 4444)")
+    p = sub.add_parser("gfx", help="render a HyperFrames .html, raea .tsx or Blender scene with alpha and print a video layer for it")
+    p.add_argument("tsx", metavar="composition", nargs="?", help="HyperFrames .html file or folder with index.html, a Lottie .json or .lottie, a raea .tsx, or a Blender .blend or .py")
+    p.add_argument("--setup-lottie", action="store_true", help="download the Lottie player once (5 MB)")
+    p.add_argument("--variables", help='HyperFrames: values for the page\'s declared variables, as JSON, e.g. \'{"title": "Hello"}\'')
+    p.add_argument("--engine", choices=["hyperframes", "raea", "blender", "lottie"], help="default: from the file (.html/folder, .tsx, .blend/.py)")
+    p.add_argument("--out", help="output .mov (ProRes 4444)")
     p.add_argument("--edit", help="take size and frame rate from this edit.json, and make the layer path relative to it")
     p.add_argument("--fps", type=float)
     p.add_argument("--size", help="WxH, e.g. 1080x1920")
     p.add_argument("--frames", type=int)
-    p.add_argument("--composition", help="composition id, when the file registers several")
-    p.add_argument("--online", action="store_true", help="let raea fetch (Google Fonts, remote media)")
+    p.add_argument("--composition", help="raea: composition id; HyperFrames: composition file inside the folder")
+    p.add_argument("--online", action="store_true", help="allow network fetches (Google Fonts, CDN scripts, remote media)")
 
     p = sub.add_parser("guide", help="moves for turning a person's note into a change (guides/moves.md)")
     p.add_argument("move", nargs="?", help="one move, e.g. quieter, bolder, retime, typeset, refuse")
@@ -240,18 +294,43 @@ def build_parser():
     p.add_argument("file")
     p.add_argument("--out", required=True)
 
-    p = sub.add_parser("shorts", help="search a pinned transcript and prepare an explicitly selected vertical draft")
+    p = sub.add_parser("shorts", help="find, score and snap short excerpts in a pinned transcript, and prepare a vertical draft")
     actions = p.add_subparsers(dest="shorts_action", required=True)
-    for mode in ("propose", "select"):
-        q = actions.add_parser(mode)
+    for mode, helptext in (("sentences", "sentences with measured speech edges and pauses, plus the scoring rubric"),
+                           ("score", "validate the agent's scored picks, snap cuts into pauses and rank them"),
+                           ("propose", "find a literal phrase"),
+                           ("select", "write a vertical draft edit for one candidate")):
+        q = actions.add_parser(mode, help=helptext)
         q.add_argument("file")
         q.add_argument("--transcript", required=True)
         q.add_argument("--out", required=True)
         if mode == "propose":
             q.add_argument("--query", required=True)
-        else:
+        elif mode == "score":
+            q.add_argument("--sentences", required=True, help="the shorts sentences report")
+            q.add_argument("--picks", required=True, help='JSON list of {"from","to","scores","hook_line","why"}')
+            q.add_argument("--min", type=float, default=15, help="shortest excerpt in seconds (default 15)")
+            q.add_argument("--max", type=float, default=60, help="longest excerpt in seconds (default 60)")
+        elif mode == "select":
             q.add_argument("--proposals", required=True)
             q.add_argument("--id", required=True)
+            q.add_argument("--follow", choices=["cursor", "face"], help="move the crop with the mouse (screen recordings) or the speaker's face")
+
+    p = sub.add_parser("follow", help="follow the mouse, a face or any object, and write keys that move the crop with it")
+    p.add_argument("file")
+    p.add_argument("--what", choices=["cursor", "face", "object"], required=True)
+    p.add_argument("--out", required=True, help="new JSON report; copy its `follow` (and `matte`) into a shot")
+    p.add_argument("--start", type=float, default=0, help="seconds into the source")
+    p.add_argument("--end", type=float)
+    p.add_argument("--at", type=float, help="object: the moment --point or --box refers to (default: --start)")
+    p.add_argument("--point", type=float, nargs=2, metavar=("X", "Y"), help="object: a point on it, as fractions of the upright picture")
+    p.add_argument("--box", type=float, nargs=4, metavar=("X", "Y", "W", "H"), help="object: a box around it, as fractions")
+    p.add_argument("--masks", help="object: also cut it out; a new folder for one mask per frame")
+    p.add_argument("--fps", type=float, help="object: the edit's frame rate, so masks line up (default 25, or the edit's)")
+    p.add_argument("--edit", help="with --shot: track that shot's part of the source, and also write a redact effect and a `within` shape for its other effects")
+    p.add_argument("--shot", help="shot name in --edit")
+    p.add_argument("--hide", choices=["pixelate", "blur", "solid"], default="pixelate", help="how the redact effect hides it")
+    p.add_argument("--smooth", type=float, help="seconds of easing (default 0.3 to 0.5)")
 
     p = sub.add_parser("multicam", help="measure two-camera sync and build explicit picture cuts")
     actions = p.add_subparsers(dest="multicam_action", required=True)
@@ -270,6 +349,14 @@ def build_parser():
     p=sub.add_parser("track-plane",help="track a short CFR source with five coloured planar markers")
     p.add_argument("file")
     p.add_argument("--reanchor", type=int, action="append", default=[])
+
+    p = sub.add_parser("find", help="find moments by describing them, in the picture and in what people say")
+    p.add_argument("words", nargs="?", help='what to look for, e.g. "someone laughing"')
+    p.add_argument("files", nargs="*", help="videos, a folder, or a footage.json (its transcript is searched too)")
+    p.add_argument("--top", type=int, default=8)
+    p.add_argument("--step", type=float, default=.5, help="seconds between the frames compared")
+    p.add_argument("--sheet", dest="out", help="also save a contact sheet of the matches (.jpg)")
+    p.add_argument("--setup", action="store_true", help="download the local search model once (about 410 MB)")
 
     p=sub.add_parser("search",help="rank moments in a short proxy against a local image")
     p.add_argument("search_source");p.add_argument("search_query")
@@ -328,10 +415,12 @@ def build_parser():
     p.add_argument("--probe",action="store_true",help="installed-only Apple availability/locale probe")
     p.add_argument("--install-assets",action="store_true",help="explicit Apple asset activation/download for this cached helper; requires --language")
     p.add_argument("--words",action="store_true",help="request backend word/attributed-run times")
+    p.add_argument("--names",help="comma-separated names to spell right, e.g. 'Clock In, Maya' (whisper only)")
+    p.add_argument("--verbatim",action="store_true",help="word times that also keep fillers and doubled words (for talk-edit; whisper only)")
     p.add_argument("--language", default="auto", help="e.g. en, hi (default: detect)")
 
     p = sub.add_parser("teardown", help="measure videos you admire; optionally save their numbers as a profile")
-    p.add_argument("files", nargs="+")
+    p.add_argument("files", nargs="+", help="video files, or public links to reels (links need yt-dlp)")
     p.add_argument("--out", required=True, help="folder; one subfolder per video")
     p.add_argument("--profile", help="also save a critic profile with this name, derived from all the files")
     p.add_argument("--motion", action="store_true", help="measure one marked-plane reference video")
@@ -367,10 +456,23 @@ def build_parser():
 
     p = sub.add_parser("schema", help="print the JSON Schema for edit.json (generated from the registries)")
     p.add_argument("--kind", choices=("edit", "brief", "concept", "ops"), default="edit")
+    p = sub.add_parser("assist", help="let any model edit in plain steps: one on this Mac, or a server you name")
+    p.add_argument("edit", nargs="?")
+    p.add_argument("request", nargs="?", help="what to change, in your own words; leave out to see what the model is told")
+    p.add_argument("--url", help="an OpenAI-compatible address, e.g. http://127.0.0.1:8080/v1; its key is read from CUTCTL_MODEL_KEY")
+    p.add_argument("--model", help="model name for --url, or a .gguf file to run here with llama.cpp (default: the largest in ~/.cutctl/models)")
+    p.add_argument("--json", action="store_true", help="print every step")
+    p.add_argument("--events", action="store_true", help=argparse.SUPPRESS)
+    p = sub.add_parser("bench-people", help="score an agent and model on plain editing requests, by the finished edit")
+    p.add_argument("--agent", default="claude", help="claude, gemini, local, or an OpenAI-compatible address")
+    p.add_argument("--model")
+    p.add_argument("--out", required=True)
+    p.add_argument("--only", help="comma-separated requests")
+    p.add_argument("--set", dest="which", choices=["first", "second", "whole"], default="first", help="which set of requests")
     p = sub.add_parser("mcp", help="run as an MCP server on stdio, so any agent can call studio as tools")
     p.add_argument("--full", action="store_true", help="list every tool instead of the core editing loop")
     p.add_argument("--pack", action="append", default=[], metavar="NAME",
-                   help="add a tool pack (footage, search, shorts, multicam, resolve, finish, ops, bench); repeat or comma-separate")
+                   help="add a tool pack (plain, footage, search, shorts, multicam, resolve, finish, ops, bench); plain replaces the operation tools with simple steps for small models; repeat or comma-separate")
     p = sub.add_parser("eval", help="regression check: re-render example frames and compare fingerprints")
     p.add_argument("--update", action="store_true", help="accept the current frames as the new golden set")
     p.add_argument("--frames-only", action="store_true", help="compare frame fingerprints without running the self-test")
@@ -423,9 +525,15 @@ def build_parser():
     p.add_argument("--names", help="comma-separated sounds to audition instead of the query matches")
     p.add_argument("--key", help="tune tunable sounds to this key, e.g. 'E minor'")
 
-    sub.add_parser("selftest", help="check the tools against generated videos with known answers")
+    p = sub.add_parser("selftest", help="check the tools against generated videos with known answers")
+    p.add_argument("--part", metavar="K/N", help="run only every N-th group from the K-th, to split the suite into parts")
 
     return ap
+
+
+def shorts_response(operation, *args):
+    from . import shorts
+    return shorts.response(operation, *args)
 
 
 def main(argv=None):
@@ -436,7 +544,7 @@ def main(argv=None):
         policy.namespace(a)
         policy.prepare()
     import time
-    quiet = {"demo","init","multicam","shorts","bench-horizon","bench-evidence","speech-cleanup-audition","track-plane","search","observation-index","translate-captions","verdict-evidence","translation-probe","upscale-probe","bench-apple","bench-hard","import-otio","match-grade", "mcp", "schema", "catalog", "selftest", "eval", "guide", "review", "say", "sounds", "probe", "ids", "apply", "undo", "recover", "revision", "capabilities", "proxy", "interchange", "execute", "bench", "doctor", "jobs", "prune", "flow-probe", "visual-observe", "scopes", "sound-events", "sound-events-score"}
+    quiet = {"find","upscale","live","blocks","style","fit-music","talk-edit","follow","demo","init","multicam","shorts","bench-horizon","bench-evidence","speech-cleanup-audition","track-plane","search","observation-index","translate-captions","verdict-evidence","translation-probe","upscale-probe","bench-apple","bench-hard","import-otio","match-grade", "mcp", "schema", "catalog", "selftest", "eval", "guide", "review", "say", "sounds", "probe", "ids", "apply", "undo", "recover", "revision", "capabilities", "proxy", "interchange", "execute", "bench", "doctor", "jobs", "prune", "flow-probe", "visual-observe", "scopes", "sound-events", "sound-events-score"}
     offline_handoff = a.cmd == "resolve" and a.otio_handoff
     motion_teardown = a.cmd == "teardown" and a.motion
     activity.start(None if a.cmd in quiet or offline_handoff or motion_teardown or (a.cmd == "check" and a.json) else activity.folder_for(a), a.cmd,
@@ -592,10 +700,140 @@ def _dispatch(a):
         from . import shorts
         if a.shorts_action == "propose":
             result = shorts.response(shorts.save_plan, a.file, a.transcript, a.query, a.out)
+        elif a.shorts_action == "sentences":
+            result = shorts.response(shorts.save_sentences, a.file, a.transcript, a.out)
+        elif a.shorts_action == "score":
+            result = shorts.response(shorts.save_scored, a.file, a.transcript, a.sentences, a.picks, a.out,
+                                     a.min, a.max)
         else:
-            result = shorts.response(shorts.select, a.file, a.transcript, a.proposals, a.id, a.out)
+            result = shorts.response(shorts.select, a.file, a.transcript, a.proposals, a.id, a.out, a.follow)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False))
         return int(result['status'] == 'refused')
+    elif a.cmd == "live":
+        from . import livepreview
+        if a.words:
+            from . import desk
+            got = desk.transcript(a.edit, make=True)
+            print(json.dumps({"words": len(got["words"]), **({"error": got["error"]} if got.get("error") else {})}))
+            return int(bool(got.get("error")))
+        st = livepreview.run(a.edit, a.near)
+        print(json.dumps({k: st.get(k) for k in ("state", "changed", "seconds", "problems") if st.get(k) is not None}))
+        return int(st["state"] != "ready")
+    elif a.cmd == "blocks":
+        from . import blocks
+        try:
+            if a.add:
+                if not a.out:
+                    raise ValueError("blocks: --add needs --out, a new folder")
+                print(json.dumps(blocks.add(a.add, a.out), indent=1))
+            else:
+                print(json.dumps(blocks.listing(a.query), indent=1, ensure_ascii=False))
+        except (ValueError, OSError) as exc:
+            sys.exit("studio " + str(exc))
+    elif a.cmd == "style":
+        from . import styles
+        if not a.edit:
+            print(json.dumps({n: {k: styles.load(n).get(k) for k in ("about", "best_for")} for n in styles.names()}, indent=1))
+            return 0
+        try:
+            if not a.name or not a.out:
+                raise ValueError("style: give --name and --out")
+            if os.path.exists(a.out) or os.path.dirname(os.path.abspath(a.out)) != os.path.dirname(os.path.abspath(a.edit)):
+                raise ValueError("style: --out must be a new file in the same folder as the edit")
+            with open(a.edit) as f:
+                doc = styles.apply(json.load(f), a.name, a.title, a.keep)
+            with open(a.out, "x") as f:
+                json.dump(doc, f, indent=1, ensure_ascii=False)
+                f.write("\n")
+            print(json.dumps({"edit": a.out, "style": a.name, "shots": len(doc["shots"]), "sounds": len(doc.get("audio", {}).get("sfx", []))}, indent=1))
+        except (ValueError, OSError, KeyError) as exc:
+            sys.exit("studio " + str(exc))
+    elif a.cmd == "upscale":
+        from . import upscale
+        try:
+            rep = upscale.run(a.file, a.out, a.long_side, a.start, a.seconds)
+        except ValueError as exc:
+            sys.exit("studio upscale: " + str(exc))
+        print(json.dumps(rep) if a.json else upscale.text(rep))
+    elif a.cmd == "fit-music":
+        from . import arrange
+        try:
+            seconds, drop = a.seconds, a.drop_at
+            if a.edit:
+                from . import spec
+                E = spec.load(a.edit)
+                fps, starts, total = E["canvas"]["fps"], {}, 0
+                for s in E["shots"]:
+                    starts[s["name"]] = total / fps
+                    total += s["frames"]
+                seconds = total / fps
+                drop = starts.get(drop, drop)
+            if drop is not None:
+                try:
+                    drop = float(drop)
+                except ValueError:
+                    raise ValueError("fit-music: --drop-at is seconds, or a shot name in --edit")
+            rep = arrange.plan(os.path.abspath(a.file), seconds, drop, a.bpm, a.anchor)
+        except ValueError as exc:
+            sys.exit("studio " + str(exc))
+        if a.preview:
+            from . import sound
+            import numpy as np
+            bus = np.zeros((int(seconds * sound.SR), 2), np.float32)
+            arrange.render(sound._file(a.file), bus, rep["music"]["pieces"], sound.SR)
+            sound.write_wav(a.preview, bus)
+            rep["preview"] = a.preview
+        if a.out:
+            with open(a.out, "w") as f:
+                json.dump(rep, f, indent=1)
+        print(json.dumps(rep, indent=1))
+    elif a.cmd == "talk-edit":
+        from . import talk_edit
+        if a.talk_action == "propose":
+            result = shorts_response(talk_edit.save_plan, a.files, a.transcript, a.out)
+        else:
+            try:
+                size = tuple(int(v) for v in a.size.lower().split("x")) if a.size else None
+                if size and (len(size) != 2 or min(size) < 16):
+                    raise ValueError
+            except ValueError:
+                sys.exit("studio talk-edit: --size is WxH, for example 1080x1920")
+            result = shorts_response(talk_edit.build, a.plan, a.out, a.choices, size, a.fps, a.max_pause, a.punch_in)
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+        return int(result["status"] == "refused")
+    elif a.cmd == "follow":
+        from . import follow
+        if os.path.exists(a.out):
+            sys.exit("studio follow: %s exists; choose a new path" % a.out)
+        if a.masks and os.path.isdir(a.masks) and os.listdir(a.masks):
+            sys.exit("studio follow: %s is not empty; choose a new folder" % a.masks)
+        if a.what == "object" and (a.point is None) == (a.box is None):
+            sys.exit("studio follow: --what object needs --point or --box")
+        try:
+            shot = None
+            if a.edit or a.shot:
+                from . import spec
+                if a.what != "object" or not (a.edit and a.shot):
+                    raise ValueError("follow: --edit and --shot go together, with --what object")
+                E = spec.load(a.edit)
+                shot = next((s for s in E["shots"] if s["name"] == a.shot), None)
+                if shot is None or not shot.get("source") or os.path.realpath(E["sources"][shot["source"]]) != os.path.realpath(os.path.expanduser(a.file)):
+                    raise ValueError("follow: %r must name a shot that uses this file" % a.shot)
+                a.fps = E["canvas"]["fps"]
+                if a.end is None and isinstance(shot.get("speed", 1), (int, float)):
+                    a.start = shot.get("in_s", 0)
+                    a.end = a.start + (1 if shot.get("hold") else shot["frames"] * shot.get("speed", 1)) / a.fps
+            rep = follow.plan(a.file, a.what, a.start, a.end, a.box, a.point, a.at, a.fps or 25, a.masks, smooth_s=a.smooth)
+            if shot:
+                rep["redact"] = follow.redaction(rep, shot, E["canvas"], a.file, a.hide)
+                rep["within"] = {"shape": "ellipse", "rows": rep["redact"]["track"], "feather": .03}
+        except ValueError as exc:
+            sys.exit("studio " + str(exc))
+        with open(a.out, "w") as f:
+            json.dump(rep, f, indent=1)
+            f.write("\n")
+        print(json.dumps({k: v for k, v in rep.items() if k not in ("boxes", "follow", "redact", "within")} |
+                         {"keys": len(rep["follow"]["keys"]), "file": a.out}, indent=1))
     elif a.cmd == "speech-cleanup-audition":
         from . import speech_cleanup_audition
         result = speech_cleanup_audition.response(a.file, a.out)
@@ -606,6 +844,18 @@ def _dispatch(a):
         result = planar_track.response(a.file, a.reanchor)
         print(json.dumps(result, allow_nan=False))
         return int(result['status'] != 'ok')
+    elif a.cmd == "find":
+        from . import find
+        try:
+            if a.setup:
+                result = find.setup(lambda line: sys.stderr.write(line + "\n"))
+            elif not a.words or not a.files:
+                sys.exit('studio find: say what to look for and where, e.g. cutctl find "someone laughing" footage/')
+            else:
+                result = find.run(a.words, a.files, a.top, a.step, a.out)
+        except (find.Missing, ValueError, subprocess.CalledProcessError) as exc:
+            sys.exit("studio find: " + str(exc))
+        print(json.dumps(result, indent=1))
     elif a.cmd == "search":
         from . import visual_search
         result=visual_search.response(a.search_source,a.search_query,a.model,a.stride,a.cache_embeddings)
@@ -712,11 +962,18 @@ def _dispatch(a):
         return 1 if rep["verdict"] == "FAIL" else 0
     elif a.cmd == "gfx":
         from . import gfx
+        if a.setup_lottie:
+            from . import lottie
+            print(json.dumps(lottie.setup(), indent=1))
+            return 0
+        if not a.tsx or not a.out:
+            sys.exit("studio gfx: give a composition and --out name.mov")
         try:
             size = tuple(int(x) for x in a.size.lower().split("x")) if a.size else None
         except ValueError:
             sys.exit("studio gfx: --size must be positive width and height (WxH)")
-        res = gfx.run(a.tsx, a.out, a.edit, a.fps, size, a.frames, a.composition, online=a.online)
+        res = gfx.run(a.tsx, a.out, a.edit, a.fps, size, a.frames, a.composition, online=a.online, engine=a.engine,
+                      variables=json.loads(a.variables) if a.variables else None)
         print(json.dumps(res, indent=1))
         for w_ in res["warnings"]:
             sys.stderr.write("WARN  %s\n" % w_)
@@ -833,7 +1090,7 @@ def _dispatch(a):
             rng = (int(lo), int(hi or lo))
             if not 1 <= rng[0] <= rng[1] <= len(E["shots"]):
                 sys.exit("studio: --shots must be within 1-%d" % len(E["shots"]))
-        stills = [int(v) for v in a.stills.split(",")] if a.stills else None
+        stills = [int(v) for v in a.stills.replace(",", " ").split()] if a.stills else None
         if a.ci_preview:
             if not (a.draft or stills) or a.graph or getattr(a,"workers",None) not in (None,1):
                 sys.exit("ERROR --ci-preview requires --draft or --stills, workers=1, and no --graph")
@@ -931,7 +1188,8 @@ def _dispatch(a):
             from . import apple_asr
             t=apple_asr.probe(a.language)
         elif not a.file:t={"error":"A source file is required, or use --probe"}
-        else:t = transcribe.run(a.file, a.language, words=a.words, asr=a.asr)
+        else:t = transcribe.run(a.file, a.language, words=a.words, asr="whisper" if (a.verbatim or a.names) and a.asr == "auto" else a.asr, verbatim=a.verbatim,
+                               names=[n.strip() for n in (a.names or "").split(",") if n.strip()])
         print(json.dumps(t, indent=1, ensure_ascii=False))
         return 1 if "error" in t else 0
     elif a.cmd == "teardown":
@@ -948,6 +1206,12 @@ def _dispatch(a):
         with open(os.path.join(HERE, "profiles", "hype.json")) as f:
             safe = json.load(f).get("safe_zones")
         Ts = []
+        from . import reference
+        if any(reference.is_link(f_) for f_ in a.files):
+            try:
+                a.files = [reference.fetch(f_, os.path.join(a.out, "references")) if reference.is_link(f_) else f_ for f_ in a.files]
+            except ValueError as exc:
+                sys.exit("studio " + str(exc))
         for f_ in a.files:
             sub_ = os.path.join(a.out, _re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.splitext(os.path.basename(f_))[0]))
             T = teardown.measure(f_, sub_, a.text_step, a.bpm, safe)
@@ -1027,6 +1291,46 @@ def _dispatch(a):
         from . import schema
         from . import operation_registry
         print(json.dumps(operation_registry.schema() if a.kind == "ops" else schema.build() if a.kind == "edit" else schema.planning(a.kind), indent=1))
+    elif a.cmd == "assist":
+        from . import assist, helper
+        if a.events:        # the review page's chat: the request comes in on stdin, progress goes out as JSON lines
+            say = lambda **row: print(json.dumps(row, ensure_ascii=False), flush=True)
+            try:
+                q = json.load(sys.stdin)
+                more = {"tell": lambda kind, value: say(type="step", name=value), "history": q.get("history") or ()}
+                if a.url:
+                    r = assist.run(q["edit"], q["request"], a.url, a.model or "default", os.environ.get("CUTCTL_MODEL_KEY"), q.get("context", ""), **more)
+                else:
+                    say(type="step", name="loading")
+                    with assist.Local(a.model) as here:
+                        r = assist.run(q["edit"], q["request"], here.url, here.name, None, q.get("context", ""), revive=here.start, **more)
+                say(type="result", text=r["reply"] + ("" if r["finished"] or not r["problems"] else " Still to check: " + " ".join(r["problems"][:2])))
+            except (assist.Down, ValueError, KeyError, OSError) as exc:
+                say(type="result", error=str(exc))
+            return 0
+        if not a.edit:
+            sys.exit("cutctl assist: name the edit file")
+        try:
+            if not a.request:
+                print(helper.Desk(a.edit).brief())
+                return 0
+            tell = lambda kind, value: print("  " + value.replace("_", " "), file=sys.stderr)
+            if a.url:
+                r = assist.run(a.edit, a.request, a.url, a.model or "default", os.environ.get("CUTCTL_MODEL_KEY"), tell=tell)
+            else:
+                with assist.Local(a.model) as here:
+                    r = assist.run(a.edit, a.request, here.url, here.name, tell=tell, revive=here.start)
+        except (assist.Down, ValueError, OSError) as exc:
+            sys.exit("cutctl assist: " + str(exc))
+        print(json.dumps(r, indent=1, ensure_ascii=False) if a.json else "\n".join([r["reply"]] + ["Check: " + p for p in r["problems"]]))
+        return 0 if r["finished"] else 1
+    elif a.cmd == "bench-people":
+        from . import bench_people
+        try:
+            r = bench_people.run(a.agent, a.model, a.out, a.only.split(",") if a.only else None, which=a.which)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            sys.exit("cutctl bench-people: " + str(exc))
+        print(json.dumps(r["summary"], indent=1, ensure_ascii=False))
     elif a.cmd == "mcp":
         from . import mcp
         packs = [name for item in a.pack for name in item.split(",") if name]
@@ -1107,5 +1411,12 @@ def _dispatch(a):
         print(json.dumps(spec.catalog(), indent=1))
     elif a.cmd == "selftest":
         from . import selftest
-        return selftest.run()
+        part = None
+        if a.part:
+            k, _, n = a.part.partition("/")
+            if not (k.isdigit() and n.isdigit() and 1 <= int(k) <= int(n)):
+                print("selftest: --part is K/N, such as 1/3", file=sys.stderr)
+                return 2
+            part = int(k), int(n)
+        return selftest.run(part)
     return 0

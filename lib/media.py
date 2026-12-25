@@ -13,6 +13,11 @@ import numpy as np
 HW = ["-hwaccel", "videotoolbox"] if sys.platform == "darwin" else []
 
 
+def _conform(path, scale):
+    from . import conform
+    return conform.resize(path, scale)
+
+
 def need(*tools):
     missing = [t for t in tools if not shutil.which(t)]
     if missing:
@@ -75,7 +80,7 @@ def frames(path, fps, size=(128, 128)):
     """
     w, h = size
     cmd = ["ffmpeg", "-v", "error", "-nostdin"] + HW + ["-i", path, "-an", "-sn",
-           "-vf", "fps=%s,scale=%d:%d:flags=area" % (fps, w, h),
+           "-vf", ",".join(["fps=%s" % fps] + _conform(path, "scale=%d:%d:flags=area" % (w, h))),
            "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     n = w * h * 3
@@ -107,7 +112,7 @@ def grab(path, fps, indices, size):
     w, h = size
     sel = _any_of(["eq(n,%d)" % i for i in indices])
     cmd = ["ffmpeg", "-v", "error", "-nostdin"] + HW + ["-i", path, "-an", "-sn",
-           "-vf", "fps=%s,select='%s',scale=%d:%d" % (fps, sel, w, h),
+           "-vf", ",".join(["fps=%s,select='%s'" % (fps, sel)] + _conform(path, "scale=%d:%d" % (w, h))),
            "-fps_mode", "passthrough", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
     r = subprocess.run(cmd, capture_output=True)
     raw = r.stdout

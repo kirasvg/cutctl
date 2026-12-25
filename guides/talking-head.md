@@ -111,3 +111,24 @@ References: [FFmpeg silence detection](https://ffmpeg.org/ffmpeg-filters.html#si
 [sample trimming](https://ffmpeg.org/ffmpeg-filters.html#atrim). This frame-RMS method
 is explicitly distinct from silencedetect. Existing local FFmpeg/NumPy only; no
 model, account, download or paid service.
+
+## Editing by the words (`talk-edit`)
+
+`talk-cleanup` above only shortens quiet stretches. `talk-edit` reads what was said:
+
+```sh
+cutctl transcribe take1.mov --words --verbatim --out take1.json
+cutctl talk-edit propose take1.mov --transcript take1.json --out plan.json
+# read plan.json, write choices.json, then:
+cutctl talk-edit build --plan plan.json --choices choices.json --punch-in 0.08 --out cut/
+```
+
+Pass several clips (and a transcript for each) to compare takes across files. The plan lists every line, the fillers,
+repeated words and abandoned starts in it, which lines are takes of the same sentence with a suggested best, and
+long pauses. **Nothing is cut until you choose.** Lines are kept or dropped whole, so half of one take is never joined
+to half of another, and every cut lands in silence or at the quietest point between two words. `build` writes a normal
+`edit.json`, re-timed words for captions, and `cuts.md` with everything that was removed: show that list to the person.
+
+`--verbatim` keeps the ums and repeats that Whisper normally tidies away, and works pause by pause because Whisper
+otherwise merges a repeated sentence. `--names "Asha, cutctl"` helps with spelling. Tested with synthetic English and
+Hindi round trips and two real English clips; real Hindi talking footage has not been tried.

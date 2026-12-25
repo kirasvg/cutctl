@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+- **Any model can edit.** `cutctl assist` gives a model plain editing steps instead of the edit format, puts its cuts on whole words and beats, and doesn't accept "done" while a fault can be measured. It works with a model on this Mac (llama.cpp), any OpenAI-compatible address, or any MCP client (`mcp --pack plain`). See `guides/any-model.md`.
+- The page's Chat uses the same steps, lists a local model or your own server, and sends measured faults back to the agent once after each reply.
+- The plain steps can finish a video, not only change it: `cover_speech` shows other footage while somebody talks and `polish` adds punch-ins, slow pushes and a music fade. `finish` and `check` point out footage used twice; `finish` also mentions pictures held too long and jump cuts. `audio.music` gains `fade_in_s` and `fade_out_s`.
+- `cutctl bench-people` scores agents and models on 22 plain requests, by the finished edit.
+- Green and blue screens: `chroma_key` on a shot, with soft hair and the screen's colour taken off the person.
+- `hue_curves` effect; `within` limits any effect to a shape, a tracked box or the person; `grade.temperature`; `adjust` puts one look on several shots.
+- `repair` gains `denoise`, `deflicker` and `lens`. `audio.dialogue` removes hum and levels voices.
+- `cutctl find "a red car" footage/` finds moments by description. `gfx` renders Lottie files.
+- Fixed: agents confined to a project can transcribe speech with the installed Whisper model.
+- **Review page: watch the edit as it is being made.** The new Now view plays the current edit and re-renders only what changed: a title change shows in about three seconds, the playhead stays where it was, and dimmed parts of the timeline are still catching up. A Changes tab says in plain words what the agent (or you) changed; a Words tab shows what is said, to click, search and mark; the Shot tab changes text, colours, sizes, lengths, sound levels and effects directly, with undo; a Render menu makes drafts and full renders, runs the critic and exports, with progress and Stop. Agents see your direct edits in `cutctl notes`.
+- **Review page: media, chat and speaking.** Drop clips, pictures, sound or text on the page, or link big footage where it is; clips are analysed in the background. Chat starts the Claude Code or Gemini CLI you already have, inside the project folder only, with your own sign-in: it sees the frame and shot you are on, the preview updates as it works, and each reply can be stopped or undone. Hold `M` to speak a message or note; it is written out on your machine. Everything else works with no agent.
+- `cutctl check` reports an edit without shots instead of stopping with a traceback.
+- HDR phone footage (HLG, PQ) is converted to SDR everywhere, using OpenFilm's tables (MIT).
+- New shot keys `repair` (deinterlace, crop black bars, straighten) and `follow` (moving crop); new `redact` effect; `stabilize.rotation`.
+- `cutctl follow` tracks a cursor, face or object, and can write masks for a cutout or a moving `redact`.
+- `cutctl talk-edit` proposes and builds a cut from the words: fillers, repeated words, abandoned starts, best takes, long pauses. `transcribe` gains `--verbatim` and `--names`.
+- `cutctl fit-music` ends a song with the video and can put its drop on a shot; `audio.sfx_vs_voice_db` levels effects against the voice.
+- `cutctl style` applies one of six looks; `cutctl blocks` adds one of 21 checked HyperFrames blocks; `gfx` keeps hand edits in an overrides file and renders Blender scenes.
+- `type3d` layer (flat, chrome, gold) and a `spin` transition.
+- `tempo_map` now works with footage sound, effects, layers, captions, transitions, sound effects and pulses.
+- `teardown` accepts a link (yt-dlp). `shorts` accepts rotated, HDR and 29.97 fps clips, and `--follow`.
+- `cutctl upscale` enlarges a clip with Apple's on-device model (experimental, macOS 26+).
+- Fixed: caption words no longer wobble on their baseline; `check` reports an effect's `from_frame`/`to_frame` when they aren't whole numbers.
+- `cutctl shorts sentences` and `cutctl shorts score` find shorts without a known phrase. cutctl splits the transcript into sentences, snaps them to measured speech and pauses, and prints a rubric; the agent picks whole-sentence spans and scores hook, coherence, payoff, value and emotion (1-5) with a quoted hook line. `score` refuses invented hooks, malformed scores and spans outside `--min`/`--max`, ranks the rest, and cuts inside the pauses so no word is clipped. The shortlist feeds `shorts select`, which refuses if the picks changed. MCP: `cutctl_shorts_sentences`, `cutctl_shorts_score`.
+- Transcripts prefer `ggml-large-v3-turbo-q8_0.bin` when it is in `~/.cache/whisper`. On known-script test speech (macOS voices, clean and with pink noise) it had 15-16% Hindi word errors against 40-45% for `small`; English was level apart from writing numbers as digits. It takes about the same time (2.4 s for 15 s of speech on an M3). Silero VAD stays on v5.1.2: v6.2.0 raised Hindi word errors (turbo 16% to 28%, small 40% to 64%).
+- `transcribe` no longer crashes when whisper.cpp splits a multi-byte character (Devanagari, emoji) across tokens.
+- `transcribe --words` no longer drops a word whose timing falls in the pause before it, or moves a short word's start past its end.
+- `gfx` renders HyperFrames compositions (HTML + GSAP/CSS in headless Chrome, Apache-2.0) as well as raea `.tsx`: pass an `.html` file or a folder with `index.html`. Renders are offline (pages that fetch from the network are refused unless `--online`), copy cutctl's fonts and a pinned local GSAP next to the page, run with HyperFrames telemetry and auto-installs off, and give identical frames on a re-render. Example: `examples/gfx/hf-title/`. Setup in `guides/motion-graphics.md`.
 - KEEP notes now protect their own shots instead of freezing the whole edit. Visual edits on other shots go through; timing and audio changes, undo, and edits to kept shots stay blocked, and the refusal names the note. A KEEP that can't be placed exactly still blocks everything.
 - Guarded editing (`apply`, `undo`, `revision`, `recover`, `ids`) is now stable. `STABILITY.md` lists every command's tier and says what 1.0 will promise.
 - The critic adds a `dynamics` check: peak-to-loudness ratio flags a mix limited flat, and loudness range flags quiet passages that vanish on a phone.
@@ -10,6 +38,8 @@
 - Schemas live in `schemas/`, and the self-tests in `lib/tests/` with descriptive names (`test_roll_edits.py` instead of `j2b1_selftest.py`). `cutctl selftest` still runs them all from an installed package.
 - CI runs the self-test once instead of twice, and frame fingerprints are a required check. `cutctl eval --frames-only` compares frames without the self-test.
 - `AGENTS.md` carries the five working rules.
+- OTIO interchange carries constant-speed shots (`oep.otio/0.4`, an OTIO `LinearTimeWarp`), and `cutctl execute` plays them back showing the same source frames as `render`. Retimed shots are picture only.
+- `cutctl execute` no longer fails on an edit with no audible sound: it skips loudness normalisation, which turned digital silence into NaN.
 
 ## 0.2.2
 

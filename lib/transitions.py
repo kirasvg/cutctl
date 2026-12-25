@@ -111,6 +111,35 @@ def _whip(a, b, p, T):
     return smear(np.roll(m, int(off), axis=1), blur)
 
 
+@builtin("spin")
+def _spin(a, b, p, T):
+    """The outgoing shot spins away and the incoming one spins to rest, blurred along the turn. The picture
+    repeats as a mirror past its edges, so no black corner ever shows."""
+    from . import stylize
+    turn = -1 if T.get("direction", "left") in ("left", "up") else 1
+    degrees = 100.
+    H, W = a.shape[:2]
+
+    def angle(q):       # accelerates into the cut, then settles out of it
+        return turn * math.radians(degrees) * (EASE["in_cubic"](q * 2) if q < .5 else EASE["out_cubic"](q * 2 - 1) - 1)
+    m = a if p < .5 else b
+    yy, xx = np.mgrid[:H, :W].astype(np.float32)
+    ux, uy = xx - (W - 1) / 2, yy - (H - 1) / 2
+
+    def turned(image, t, zoom=1.):
+        ca, sa = math.cos(t) / zoom, math.sin(t) / zoom
+        sx, sy = ca * ux + sa * uy + (W - 1) / 2, -sa * ux + ca * uy + (H - 1) / 2
+        sx = (W - 1) - np.abs(sx % (2 * W - 2) - (W - 1))      # reflect about both edges
+        sy = (H - 1) - np.abs(sy % (2 * H - 2) - (H - 1))
+        return stylize.bilinear(image, sx, sy)
+    # Blur along the turn: three averages of three, each a third as wide, make 27 even steps.
+    span = .34 * 4 * (p * p if p < .5 else (1 - p) ** 2)
+    if span > .01:
+        for k in (3, 9, 27):
+            m = (turned(m, -span / k) + m + turned(m, span / k)) / 3
+    return turned(m, angle(p), 1 + .18 * math.sin(math.pi * p))
+
+
 from . import reveal
 for _kind in ("luma","ink","burn","subject"):
     builtin(_kind)(reveal.apply)

@@ -87,7 +87,7 @@ class TempoTests(unittest.TestCase):
         doc = {'canvas': {'width': 64, 'height': 64, 'fps': 25}, 'profile': 'neutral',
                'bpm': 150, 'tempo_map': self.steps,
                'shots': [{'name': 'unchanged', 'beats': 1, 'background': {'color': '#000000'}}]}
-        with self.assertRaisesRegex(ValueError, 'unsupported top-level'):
+        with self.assertRaisesRegex(ValueError, 'not both'):
             spec.load('/tmp/tempo-foundation.edit.json', document=doc)
         doc.pop('tempo_map')
         edit = spec.load('/tmp/tempo-foundation.edit.json', document=doc)

@@ -8,12 +8,12 @@ from . import curves, footage, reactive
 from .ease import Ctx, EASE, VALUE_KEYS, val
 
 
-TOP = {"schema", "title", "canvas", "bpm", "tempo_map", "seed", "profile", "platform", "sources", "shots", "audio", "captions"}
+TOP = {"schema", "title", "canvas", "bpm", "tempo_map", "seed", "profile", "platform", "sources", "shots", "audio", "captions", "adjust"}
 SHOT = {"id", "transition", "name", "note", "frames", "beats", "source", "in_s", "speed", "interpolation", "flow_backend", "motion_exposure", "hold", "focus", "keep_audio",
-        "background", "fx", "layers", "post", "hook", "reverse", "flip", "mirror", "cutout", "matte",
-        "step", "stabilize", "subject", "audio_lead_s", "audio_tail_s"}
+        "background", "chroma_key", "fx", "layers", "post", "hook", "reverse", "flip", "mirror", "cutout", "matte",
+        "step", "stabilize", "repair", "follow", "subject", "audio_lead_s", "audio_tail_s"}
 INTERPOLATIONS = ("nearest", "blend", "flow")
-AUDIO = {"music", "drums", "sfx", "duck_db", "target_lufs", "chords", "fx", "key", "pump_db", "clips", "bus_fx"}
+AUDIO = {"music", "drums", "sfx", "duck_db", "target_lufs", "chords", "fx", "key", "pump_db", "clips", "bus_fx", "sfx_vs_voice_db", "dialogue"}
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -73,7 +73,7 @@ def _check_subject(s, where, err):
     if "source" not in s:
         err("%s: a subject matte needs a shot source" % where)
     pack = s.get("matte")
-    if sys.platform != "darwin" and not (isinstance(pack, dict) and pack.get("file")):
+    if sys.platform != "darwin" and not s.get("chroma_key") and not (isinstance(pack, dict) and pack.get("file")):
         err("%s: subject mattes need macOS Vision or a supplied matte sequence" % where)
 
 

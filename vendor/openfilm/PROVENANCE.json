@@ -1,0 +1,21 @@
+{
+ "project": "openfilm/openfilm",
+ "url": "https://github.com/openfilm/openfilm",
+ "commit": "dd1418a2030a773c3984c26c67f056fc882e06b0",
+ "licence": "MIT",
+ "retrieved": "2026-12-24",
+ "files": {
+  "hdr-hlg-sdr.cube": {
+   "source": "packages/openfilm/src/color/transforms/hdr-hlg-sdr.cube",
+   "sha256": "29fcba96c34db43ac6e50f59c341754d0ad6acec1a33abb2852ca2a558f83f94"
+  },
+  "hdr-pq-sdr.cube": {
+   "source": "packages/openfilm/src/color/transforms/hdr-pq-sdr.cube",
+   "sha256": "a98b4287356537e90367df089bbbd1d76f9f69a522da90fab1d8f576bf0c145b"
+  }
+ },
+ "ported": {
+  "lib/motion.py camera_move and steady_plan": "packages/openfilm/src/stabilize.mjs (moveBetween, steadyPlan), rewritten in Python"
+ },
+ "note": "Tables measured from how Chromium shows HLG and PQ (BT.2020) footage in SDR."
+}

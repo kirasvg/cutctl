@@ -32,7 +32,7 @@ class H2Tests(scratch.TestCase):
         missing={'status':'probe-only','ready':False,'reason':'supported-not-installed','person_action':'Person installs explicitly'}
         with patch.object(A,'probe',return_value=missing),patch.object(T,'_whisper',return_value=self.legacy) as whisper:
             result=T.run(self.source,'en-US',asr='auto');self.assertEqual(result['fallback_reason'],'supported-not-installed')
-            self.assertEqual(result['whisper_language'],'en');whisper.assert_called_with(self.source,'en',False)
+            self.assertEqual(result['whisper_language'],'en');whisper.assert_called_with(self.source,'en',False,False,())
             result=T.run(self.source,'en-US',asr='apple');self.assertEqual(result['person_action'],missing['person_action'])
             self.assertEqual(whisper.call_count,1)
         with patch.object(A,'probe',return_value=dict(missing,status='resource-busy')),patch.object(T,'_whisper') as whisper:

@@ -1,7 +1,18 @@
 """JSON Schema for edit.json, generated from the live registries (so it never drifts)."""
 import json
+from . import adjust, huecurves, keyer
 from . import grading, tempo_profile, qualifier, curves, busfx, captions, chain, footage, fx, layerfx, layers, picture_tracks, platforms, recipes, sdr_transform, sound, spec, strokes, transitions
 from .ease import EASE, VALUE_KEYS
+
+
+REPAIR = {"type": "object", "additionalProperties": False, "minProperties": 1, "description":
+          "fixes to the source: deinterlace, black bars, a tilted horizon, noise, flicker, lens bowing",
+          "properties": {"deinterlace": {"type": "boolean"},
+                         "crop_bars": {"oneOf": [{"const": "auto"}, {"type": "array", "minItems": 4, "maxItems": 4,
+                                                                     "items": {"type": "number", "minimum": 0, "maximum": 1}}]},
+                         "straighten": {"type": "number", "minimum": -15, "maximum": 15},
+                         "denoise": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                         "deflicker": {"type": "boolean"}, "lens": {"type": "number", "minimum": -.5, "maximum": .5}}}
 
 
 def share(document, min_bytes=400):
@@ -86,6 +97,13 @@ def _build():
             if key in params:props[key]={"type":"string"}
         for key in ("mask","map"):
             if key in params:props[key]={}
+        if name == "hue_curves":
+            point = {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2}, "minItems": 1, "maxItems": 24}
+            props.update({k: point for k in huecurves.KEYS if k != "width"}, width={"type": "number", "minimum": 5, "maximum": 120})
+        if name == "redact":
+            props["mode"] = {"enum": list(fx.REDACT_MODES)}
+            props["track"] = {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "number"}}}
+            props["color"] = {"type": "string"}
         if name == "grade_lgg":
             props["domain"]={"const":grading.DOMAIN}
             for field in grading.SPECS:props[field]=grading.parameter_schema(field)
@@ -95,7 +113,7 @@ def _build():
         if name == "grade_hsl":
             props["domain"]={"const":grading.DOMAIN};props["qualifier"]=qualifier.schema();props["mode"]={"enum":["grade","matte"]}
             for field in grading.SPECS:props[field]=grading.parameter_schema(field)
-        required=["type","domain","qualifier"] if name=="grade_hsl" else ["type","domain"] if name in ("grade_lgg","grade_curves") else ["type"]
+        required = ["type","domain","qualifier"] if name=="grade_hsl" else ["type","domain"] if name in ("grade_lgg","grade_curves") else ["type"]
         if name == sdr_transform.EFFECT:
             props.update(sdr_transform.effect_properties())
             props.pop("from_frame")
@@ -105,14 +123,22 @@ def _build():
                                 "properties": props})
     identity = {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"}
     value = {"$ref": "#/$defs/value"}
+    rows = {"type": "array", "minItems": 1, "description": "[shot frame, x, y, width, height] per row; `studio follow --shot` writes them",
+            "items": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "number"}}}
     mask_variants = []
     for kind, keys in sorted(layerfx.MASK_KEYS.items()):
         props = {k: ({"type": "string"} if k in {"file", "text", "font"} else value) for k in sorted(keys)}
         props.update(shape={"const": kind}, feather=value, invert={"type": "boolean"})
-        extra = {"rect": ["box"], "circle": ["radius"], "text": ["text"], "image": ["file"]}.get(kind, [])
+        if "rows" in props:
+            props["rows"] = rows
+        extra = {"circle": ["radius"], "text": ["text"], "image": ["file"]}.get(kind, [])
         mask_variants.append({"type": "object", "properties": props, "required": ["shape", *extra],
                               "additionalProperties": False})
     mask = {"oneOf": mask_variants}
+    # One definition, reached by every effect: apply it only inside a shape.
+    for variant in effect_variants:
+        if variant["properties"]["type"]["const"] != sdr_transform.EFFECT:
+            variant["properties"]["within"] = {"$ref": "#/$defs/within"}
     from . import planar_track
     layer_variants = []
     common = {k: {} for k in sorted(layers.COMMON)}
@@ -148,7 +174,7 @@ def _build():
                          smooth={"type": "boolean"}, closed={"type": "boolean"}, cap={"enum": ["round", "butt"]},
                          arrow={"type": "object", "additionalProperties": False, "properties": {"size": value}})
         if name == "panel":
-            props.update({"source": {"type": "string"}, "box": {"type": "array", "items": {"type": "number"},
+            props.update({"repair": REPAIR, "source": {"type": "string"}, "box": {"type": "array", "items": {"type": "number"},
                           "minItems": 4, "maxItems": 4}, "fx": {"type": "array", "items": {"oneOf": [
                               v for v in effect_variants if v["properties"]["type"]["const"] != sdr_transform.EFFECT]}}})
         if "shadow" in params:
@@ -183,6 +209,10 @@ def _build():
         "matte": {"type": "object", "additionalProperties": False, "properties": {
             "file": {"type": "string"}, "start": {"type": "integer"}, "cleanup": {"type": "boolean"},
             "source_aligned": {"type": "boolean"}}},
+        "chroma_key": {"oneOf": [{"type": "boolean"}, {"type": "object", "additionalProperties": False, "description":
+                      "green or blue screen: the person is keyed over the shot's background", "properties": {
+                          "screen": {"enum": list(keyer.SCREENS)}, "strength": {"type": "number", "minimum": 0, "maximum": 1},
+                          "spill": {"type": "number", "minimum": 0, "maximum": 1}, "region": {"$ref": "#/$defs/within"}}}]},
         "focus": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
         "keep_audio": {"type": ["boolean", "number"]},
         "audio_lead_s": {"type": "number", "minimum": 0},
@@ -199,7 +229,10 @@ def _build():
         "recipe": {"enum": sorted(recipes.RECIPES)}, "recipe_params": {"type": "object"},
         "interpolation": {"enum":list(spec.INTERPOLATIONS)}, "flow_backend":{"enum":["ffmpeg","vt"]},
         "motion_exposure":{"type":"object","additionalProperties":False,"required":["backend","shutter"],"properties":{"backend":{"const":"translation-cpu"},"shutter":{"type":"number","exclusiveMinimum":0,"maximum":1},"samples":{"enum":[3,5,7]}},"description":"Experimental centered global-translation shutter, linear BT709; constant speed 1, strict adjacent source handles."},
-        "stabilize":{"type":"object","additionalProperties":False,"properties":{"smooth":value,"crop":{"enum":["auto","none"]}}},
+        "stabilize":{"type":"object","additionalProperties":False,"properties":{"smooth":value,"crop":{"enum":["auto","none"]},"rotation":{"type":"boolean","description":"also correct the camera turning (OpenFilm's method)"}}},
+        "repair":REPAIR,
+        "follow":{"type":"object","additionalProperties":False,"required":["keys"],"description":"moves the crop to keep a subject in frame; `studio follow` writes the keys",
+                  "properties":{"keys":{"type":"array","minItems":1,"maxItems":600,"items":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}}}}},
         "hook": {"type": "object", "additionalProperties": False, "description":
                  "match-cut plan: where the eye comes in and leaves, on the thirds",
                  "properties": {"in": {}, "out": {}, "cut": {"enum": list(chain.CUTS)},
@@ -215,7 +248,10 @@ def _build():
             "map": {"type": "string"}, "source_bpm": {"type": "number"}, "source_anchor_s": {"type": "number"},
             "beats_per_bar": {"type": "integer"}, "crossfade_s": {"type": "number"},
             "silence": {"type": "array"}, "ending_hit": {"type": "object"},
-            "splices": {"type": "array", "items": splice}}}}}
+            "splices": {"type": "array", "items": splice}}},
+        "pieces": {"type": "array", "minItems": 1, "maxItems": 64, "description": "written by `studio fit-music`", "items": {
+            "type": "object", "additionalProperties": False, "required": ["at_s", "in_s", "out_s"],
+            "properties": {k: {"type": "number", "minimum": 0} for k in ("at_s", "in_s", "out_s", "fade_out_s")}}}}}
     filter_props = {"type": {"const": "filter"}, "mode": {"enum": ["lowpass", "highpass"]},
                     "shot": {"type": "string"}, "frame": {"type": "integer"}, "ease": {"enum": sorted(EASE)}}
     filter_props["id"] = identity
@@ -236,7 +272,7 @@ def _build():
                   {"if": {"required": ["schema"], "properties": {"schema": {"const": picture_tracks.SCHEMA}}},
                    "then": picture_tracks.document_schema(),
                    "else": {"required": ["shots"], "properties": {"frames": False, "tracks": False}}}],
-        "$defs": {"value": num_or_anim,"layer":{"oneOf":layer_variants}},
+        "$defs": {"value": num_or_anim, "within": {"oneOf": [mask, {"type": "array", "minItems": 1, "items": mask}]},"layer":{"oneOf":layer_variants}},
         "properties": {
             "schema": {"type": "string"}, "title": {"type": "string"},
             "canvas": {"type": "object", "properties": {"width": {"type": "integer"}, "height": {"type": "integer"},
@@ -248,6 +284,7 @@ def _build():
             "sources": {"type": "object", "additionalProperties": {"type": "string"}},
             "tracks": {"type": "array"}, "frames": {"type": "integer"},
             "shots": {"type": "array", "minItems": 1, "items": shot},
+            "adjust": adjust.schema(shot["properties"]["fx"]),
             "captions": {"type": "object", "additionalProperties": False,
                          "properties": {k: {} for k in sorted(captions.KEYS)}},
             "audio": {"type": "object", "additionalProperties": False, "properties": {
@@ -256,8 +293,12 @@ def _build():
                     "id": identity, "source": {"type": "string"}, "shot": {"type": "string"}, "frame": {"type": "integer", "minimum": 0},
                     "in_s": {"type": "number", "minimum": 0}, "dur_s": {"type": "number", "exclusiveMinimum": 0},
                     "gain_db": {"type": "number"}, "fade_s": {"type": "number", "minimum": 0}}}},
+                "dialogue": {"oneOf": [{"type": "boolean"}, {"type": "object", "additionalProperties": False, "description":
+                    "even out original speech: remove mains hum, match clips, bring quiet words up", "properties": {
+                        "hum": {"enum": ["auto", 50, 60, False]}, "match": {"type": "boolean"},
+                        "level": {"type": "number", "minimum": 0, "maximum": 1}}}]},
                 "key": {"type": "string"}, "pump_db": {"type": "number"},
-                "duck_db": {"type": "number"}, "target_lufs": {"type": "number"}, "bus_fx":busfx.schema(),
+                "duck_db": {"type": "number"}, "sfx_vs_voice_db": {"type": "number", "minimum": -30, "maximum": 6, "description": "set every effect this far below (or above) the measured voice"}, "target_lufs": {"type": "number"}, "bus_fx":busfx.schema(),
                 "sfx": {"type": "array", "items": {"type": "object", "properties": {
                     "id": identity, "type": {"enum": sorted(sound.SFX)}, "shot": {"type": "string"}, "frame": {"type": "integer"},
                     "file": {"type": "string"}, "sample": {"type": "string"},

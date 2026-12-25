@@ -45,6 +45,12 @@ def _check_panel(L, sources, n, fps, g, beat, where, err):
         err("%s: require whole frame numbers with 0 <= start < end <= shot length" % where)
     else:
         _check_footage(L, end - start, fps, g + start, beat, where, err)
+    if "repair" in L:
+        from . import conform, footage
+        conform.validate(L["repair"], where, err)
+        path = sources.get(L.get("source"), "")
+        if not path or footage.is_photo(path) or footage.is_sequence(path):
+            err("%s: repair needs a video source" % where)
     _values({"opacity": L.get("opacity")}, where, err)
 
 
@@ -62,21 +68,42 @@ def _check_layer_fx(L, where, err):
         first, end = p.get("from_frame", 0), p.get("to_frame")
         if type(first) is not int or first < 0 or (end is not None and (type(end) is not int or end <= first)):
             err("%s: layer effect needs nonnegative from_frame and a later to_frame" % where)
+        if p.get("within"):
+            err("%s: `within` works in a shot's fx and post; here, use the layer's own mask" % where)
         if kind == "lut" and not os.path.isfile(p.get("file", "")):
             err("%s: layer LUT file is missing" % where)
         grading.check(p,where,err)
         _check_stylize(p, None, where, err)
         _check_mosh(p,Ctx(0,25,0,25,None,1080,1920,1),where,err)
-        _values({k:v for k,v in p.items() if k not in {"mask","map","qualifier"}}, where, err)
+        _values({k:v for k,v in p.items() if k not in {"mask","map","qualifier"} and not (kind == "hue_curves" and k != "width")}, where, err)
 
 
 def _check_mosh(p,c,where,err):
+    if p.get("type")=="redact":
+        problem=fx.check_redact(p,c)
+        if problem:err("%s: %s" % (where,problem))
+        return
     if p.get("type")!="datamosh":return
     if p.get("mode","bloom")!="bloom":err("%s: datamosh mode must be bloom" % where)
     try:
         for key,default,lo,hi in (("block",.04,.001,.5),("amount",1,0,1)):
             if not all(_number(v,lo) and v<=hi for v in _sample_values(p.get(key,default),c)):raise ValueError(key)
     except (ValueError,KeyError,TypeError,ArithmeticError) as exc:err("%s: invalid datamosh %s" % (where,exc))
+
+
+def _check_within(e, stage, shot, c, where, err, warn):
+    """An effect limited to a shape. Shapes are timed in shot frames, like the tracker's rows."""
+    where = "%s: effect '%s' within" % (where, e["type"])
+    if e["type"] == SDR_EFFECT:
+        err("%s: a colour-space conversion must cover the whole frame" % where)
+        return
+    if stage != "post" and any(isinstance(m, dict) and m.get("shape") == "subject" for m in layerfx.masks(e["within"])):
+        err('%s: {"shape": "subject"} works in the shot\'s "post" list, not in "%s": move this effect there' % (where, stage))
+        return
+    if any(isinstance(m, dict) and "track" in m for m in layerfx.masks(e["within"])):
+        err('%s: use "rows" from `cutctl follow --shot`, not track' % where)
+        return
+    _check_mask({"type": "effect", "mask": e["within"]}, shot, c, where, err, warn)
 
 
 def _check_mask(L, shot, c, where, err, warn):
@@ -89,7 +116,7 @@ def _check_mask(L, shot, c, where, err, warn):
     for m in masks:
         shape = m.get("shape") if isinstance(m, dict) else None
         if not isinstance(shape, str) or shape not in layerfx.MASK_KEYS:
-            err("%s: mask shape must be rect, circle, text, subject or image" % where)
+            err("%s: mask shape must be rect, ellipse, circle, text, subject or image" % where)
             continue
         if set(m) - layerfx.MASK_KEYS[shape] - {"shape", "feather", "invert"}:
             err("%s: unknown %s mask keys" % (where, shape))
@@ -106,8 +133,17 @@ def _check_mask(L, shot, c, where, err, warn):
             err("%s: text mask needs text and a known font" % where)
         fields = {k: m[k] for k in ("box", "at", "radius", "feather", "fit", "size") if k in m}
         _values(fields, where, err)
-        if (shape == "rect" and "box" not in fields) or (shape == "circle" and "radius" not in fields):
-            err("%s: rect masks need box, circle masks need radius" % where)
+        rows = m.get("rows")
+        if rows is not None:
+            if (not isinstance(rows, list) or not 1 <= len(rows) <= 3000 or not all(
+                    isinstance(r, list) and len(r) == 5 and all(_number(v, -math.inf) for v in r) and min(r[3:]) >= 0 for r in rows)
+                    or any(b[0] <= a[0] for a, b in zip(rows, rows[1:]))):
+                err("%s: mask rows are [shot frame, x, y, width, height] in frame order" % where)
+            elif "box" in m:
+                err("%s: a mask takes box or rows, not both" % where)
+            continue
+        if (shape in ("rect", "ellipse") and "box" not in fields) or (shape == "circle" and "radius" not in fields):
+            err("%s: rect and ellipse masks need box, circle masks need radius" % where)
         try:
             for key, value in fields.items():
                 for item in _sample_values(value, c):

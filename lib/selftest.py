@@ -64,7 +64,8 @@ def _reading_verdict(tmp, gap):
     return checks["reading_time"]
 
 
-def run():
+def run(part=None):
+    """`part` (k, n) runs every n-th group from the k-th, so one long check can be split; the core checks run in every part."""
     media.need("ffmpeg", "ffprobe")
     scratch.prune_stale()
     code=1
@@ -74,7 +75,7 @@ def run():
         previous=tempfile.tempdir
         tempfile.tempdir=folder.name  # contain renderer/tool intermediates as well
         try:
-            code=_run(folder.name)
+            code=_run(folder.name, part) if part else _run(folder.name)
             # Group failures keep their own sibling evidence; do not retain
             # successful legacy/core media merely because another group failed.
             core_ok=False
@@ -89,7 +90,7 @@ def run():
     return code
 
 
-def _run(tmp):
+def _run(tmp, part=None):
     per_beat = int(FPS * 60 / BPM)
     on = list(range(per_beat, FPS * SECONDS, per_beat))
     rng = np.random.RandomState(7)
@@ -109,11 +110,19 @@ def _run(tmp):
         skipped.append(name)
         results.append("SKIP %s (%s)" % (name, reason))
 
-    from .tests import test_oep_protocol, test_protocol, test_bench, test_render_cache, test_agent_boundaries, test_fake_agents, test_disk, test_prune, test_prune_execution, test_scratch, test_visual_operations, test_operation_conformance, test_plain_cuts, test_roll_edits, test_slide_edits, test_speed_edits, test_speed_curves, test_grade_lgg, test_tone_curves, test_hsl_qualifier, test_shot_match, test_tempo_clock, test_tempo_cuts, test_tempo_exposure, test_tempo_words, test_tempo_drums, test_tempo_pads, test_core_image_preview, test_talk_cleanup, test_otio_import, test_compound_benchmark, test_vt_readiness, test_translation_probe, test_verdict, test_sound_events, test_speech_routing, test_scopes, test_busfx, test_colour_tags, test_foreground_masks, test_visual_advisory, test_vt_flow, test_motion_exposure, test_sparse_curves, test_grade_keyframes, test_semantic_edits, test_dissolve_edits, test_text_validation, test_agent_surface, test_keep_scope, test_dynamics
+    from .tests import test_oep_protocol, test_protocol, test_bench, test_render_cache, test_agent_boundaries, test_fake_agents, test_disk, test_prune, test_prune_execution, test_scratch, test_visual_operations, test_operation_conformance, test_plain_cuts, test_roll_edits, test_slide_edits, test_speed_edits, test_speed_curves, test_grade_lgg, test_tone_curves, test_hsl_qualifier, test_shot_match, test_tempo_clock, test_tempo_cuts, test_tempo_exposure, test_tempo_words, test_tempo_drums, test_tempo_pads, test_core_image_preview, test_talk_cleanup, test_otio_import, test_compound_benchmark, test_vt_readiness, test_translation_probe, test_verdict, test_sound_events, test_speech_routing, test_scopes, test_busfx, test_colour_tags, test_foreground_masks, test_visual_advisory, test_vt_flow, test_motion_exposure, test_sparse_curves, test_grade_keyframes, test_semantic_edits, test_dissolve_edits, test_text_validation, test_agent_surface, test_keep_scope, test_dynamics, test_retime_interchange
+    count = 0
     def grouped(name,runner,*args):
-        nonlocal group_active
-        group_active=True
-        try:return scratch.group(tmp,name,lambda directory:runner(directory,*args))
+        nonlocal group_active, count
+        count += 1
+        if part and count % part[1] != part[0] % part[1]:
+            return True
+        group_active=True;before=len(results)
+        try:
+            passed=scratch.group(tmp,name,lambda directory:runner(directory,*args))
+            if not passed and not any(r.startswith("FAIL") for r in results[before:]):
+                check(name,False,'the group failed without saying which check')
+            return passed
         finally:group_active=False
     ok_all &= grouped('test_oep_protocol',test_oep_protocol.run,check, skip)
     ok_all &= grouped('test_protocol',test_protocol.run,check)
@@ -182,9 +191,26 @@ def _run(tmp):
     ok_all &= grouped('test_agent_surface',test_agent_surface.run,check)
     ok_all &= grouped('test_keep_scope',test_keep_scope.run,check)
     ok_all &= grouped('test_dynamics',test_dynamics.run,check)
+    ok_all &= grouped('test_retime_interchange',test_retime_interchange.run,check)
     ok_all &= grouped('test_colour_tags',test_colour_tags.run,check)
     ok_all &= grouped('test_scopes',test_scopes.run,check)
     ok_all &= grouped('test_busfx',test_busfx.run,check)
+    from .tests import test_gfx_hyperframes
+    from .tests import test_shorts_scored
+    ok_all &= grouped('test_shorts_scored',test_shorts_scored.run,check)
+    ok_all &= grouped('test_gfx_hyperframes',test_gfx_hyperframes.run,check)
+    from .tests import test_arrange, test_conform, test_desk, test_follow, test_motion_design, test_reference, test_talk_edit, test_upscale, test_page_tools, test_footage_fixes, test_plain_steps
+    ok_all &= grouped('test_page_tools',test_page_tools.run,check)
+    ok_all &= grouped('test_footage_fixes',test_footage_fixes.run,check)
+    ok_all &= grouped('test_plain_steps',test_plain_steps.run,check)
+    ok_all &= grouped('test_arrange',test_arrange.run,check)
+    ok_all &= grouped('test_conform',test_conform.run,check)
+    ok_all &= grouped('test_desk',test_desk.run,check)
+    ok_all &= grouped('test_follow',test_follow.run,check)
+    ok_all &= grouped('test_motion_design',test_motion_design.run,check)
+    ok_all &= grouped('test_reference',test_reference.run,check)
+    ok_all &= grouped('test_talk_edit',test_talk_edit.run,check)
+    ok_all &= grouped('test_upscale',test_upscale.run,check)
     for label, cuts in (("on-beat", on), ("off-beat", off)):
         path = os.path.join(tmp, label + ".mp4")
         _make(path, cuts, 1)
@@ -276,13 +302,15 @@ def _run(tmp):
     ok_all &= check("agent docs: command, MCP tool, guide and count coverage", not stale_docs,
                     ", ".join(stale_docs) or "generated sections match live registries")
 
-    import json
     from pathlib import Path
     from tools import check_public_tree
     gate = check_public_tree.check(Path(__file__).resolve().parents[1])
     ok_all &= check("public release tree: privacy and size gate", not gate["hits"],
                     f"{gate['checked']} files, {gate['hits']} hits" if not gate["hits"] else str(gate["findings"]))
+    import json
     (Path(tmp)/"selftest-summary.json").write_text(json.dumps({"core_ok":not core_failed,"failed":[x for x in results if x.startswith("FAIL")]}))
     print("\n".join(results))
+    if part:
+        print("part %d of %d: the other groups were not run" % part)
     print("selftest %s: %d checks, %d skipped integration group(s) (files in %s)" % ("passed with skips" if ok_all and skipped else "passed" if ok_all else "FAILED", len(results)-len(skipped), len(skipped), tmp))
     return 0 if ok_all else 1

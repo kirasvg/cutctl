@@ -1,0 +1,67 @@
+{
+ "about": "A documentary notebook: typewriter captions on black and white, with a camera's click.",
+ "best_for": "behind the scenes, process, honesty",
+ "captions": {
+  "style": "plain",
+  "max_words": 4,
+  "font": "plex_mono",
+  "size": 0.033,
+  "color": "#ffffff",
+  "highlight": "#ffffff",
+  "stroke": 0.18,
+  "stroke_color": "#0c0c0c",
+  "case": "lower",
+  "at": [
+   0.5,
+   0.73
+  ]
+ },
+ "fx": [
+  {
+   "type": "bw",
+   "contrast": 1.12
+  }
+ ],
+ "post": [
+  {
+   "type": "film_grain",
+   "amount": 0.045
+  }
+ ],
+ "punch": [
+  0,
+  0.07,
+  [
+   0.02,
+   0.06
+  ]
+ ],
+ "sfx": {
+  "cuts": [
+   "click"
+  ],
+  "gap_s": 7
+ },
+ "sfx_vs_voice_db": -12,
+ "title": {
+  "font": "plex_mono",
+  "size": 0.038,
+  "color": "#f2f1ea",
+  "backing": "#111110",
+  "case": "lower",
+  "at": [
+   0.5,
+   0.2
+  ],
+  "seconds": 2.6,
+  "lines": 2,
+  "in": {
+   "type": "type",
+   "frames": 18
+  },
+  "out": {
+   "type": "fade",
+   "frames": 4
+  }
+ }
+}

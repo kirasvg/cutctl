@@ -15,6 +15,8 @@ def frames(L, shot, E, W, H, g0, tmp):
     count = n if moving else 1
     cfg = dict(name='clone', source=source, frames=count, in_s=L.get('in_s', 0), speed=1, hold=not moving,
                focus=shot.get('focus', [.5, .5]), fx=L.get('fx', shot.get('fx', [])))
+    if shot.get('repair') and source == shot.get('source'):
+        cfg['repair'] = shot['repair']
     pack = L.get('matte') or (shot.get('matte') if (shot.get('matte') or {}).get('source_aligned')
                               and source == shot['source'] else {}) or {}
     with tempfile.TemporaryDirectory(prefix='clone-', dir=tmp) as directory:

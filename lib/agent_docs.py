@@ -11,35 +11,36 @@ WORKFLOWS = {
     "Start": "demo init",
     "Understand footage": (
         "perceive probe sheet transcribe matte visual-observe sound-events sound-events-score "
-        "search observation-index suggest teardown palette"
+        "find search observation-index suggest teardown palette"
     ),
     "Edit": (
-        "next check ids revision apply undo recover shorts multicam track-plane talk-cleanup "
+        "next check ids revision apply undo recover shorts multicam follow track-plane talk-edit talk-cleanup "
         "import-otio proxy interchange execute schema"
     ),
     "Finish picture and sound": (
-        "plate key lut gfx overlay match-grade scopes translate-captions translation-probe "
-        "upscale-probe flow-probe speech-cleanup-audition song sounds render"
+        "plate key lut gfx blocks style overlay match-grade scopes translate-captions translation-probe "
+        "upscale-probe flow-probe speech-cleanup-audition song fit-music upscale sounds render"
     ),
-    "Review": "review critic notes say verdict-evidence",
+    "Review": "review live critic notes say verdict-evidence",
     "Hand off": "resolve",
     "Deliver": "deliver",
     "Agent runtime and tests": (
         "jobs prune doctor bench bench-apple bench-hard bench-evidence bench-horizon "
-        "capabilities guide mcp eval catalog selftest"
+        "capabilities guide mcp assist bench-people eval catalog selftest"
     ),
 }
 
 EXPERIMENTAL = set((
-    "bench-hard bench-evidence bench-horizon capabilities execute flow-probe import-otio "
-    "interchange match-grade multicam observation-index proxy prune scopes search shorts sound-events "
-    "sound-events-score speech-cleanup-audition talk-cleanup track-plane translate-captions "
+    "assist bench-people bench-hard bench-evidence bench-horizon capabilities execute flow-probe import-otio "
+    "follow interchange match-grade multicam observation-index proxy prune scopes find search shorts sound-events "
+    "sound-events-score speech-cleanup-audition talk-cleanup talk-edit track-plane translate-captions upscale "
     "verdict-evidence visual-observe"
 ).split())
 PROBE_ONLY = {"bench-apple", "probe", "translation-probe", "upscale-probe"}
 
 # Most MCP tool names correspond to their CLI spelling with underscores.
 TOOL_COMMANDS = {
+    **{name: "assist" for name in mcp.PACKS["plain"]},
     "apply_batch": "apply",
     "bench_horizon_verify": "bench-horizon",
     "job_cancel": "jobs",
@@ -52,7 +53,11 @@ TOOL_COMMANDS = {
     "operation_schema": "schema",
     "prune_execute": "prune",
     "shorts_propose": "shorts",
+    "talk_edit_build": "talk-edit",
+    "talk_edit_propose": "talk-edit",
+    "shorts_score": "shorts",
     "shorts_select": "shorts",
+    "shorts_sentences": "shorts",
 }
 
 CANDIDATE_AGENTS = "collab/research/os2-candidate/AGENTS.md"

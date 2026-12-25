@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from . import audio, media, sheets, vision
+from . import audio, conform, media, sheets, vision
 
 SR = 22050
 
@@ -63,6 +63,7 @@ def clip(path, out_dir, fps=12.0, bpm_hint=None, transcript=True, people=True, a
                                 % rec["video"]["brightness_mean"])
         if v["variable_frame_rate"]:
             rec["notes"].append("Variable frame rate: conform to a constant rate before frame-accurate work.")
+        rec["notes"] += conform.notes(path)
         sheet = os.path.join(out_dir, "sheets", _slug(path) + ".jpg")
         rec["sheet"] = sheets.from_video(path, info, sheet)
     if info["audio"]:

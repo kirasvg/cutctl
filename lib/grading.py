@@ -51,6 +51,11 @@ def validate(effect):
 
 def check(effect,where,err):
     kind=effect.get('type')
+    if kind=='hue_curves':
+        from . import huecurves
+        problem=huecurves.problem(effect)
+        if problem:err('%s: %s'%(where,problem))
+        return
     if kind not in ('grade_lgg','grade_curves','grade_hsl'):return
     try:
         if kind=='grade_hsl':

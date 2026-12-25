@@ -8,6 +8,9 @@ The score, the sound-effect library, sample packs, music edits and the mix check
 `bass` note). The mix is levelled to `target_lufs` with a soft limiter at -2.5 dBFS (true
 peak lands under -1 dBTP after AAC).
 
+`"fade_in_s"` and `"fade_out_s"` on `audio.music` fade the music at the start and end of the video, whatever its
+length: `"music": {"file": "song.wav", "fade_out_s": 1.5}`.
+
 With `tempo_map`, the bounded drum profile schedules these four patterns directly
 on the exact 48 kHz sample clock, with fixed kick/snare/hat voices and reported
 output-tail clipping. It accepts quarter-grid `from_beat`/`to_beat`, `pattern` and
@@ -355,3 +358,22 @@ This fixture measures performance against synthetic white noise. Use a
 separate listening comparison for consonant clarity, timbre and real-world
 noise. For MCP, call `cutctl_speech_cleanup_audition` with `file` and `out`.
 It does not edit the source or add cleanup to any edit automatically.
+
+## Fit a song to the edit (`fit-music`)
+
+`cutctl fit-music song.wav --edit edit.json --drop-at "title slam"` returns an `audio.music` block whose `pieces`
+play parts of the song joined on matching beats, so its real ending lands as the video ends and its biggest lift lands
+where you ask. If no clean join exists it says so and fades instead. `--preview fit.wav` writes the result to listen
+to; joins are chosen by measurement, so someone should hear them.
+
+## Effects levelled against the voice
+
+`"audio": {"sfx_vs_voice_db": -8}` measures how loud the speaker is and sets every effect that much below, so the same
+effect list works for a quiet and a loud recording. Per-cue `gain_db` still adds on top.
+
+## Dialogue at one level
+
+`"audio": {"dialogue": true}` treats each piece of original sound before the mix. It takes out mains hum (50 or 60 Hz, only
+when it is measured), brings clips recorded at different distances to one level, and lifts quiet words.
+Options: `{"hum": "auto", "match": true, "level": 0.6}`. Pieces without a voice are left alone. The render's `checks.dialogue`
+says what was done to each clip. It doesn't remove echo or a second voice.

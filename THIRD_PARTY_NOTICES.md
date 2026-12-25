@@ -7,11 +7,18 @@
 - `sounds/impact-sounds` and `sounds/ui-audio` are Kenney's "Impact Sounds" and
   "UI SFX Set" (kenney.nl), released under CC0 1.0. Each folder keeps its
   `License.txt` and a `pack.json` with the source URL.
+- `vendor/openfilm` holds OpenFilm's HLG and PQ to SDR colour tables (MIT). Its
+  `LICENSE` and `PROVENANCE.json` give the notice, source and hashes. The rotation
+  method in `lib/motion.py` is a Python rewrite from the same project.
 - Recipe sources and the origin of the editable glyph data are recorded in
   `recipes/PROVENANCE.md`.
 - Separately installed dependencies include Python, NumPy, Pillow, FFmpeg
   and ffprobe. Optional workflows can use further local libraries, SDKs,
   models or tools. Those binaries and model weights are outside this tree.
+- Downloaded only when asked for, never shipped: SigLIP 2 base (Google, Apache-2.0;
+  ONNX files by onnx-community), ONNX Runtime (MIT) and tokenizers (Apache-2.0) with
+  `find --setup`; lottie-web 5.13.0 (Airbnb, MIT) with `gfx --setup-lottie`. Models for
+  `assist` are files you choose; Qwen3.5-4B, used for the measurements, is Apache-2.0.
 - The optional raea adapter uses a separately installed FSL-1.1-ALv2 engine.
   The default transparent overlay workflow uses numbered PNGs and FFmpeg.
 

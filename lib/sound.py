@@ -195,8 +195,16 @@ def build(E, shots):
             source = _file(m["file"])
             song.splice(source, buses["score"], m["edit"], fps, E.get("bpm"), SR)
             buses["score"] *= 10 ** (m.get("gain_db", 0.0) / 20)
+        elif m.get("pieces"):
+            from . import arrange
+            arrange.render(_file(m["file"]), buses["score"], m["pieces"], SR)
+            buses["score"] *= 10 ** (m.get("gain_db", 0.0) / 20)
         else:
             _place_stereo(buses["score"], _file(m["file"], m.get("in_s", 0.0)), m.get("start_s", 0.0), m.get("gain_db", 0.0))
+        for key, part in (("fade_in_s", slice(None)), ("fade_out_s", slice(None, None, -1))):
+            f = min(int(m.get(key, 0) * SR), n)
+            if f > 0:           # only the music is on this bus so far; equal-power, so the end doesn't seem to drop early
+                buses["score"][part][:f] *= np.sin(np.linspace(0, np.pi / 2, f, dtype=np.float32))[:, None]
     from . import music
     kicks = []
     key = A.get("key") or next((c["key"] for c in A.get("chords", []) if c.get("key")), None)
@@ -253,6 +261,15 @@ def build(E, shots):
         harm = music.pump(harm, kicks, A.get("pump_db", -8.0))
     buses["score"] += harm
 
+    from . import dialogue
+    speech = [] if A.get("dialogue") else None      # original sound to even out before it is mixed
+
+    def place_original(name, seg, at, gain, fade=.012):
+        if speech is None:
+            _place_stereo(buses["location"], seg, at, gain, fade)
+        else:
+            speech.append({"name": name, "audio": seg, "at": at, "gain_db": gain, "fade": fade})
+
     starts, f0 = {}, 0
     for s in shots:
         starts[s["name"]] = f0
@@ -264,7 +281,7 @@ def build(E, shots):
             lead = min(s.get("audio_lead_s", 0), in_s, at)
             tail = min(s.get("audio_tail_s", 0), (total-f0-s["frames"])/fps)
             seg = _file(E["sources"][s["source"]], in_s-lead, s["frames"]/fps+lead+tail)
-            _place_stereo(buses["location"], seg, at-lead, gain)
+            place_original(s["name"], seg, at-lead, gain)
         f0 += s["frames"]
     for clip in A.get("clips", []):
         frame = clip.get("frame", 0) + (starts[clip["shot"]] if "shot" in clip else 0)
@@ -272,14 +289,24 @@ def build(E, shots):
         if duration <= 0:
             continue
         seg = _file(E["sources"][clip["source"]], clip.get("in_s", 0.0), duration)
-        _place_stereo(buses["location"], seg, frame / fps, clip.get("gain_db", 0.0), clip.get("fade_s", 0.012))
+        place_original("%s at %.2f s" % (clip["source"], frame / fps), seg, frame / fps, clip.get("gain_db", 0.0), clip.get("fade_s", 0.012))
+    if speech:
+        E["_dialogue"] = dialogue.treat(speech, A["dialogue"])
+        for p in speech:
+            _place_stereo(buses["location"], p["audio"], p["at"], p["gain_db"], p["fade"])
     final_hit = ((A.get("music") or {}).get("edit") or {}).get("ending_hit")
     cues = list(A.get("sfx", [])) + ([final_hit] if final_hit else [])
+    voice = heard_level(buses["location"], .9) if "sfx_vs_voice_db" in A else None
     for k, e in enumerate(cues):
         frame = e.get("frame", 0) + (starts[e["shot"]] if "shot" in e else 0)
         at = frame / float(fps)
         cue_seed = seed + k if e.get("variant") is None else seed * 7919 + 104729 * int(e["variant"])
         snd, frac, gain = cue_sound(e, cue_seed, root_hz)
+        if voice is not None:
+            # Set against this speaker: gain_db on the cue is then an offset from that level.
+            level = heard_level(snd)
+            if level is not None:
+                gain = float(np.clip(voice + A["sfx_vs_voice_db"] - level, -40, 24)) + e.get("gain_db", 0.0)
         if "file" not in e and "sample" not in e and not sfxlib.TREAT_KEYS & set(e):
             # Unprocessed synth cue: placed exactly as before.
             _place(buses["sfx"], snd, at - frac * len(snd) / float(SR), gain, e.get("pan", 0.0))
@@ -312,6 +339,27 @@ def build(E, shots):
         buses["score"] *= 10 ** (duck * amt / 20.0)
     if A.get("bus_fx"):return busfx.apply(buses,A["bus_fx"],SR)
     return buses
+
+
+def heard_level(x, quantile=1.0):
+    """How loud a sound seems, in dB: the loudest 0.1 s (or a high quantile, for a voice that comes and goes),
+    weighted towards what ears and small speakers favour. None when it is silent."""
+    mono = x if x.ndim == 1 else x.mean(1)
+    size, hop = int(.1 * SR), int(.05 * SR)
+    mono = np.pad(mono, size)       # so a sound shorter than the window is still heard whole
+    n = (len(mono) - size) // hop + 1
+    f = np.fft.rfftfreq(size, 1.0 / SR)
+    weight = (f / (f + 180)) ** 4 / (1 + (f / 11000) ** 4)
+    power = np.empty(n)
+    window = np.hanning(size)
+    for first in range(0, n, 400):
+        idx = np.arange(size)[None, :] + hop * np.arange(first, min(n, first + 400))[:, None]
+        power[first:first + 400] = (np.abs(np.fft.rfft(mono[idx] * window, axis=1)) ** 2 * weight).sum(1) / size ** 2
+    top = power.max()
+    if top < 1e-10:
+        return None
+    speaking = power[power > top * 1e-3]        # within 30 dB of the loudest moment
+    return float(10 * np.log10(np.quantile(speaking, quantile)))
 
 
 def cue_sound(e, seed, root_hz=None):

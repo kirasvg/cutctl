@@ -14,17 +14,8 @@
    },
    "then": {
     "not": {
-     "anyOf": [
-      {
-       "required": [
-        "bpm"
-       ]
-      },
-      {
-       "required": [
-        "captions"
-       ]
-      }
+     "required": [
+      "bpm"
      ]
     },
     "properties": {
@@ -40,104 +31,10 @@
      "shots": {
       "maxItems": 256,
       "items": {
-       "additionalProperties": false,
-       "properties": {
-        "id": {},
-        "layers": {
-         "type": "array",
-         "minItems": 1,
-         "maxItems": 1,
-         "items": {
-          "type": "object",
-          "required": [
-           "type",
-           "words",
-           "every",
-           "font",
-           "size",
-           "color"
-          ],
-          "additionalProperties": false,
-          "properties": {
-           "type": {
-            "const": "text"
-           },
-           "id": {
-            "type": "string"
-           },
-           "words": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 16,
-            "items": {
-             "type": "string",
-             "pattern": "^[!-~]{1,16}$"
-            }
-           },
-           "every": {
-            "type": "number",
-            "minimum": 0.25,
-            "maximum": 64
-           },
-           "font": {
-            "const": "inter"
-           },
-           "size": {
-            "type": "number",
-            "minimum": 0.032,
-            "maximum": 0.2
-           },
-           "color": {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-           },
-           "read": {
-            "const": true
-           },
-           "start": {
-            "type": "integer",
-            "minimum": 0
-           },
-           "end": {
-            "type": "integer",
-            "minimum": 1
-           },
-           "at": {
-            "type": "array",
-            "minItems": 2,
-            "maxItems": 2,
-            "items": {
-             "type": "number",
-             "minimum": 0,
-             "maximum": 1
-            }
-           }
-          }
-         }
-        },
-        "keep_audio": {
-         "const": false
-        },
-        "fx": {
-         "$ref": "#/$defs/shared_f998513270"
-        },
-        "name": {},
-        "beats": {
-         "type": "number",
-         "exclusiveMinimum": 0
-        },
-        "in_s": {},
-        "background": {},
-        "focus": {},
-        "source": {},
-        "note": {},
-        "post": {
-         "$ref": "#/$defs/shared_f998513270"
-        },
-        "frames": {
-         "type": "integer",
-         "minimum": 1
-        }
+       "not": {
+        "required": [
+         "recipe"
+        ]
        },
        "oneOf": [
         {
@@ -164,9 +61,7 @@
       }
      },
      "audio": {
-      "additionalProperties": false,
       "properties": {
-       "target_lufs": {},
        "drums": {
         "type": "array",
         "minItems": 1,
@@ -311,19 +206,6 @@
            "maximum": 1
           }
          }
-        }
-       },
-       "music": {
-        "type": "object",
-        "required": [
-         "file"
-        ],
-        "additionalProperties": false,
-        "properties": {
-         "file": {},
-         "in_s": {},
-         "start_s": {},
-         "gain_db": {}
         }
        }
       }
@@ -742,42 +624,17 @@
     }
    ]
   },
-  "layer": {
-   "$ref": "#/$defs/shared_fb1824b8db"
+  "within": {
+   "$ref": "#/$defs/shared_3d309788f4"
   },
-  "shared_70ae83d3bb": {
+  "layer": {
+   "$ref": "#/$defs/shared_73421658e0"
+  },
+  "shared_fe0eece021": {
    "items": {
     "oneOf": [
      {
-      "additionalProperties": false,
-      "properties": {
-       "amount": {
-        "$ref": "#/$defs/value"
-       },
-       "from_frame": {
-        "type": "integer"
-       },
-       "id": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
-        "type": "string"
-       },
-       "radius": {
-        "$ref": "#/$defs/value"
-       },
-       "threshold": {
-        "$ref": "#/$defs/value"
-       },
-       "to_frame": {
-        "type": "integer"
-       },
-       "type": {
-        "const": "bloom"
-       }
-      },
-      "required": [
-       "type"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/shared_3217a0107b"
      },
      {
       "additionalProperties": false,
@@ -797,6 +654,9 @@
        },
        "type": {
         "const": "blur"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -822,6 +682,9 @@
        },
        "type": {
         "const": "bw"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -847,6 +710,9 @@
        },
        "type": {
         "const": "chromatic"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -878,6 +744,9 @@
        },
        "type": {
         "const": "duotone"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -903,6 +772,9 @@
        },
        "type": {
         "const": "echo"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -931,6 +803,9 @@
        },
        "type": {
         "const": "flash"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -939,44 +814,16 @@
       "type": "object"
      },
      {
-      "additionalProperties": false,
-      "properties": {
-       "amount": {
-        "$ref": "#/$defs/value"
-       },
-       "chance": {
-        "$ref": "#/$defs/value"
-       },
-       "count": {
-        "$ref": "#/$defs/value"
-       },
-       "from_frame": {
-        "type": "integer"
-       },
-       "id": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
-        "type": "string"
-       },
-       "to_frame": {
-        "type": "integer"
-       },
-       "type": {
-        "const": "glitch"
-       }
-      },
-      "required": [
-       "type"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/shared_2ddff95fba"
      },
      {
-      "$ref": "#/$defs/shared_ca697bb114"
+      "$ref": "#/$defs/shared_a7306eacf5"
      },
      {
-      "$ref": "#/$defs/shared_78e00a911a"
+      "$ref": "#/$defs/shared_07a0e131dc"
      },
      {
-      "$ref": "#/$defs/shared_54af9da569"
+      "$ref": "#/$defs/shared_5a3827ff24"
      },
      {
       "additionalProperties": false,
@@ -996,6 +843,9 @@
        },
        "type": {
         "const": "invert"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1004,7 +854,7 @@
       "type": "object"
      },
      {
-      "$ref": "#/$defs/shared_351e64dd59"
+      "$ref": "#/$defs/shared_fc82367f45"
      },
      {
       "additionalProperties": false,
@@ -1027,6 +877,9 @@
        },
        "type": {
         "const": "lut"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1055,6 +908,9 @@
        },
        "vertical": {
         "$ref": "#/$defs/value"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1083,6 +939,9 @@
        },
        "type": {
         "const": "pixelate"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1114,6 +973,9 @@
        },
        "type": {
         "const": "posterize"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1142,6 +1004,9 @@
        },
        "vertical": {
         "$ref": "#/$defs/value"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1170,6 +1035,9 @@
        },
        "type": {
         "const": "shake"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1178,7 +1046,7 @@
       "type": "object"
      },
      {
-      "$ref": "#/$defs/shared_0235176c82"
+      "$ref": "#/$defs/shared_59fe52d508"
      },
      {
       "additionalProperties": false,
@@ -1201,6 +1069,9 @@
        },
        "type": {
         "const": "tint"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1209,69 +1080,10 @@
       "type": "object"
      },
      {
-      "additionalProperties": false,
-      "properties": {
-       "from_frame": {
-        "type": "integer"
-       },
-       "id": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
-        "type": "string"
-       },
-       "rotate": {
-        "$ref": "#/$defs/value"
-       },
-       "to_frame": {
-        "type": "integer"
-       },
-       "type": {
-        "const": "transform"
-       },
-       "x": {
-        "$ref": "#/$defs/value"
-       },
-       "y": {
-        "$ref": "#/$defs/value"
-       },
-       "zoom": {
-        "$ref": "#/$defs/value"
-       }
-      },
-      "required": [
-       "type"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/shared_dd679bb619"
      },
      {
-      "additionalProperties": false,
-      "properties": {
-       "direction": {
-        "type": "string"
-       },
-       "distance": {
-        "$ref": "#/$defs/value"
-       },
-       "frames": {
-        "$ref": "#/$defs/value"
-       },
-       "from_frame": {
-        "type": "integer"
-       },
-       "id": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
-        "type": "string"
-       },
-       "to_frame": {
-        "type": "integer"
-       },
-       "type": {
-        "const": "whip"
-       }
-      },
-      "required": [
-       "type"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/shared_74bfd13fd4"
      },
      {
       "additionalProperties": false,
@@ -1291,6 +1103,9 @@
        },
        "type": {
         "const": "zoom_blur"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -1302,21 +1117,21 @@
    },
    "type": "array"
   },
-  "shared_f3fabb6573": {
+  "shared_3d309788f4": {
    "oneOf": [
     {
-     "$ref": "#/$defs/shared_aa3280fbb0"
+     "$ref": "#/$defs/shared_ffcbc570d0"
     },
     {
      "items": {
-      "$ref": "#/$defs/shared_aa3280fbb0"
+      "$ref": "#/$defs/shared_ffcbc570d0"
      },
      "minItems": 1,
      "type": "array"
     }
    ]
   },
-  "shared_fb1824b8db": {
+  "shared_73421658e0": {
    "oneOf": [
     {
      "additionalProperties": false,
@@ -1377,7 +1192,7 @@
        "type": "string"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "highlight": {},
       "id": {
@@ -1403,7 +1218,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -1538,7 +1353,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -1563,7 +1378,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -1665,7 +1480,7 @@
       },
       "flip": {},
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -1691,7 +1506,7 @@
       },
       "in_s": {},
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "matte": {},
       "moving": {},
@@ -1805,7 +1620,7 @@
       "format": {},
       "from": {},
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -1830,7 +1645,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -1962,7 +1777,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -1994,7 +1809,7 @@
        "type": "array"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -2104,7 +1919,7 @@
        ]
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -2130,7 +1945,7 @@
       },
       "jitter": {},
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -2235,7 +2050,7 @@
       },
       "file": {},
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -2260,7 +2075,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -2366,7 +2181,7 @@
        "type": "string"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -2391,7 +2206,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -2525,7 +2340,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -2550,7 +2365,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -2654,7 +2469,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -2679,7 +2494,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "offset": {},
       "opacity": {},
@@ -2791,7 +2606,7 @@
       "focus": {},
       "frame": {},
       "fx": {
-       "$ref": "#/$defs/shared_863409fb46"
+       "$ref": "#/$defs/shared_66a053d7da"
       },
       "hold": {},
       "id": {
@@ -2819,7 +2634,7 @@
       "in_s": {},
       "interpolation": {},
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "mirror": {},
       "offset": {},
@@ -2855,6 +2670,9 @@
       },
       "prefer": {},
       "read": {},
+      "repair": {
+       "$ref": "#/$defs/shared_2a7773aed9"
+      },
       "reverse": {},
       "rotate": {},
       "scale": {},
@@ -2958,7 +2776,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "gravity": {},
       "id": {
@@ -2985,7 +2803,7 @@
       },
       "life": {},
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -3109,7 +2927,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -3134,7 +2952,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -3228,7 +3046,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -3253,7 +3071,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -3366,7 +3184,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -3397,7 +3215,7 @@
        "$ref": "#/$defs/value"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -3520,7 +3338,7 @@
       },
       "filled": {},
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -3545,7 +3363,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -3647,7 +3465,7 @@
        "type": "integer"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -3672,7 +3490,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "offset": {},
       "opacity": {},
@@ -3753,7 +3571,7 @@
        "type": "string"
       },
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -3778,7 +3596,7 @@
        "type": "object"
       },
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -3912,12 +3730,178 @@
         "screen"
        ]
       },
+      "color": {},
+      "depth": {},
+      "end": {
+       "type": "integer"
+      },
+      "fit": {},
+      "font": {
+       "description": "built-in: anton, arial, barlow, bebas, black, devanagari, devanagari_serif, didot, din, hand, impact, instrument, instrument_italic, inter, mono, mukta, plex_mono, space_grotesk",
+       "type": "string"
+      },
+      "fx": {
+       "$ref": "#/$defs/shared_fe0eece021"
+      },
+      "id": {
+       "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+       "type": "string"
+      },
+      "in": {
+       "properties": {
+        "type": {
+         "enum": [
+          "anticipate",
+          "fade",
+          "pop",
+          "scramble",
+          "slam",
+          "slide",
+          "spring",
+          "squash",
+          "type"
+         ]
+        }
+       },
+       "type": "object"
+      },
+      "mask": {
+       "$ref": "#/$defs/shared_3d309788f4"
+      },
+      "material": {},
+      "opacity": {},
+      "out": {
+       "properties": {
+        "direction": {
+         "enum": [
+          "left",
+          "right",
+          "up",
+          "down"
+         ]
+        },
+        "frames": {
+         "$ref": "#/$defs/value"
+        },
+        "to": {
+         "$ref": "#/$defs/value"
+        },
+        "type": {
+         "enum": [
+          "drop",
+          "fade",
+          "pop",
+          "shrink",
+          "slide",
+          "wipe"
+         ]
+        }
+       },
+       "type": "object"
+      },
+      "pitch": {},
+      "prefer": {},
+      "read": {},
+      "rotate": {},
+      "scale": {},
+      "shadow": {
+       "additionalProperties": false,
+       "properties": {
+        "blur": {
+         "maximum": 0.1,
+         "minimum": 0,
+         "type": "number"
+        },
+        "color": {
+         "type": "string"
+        },
+        "offset": {
+         "items": {
+          "type": "number"
+         },
+         "maxItems": 2,
+         "minItems": 2,
+         "type": "array"
+        },
+        "opacity": {
+         "maximum": 1,
+         "minimum": 0,
+         "type": "number"
+        }
+       },
+       "type": "object"
+      },
+      "side_color": {},
+      "size": {},
+      "start": {
+       "type": "integer"
+      },
+      "text": {},
+      "tracking": {},
+      "type": {
+       "const": "type3d"
+      },
+      "variation": {},
+      "yaw": {}
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    {
+     "additionalProperties": false,
+     "properties": {
+      "at": {
+       "oneOf": [
+        {
+         "$ref": "#/$defs/value"
+        },
+        {
+         "const": "auto"
+        },
+        {
+         "properties": {
+          "follow": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "follow"
+         ],
+         "type": "object"
+        },
+        {
+         "properties": {
+          "frame": {},
+          "offset": {},
+          "size": {},
+          "smooth": {},
+          "track": {}
+         },
+         "required": [
+          "track"
+         ],
+         "type": "object"
+        }
+       ]
+      },
+      "behind_subject": {
+       "type": "boolean"
+      },
+      "blend": {
+       "enum": [
+        "normal",
+        "add",
+        "screen"
+       ]
+      },
       "end": {
        "type": "integer"
       },
       "file": {},
       "fx": {
-       "$ref": "#/$defs/shared_70ae83d3bb"
+       "$ref": "#/$defs/shared_fe0eece021"
       },
       "id": {
        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
@@ -3944,7 +3928,7 @@
       "in_s": {},
       "loop": {},
       "mask": {
-       "$ref": "#/$defs/shared_f3fabb6573"
+       "$ref": "#/$defs/shared_3d309788f4"
       },
       "opacity": {},
       "out": {
@@ -3995,39 +3979,11 @@
     }
    ]
   },
-  "shared_863409fb46": {
+  "shared_e385edbfbe": {
    "items": {
     "oneOf": [
      {
-      "additionalProperties": false,
-      "properties": {
-       "amount": {
-        "$ref": "#/$defs/value"
-       },
-       "from_frame": {
-        "type": "integer"
-       },
-       "id": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
-        "type": "string"
-       },
-       "radius": {
-        "$ref": "#/$defs/value"
-       },
-       "threshold": {
-        "$ref": "#/$defs/value"
-       },
-       "to_frame": {
-        "type": "integer"
-       },
-       "type": {
-        "const": "bloom"
-       }
-      },
-      "required": [
-       "type"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/shared_3217a0107b"
      },
      {
       "additionalProperties": false,
@@ -4047,6 +4003,9 @@
        },
        "type": {
         "const": "blur"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4072,6 +4031,9 @@
        },
        "type": {
         "const": "bw"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4097,6 +4059,9 @@
        },
        "type": {
         "const": "chromatic"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4128,6 +4093,9 @@
        },
        "type": {
         "const": "datamosh"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4159,6 +4127,9 @@
        },
        "type": {
         "const": "duotone"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4184,6 +4155,9 @@
        },
        "type": {
         "const": "echo"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4212,6 +4186,9 @@
        },
        "type": {
         "const": "film_grain"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4240,6 +4217,9 @@
        },
        "type": {
         "const": "flash"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4268,6 +4248,9 @@
        },
        "type": {
         "const": "gate_weave"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4276,47 +4259,62 @@
       "type": "object"
      },
      {
+      "$ref": "#/$defs/shared_2ddff95fba"
+     },
+     {
+      "$ref": "#/$defs/shared_a7306eacf5"
+     },
+     {
+      "$ref": "#/$defs/shared_9aee501100"
+     },
+     {
+      "$ref": "#/$defs/shared_9d01382c09"
+     },
+     {
+      "$ref": "#/$defs/shared_29d4faa915"
+     },
+     {
       "additionalProperties": false,
       "properties": {
-       "amount": {
-        "$ref": "#/$defs/value"
+       "exposure_stops": {
+        "maximum": 4,
+        "minimum": -4,
+        "type": "number"
        },
-       "chance": {
-        "$ref": "#/$defs/value"
-       },
-       "count": {
-        "$ref": "#/$defs/value"
-       },
-       "from_frame": {
-        "type": "integer"
+       "gamut": {
+        "const": "clip"
        },
        "id": {
         "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
         "type": "string"
        },
-       "to_frame": {
-        "type": "integer"
+       "output_space": {
+        "const": "bt709"
+       },
+       "source_space": {
+        "enum": [
+         "srgb",
+         "display-p3"
+        ]
        },
        "type": {
-        "const": "glitch"
+        "const": "grade_sdr"
+       },
+       "working_space": {
+        "enum": [
+         "srgb",
+         "display-p3"
+        ]
        }
       },
       "required": [
-       "type"
+       "type",
+       "source_space",
+       "working_space",
+       "output_space",
+       "gamut"
       ],
       "type": "object"
-     },
-     {
-      "$ref": "#/$defs/shared_ca697bb114"
-     },
-     {
-      "$ref": "#/$defs/shared_33bf11fb6f"
-     },
-     {
-      "$ref": "#/$defs/shared_bf664a734b"
-     },
-     {
-      "$ref": "#/$defs/shared_115e5e5f5a"
      },
      {
       "additionalProperties": false,
@@ -4336,6 +4334,9 @@
        },
        "type": {
         "const": "grain"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4344,10 +4345,13 @@
       "type": "object"
      },
      {
-      "$ref": "#/$defs/shared_78e00a911a"
+      "$ref": "#/$defs/shared_07a0e131dc"
      },
      {
-      "$ref": "#/$defs/shared_54af9da569"
+      "$ref": "#/$defs/shared_5a3827ff24"
+     },
+     {
+      "$ref": "#/$defs/shared_9a509504e8"
      },
      {
       "additionalProperties": false,
@@ -4367,6 +4371,9 @@
        },
        "type": {
         "const": "invert"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4375,7 +4382,7 @@
       "type": "object"
      },
      {
-      "$ref": "#/$defs/shared_351e64dd59"
+      "$ref": "#/$defs/shared_fc82367f45"
      },
      {
       "additionalProperties": false,
@@ -4398,6 +4405,9 @@
        },
        "vignette": {
         "$ref": "#/$defs/value"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4406,35 +4416,7 @@
       "type": "object"
      },
      {
-      "additionalProperties": false,
-      "properties": {
-       "amount": {
-        "$ref": "#/$defs/value"
-       },
-       "color": {
-        "$ref": "#/$defs/value"
-       },
-       "from_frame": {
-        "type": "integer"
-       },
-       "id": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
-        "type": "string"
-       },
-       "speed": {
-        "$ref": "#/$defs/value"
-       },
-       "to_frame": {
-        "type": "integer"
-       },
-       "type": {
-        "const": "light_leak"
-       }
-      },
-      "required": [
-       "type"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/shared_b6d52a4aa5"
      },
      {
       "additionalProperties": false,
@@ -4457,6 +4439,9 @@
        },
        "type": {
         "const": "lut"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4485,6 +4470,9 @@
        },
        "vertical": {
         "$ref": "#/$defs/value"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4493,36 +4481,7 @@
       "type": "object"
      },
      {
-      "additionalProperties": false,
-      "properties": {
-       "amount": {
-        "$ref": "#/$defs/value"
-       },
-       "direction": {
-        "type": "string"
-       },
-       "from_frame": {
-        "type": "integer"
-       },
-       "id": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
-        "type": "string"
-       },
-       "mask": {},
-       "threshold": {
-        "$ref": "#/$defs/value"
-       },
-       "to_frame": {
-        "type": "integer"
-       },
-       "type": {
-        "const": "pixel_sort"
-       }
-      },
-      "required": [
-       "type"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/shared_442cd23013"
      },
      {
       "additionalProperties": false,
@@ -4545,6 +4504,9 @@
        },
        "type": {
         "const": "pixelate"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4576,12 +4538,18 @@
        },
        "type": {
         "const": "posterize"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
        "type"
       ],
       "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_62cdf4fd2c"
      },
      {
       "additionalProperties": false,
@@ -4604,6 +4572,9 @@
        },
        "vertical": {
         "$ref": "#/$defs/value"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4632,6 +4603,9 @@
        },
        "type": {
         "const": "shake"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4640,7 +4614,7 @@
       "type": "object"
      },
      {
-      "$ref": "#/$defs/shared_0235176c82"
+      "$ref": "#/$defs/shared_59fe52d508"
      },
      {
       "additionalProperties": false,
@@ -4664,6 +4638,9 @@
        },
        "type": {
         "const": "slit_scan"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4692,6 +4669,9 @@
        },
        "type": {
         "const": "tint"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4700,38 +4680,7 @@
       "type": "object"
      },
      {
-      "additionalProperties": false,
-      "properties": {
-       "from_frame": {
-        "type": "integer"
-       },
-       "id": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
-        "type": "string"
-       },
-       "rotate": {
-        "$ref": "#/$defs/value"
-       },
-       "to_frame": {
-        "type": "integer"
-       },
-       "type": {
-        "const": "transform"
-       },
-       "x": {
-        "$ref": "#/$defs/value"
-       },
-       "y": {
-        "$ref": "#/$defs/value"
-       },
-       "zoom": {
-        "$ref": "#/$defs/value"
-       }
-      },
-      "required": [
-       "type"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/shared_dd679bb619"
      },
      {
       "additionalProperties": false,
@@ -4751,6 +4700,9 @@
        },
        "type": {
         "const": "vhs"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4776,6 +4728,9 @@
        },
        "type": {
         "const": "vignette"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4784,15 +4739,12 @@
       "type": "object"
      },
      {
+      "$ref": "#/$defs/shared_74bfd13fd4"
+     },
+     {
       "additionalProperties": false,
       "properties": {
-       "direction": {
-        "type": "string"
-       },
-       "distance": {
-        "$ref": "#/$defs/value"
-       },
-       "frames": {
+       "amount": {
         "$ref": "#/$defs/value"
        },
        "from_frame": {
@@ -4806,7 +4758,76 @@
         "type": "integer"
        },
        "type": {
-        "const": "whip"
+        "const": "zoom_blur"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     }
+    ]
+   },
+   "type": "array"
+  },
+  "shared_66a053d7da": {
+   "items": {
+    "oneOf": [
+     {
+      "$ref": "#/$defs/shared_3217a0107b"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "radius": {
+        "$ref": "#/$defs/value"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "blur"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "contrast": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "bw"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4831,7 +4852,667 @@
         "type": "integer"
        },
        "type": {
+        "const": "chromatic"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "block": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "mode": {
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "datamosh"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "stops": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "duotone"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "decay": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "echo"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "size": {
+        "$ref": "#/$defs/value"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "film_grain"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "color": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "flash"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "film_fps": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "gate_weave"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_2ddff95fba"
+     },
+     {
+      "$ref": "#/$defs/shared_a7306eacf5"
+     },
+     {
+      "$ref": "#/$defs/shared_9aee501100"
+     },
+     {
+      "$ref": "#/$defs/shared_9d01382c09"
+     },
+     {
+      "$ref": "#/$defs/shared_29d4faa915"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "grain"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_07a0e131dc"
+     },
+     {
+      "$ref": "#/$defs/shared_5a3827ff24"
+     },
+     {
+      "$ref": "#/$defs/shared_9a509504e8"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "invert"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_fc82367f45"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "distortion": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "lens"
+       },
+       "vignette": {
+        "$ref": "#/$defs/value"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_b6d52a4aa5"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "file": {
+        "type": "string"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "lut"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "motion_blur"
+       },
+       "vertical": {
+        "$ref": "#/$defs/value"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_442cd23013"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "at": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "size": {
+        "$ref": "#/$defs/value"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "pixelate"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "ink": {
+        "$ref": "#/$defs/value"
+       },
+       "levels": {
+        "$ref": "#/$defs/value"
+       },
+       "mode": {
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "posterize"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_62cdf4fd2c"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "rgb_split"
+       },
+       "vertical": {
+        "$ref": "#/$defs/value"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "decay": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "shake"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_59fe52d508"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "depth": {
+        "$ref": "#/$defs/value"
+       },
+       "direction": {
+        "type": "string"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "map": {},
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "slit_scan"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "color": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "tint"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_dd679bb619"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "strength": {
+        "$ref": "#/$defs/value"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "vhs"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
+        "const": "vignette"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     {
+      "$ref": "#/$defs/shared_74bfd13fd4"
+     },
+     {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "$ref": "#/$defs/value"
+       },
+       "from_frame": {
+        "type": "integer"
+       },
+       "id": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+       },
+       "to_frame": {
+        "type": "integer"
+       },
+       "type": {
         "const": "zoom_blur"
+       },
+       "within": {
+        "$ref": "#/$defs/within"
        }
       },
       "required": [
@@ -4843,7 +5524,7 @@
    },
    "type": "array"
   },
-  "shared_bf664a734b": {
+  "shared_9d01382c09": {
    "additionalProperties": false,
    "properties": {
     "domain": {
@@ -4997,6 +5678,9 @@
     },
     "type": {
      "const": "grade_hsl"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
     }
    },
    "required": [
@@ -5006,7 +5690,7 @@
    ],
    "type": "object"
   },
-  "shared_115e5e5f5a": {
+  "shared_29d4faa915": {
    "additionalProperties": false,
    "properties": {
     "domain": {
@@ -5069,6 +5753,9 @@
     },
     "type": {
      "const": "grade_lgg"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
     }
    },
    "required": [
@@ -5502,7 +6189,196 @@
     }
    ]
   },
-  "shared_33bf11fb6f": {
+  "shared_ffcbc570d0": {
+   "oneOf": [
+    {
+     "additionalProperties": false,
+     "properties": {
+      "at": {
+       "$ref": "#/$defs/value"
+      },
+      "feather": {
+       "$ref": "#/$defs/value"
+      },
+      "frame": {
+       "$ref": "#/$defs/value"
+      },
+      "invert": {
+       "type": "boolean"
+      },
+      "offset": {
+       "$ref": "#/$defs/value"
+      },
+      "radius": {
+       "$ref": "#/$defs/value"
+      },
+      "shape": {
+       "const": "circle"
+      },
+      "size": {
+       "$ref": "#/$defs/value"
+      },
+      "smooth": {
+       "$ref": "#/$defs/value"
+      },
+      "track": {
+       "$ref": "#/$defs/value"
+      }
+     },
+     "required": [
+      "shape",
+      "radius"
+     ],
+     "type": "object"
+    },
+    {
+     "additionalProperties": false,
+     "properties": {
+      "box": {
+       "$ref": "#/$defs/value"
+      },
+      "feather": {
+       "$ref": "#/$defs/value"
+      },
+      "invert": {
+       "type": "boolean"
+      },
+      "rows": {
+       "description": "[shot frame, x, y, width, height] per row; `studio follow --shot` writes them",
+       "items": {
+        "items": {
+         "type": "number"
+        },
+        "maxItems": 5,
+        "minItems": 5,
+        "type": "array"
+       },
+       "minItems": 1,
+       "type": "array"
+      },
+      "shape": {
+       "const": "ellipse"
+      }
+     },
+     "required": [
+      "shape"
+     ],
+     "type": "object"
+    },
+    {
+     "additionalProperties": false,
+     "properties": {
+      "feather": {
+       "$ref": "#/$defs/value"
+      },
+      "file": {
+       "type": "string"
+      },
+      "invert": {
+       "type": "boolean"
+      },
+      "shape": {
+       "const": "image"
+      }
+     },
+     "required": [
+      "shape",
+      "file"
+     ],
+     "type": "object"
+    },
+    {
+     "additionalProperties": false,
+     "properties": {
+      "box": {
+       "$ref": "#/$defs/value"
+      },
+      "feather": {
+       "$ref": "#/$defs/value"
+      },
+      "invert": {
+       "type": "boolean"
+      },
+      "radius": {
+       "$ref": "#/$defs/value"
+      },
+      "rows": {
+       "description": "[shot frame, x, y, width, height] per row; `studio follow --shot` writes them",
+       "items": {
+        "items": {
+         "type": "number"
+        },
+        "maxItems": 5,
+        "minItems": 5,
+        "type": "array"
+       },
+       "minItems": 1,
+       "type": "array"
+      },
+      "shape": {
+       "const": "rect"
+      }
+     },
+     "required": [
+      "shape"
+     ],
+     "type": "object"
+    },
+    {
+     "additionalProperties": false,
+     "properties": {
+      "feather": {
+       "$ref": "#/$defs/value"
+      },
+      "invert": {
+       "type": "boolean"
+      },
+      "shape": {
+       "const": "subject"
+      }
+     },
+     "required": [
+      "shape"
+     ],
+     "type": "object"
+    },
+    {
+     "additionalProperties": false,
+     "properties": {
+      "at": {
+       "$ref": "#/$defs/value"
+      },
+      "feather": {
+       "$ref": "#/$defs/value"
+      },
+      "fit": {
+       "$ref": "#/$defs/value"
+      },
+      "font": {
+       "type": "string"
+      },
+      "invert": {
+       "type": "boolean"
+      },
+      "shape": {
+       "const": "text"
+      },
+      "size": {
+       "$ref": "#/$defs/value"
+      },
+      "text": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "shape",
+      "text"
+     ],
+     "type": "object"
+    }
+   ]
+  },
+  "shared_9aee501100": {
    "additionalProperties": false,
    "properties": {
     "blue": {
@@ -5584,6 +6460,9 @@
     },
     "type": {
      "const": "grade_curves"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
     }
    },
    "required": [
@@ -5592,150 +6471,7 @@
    ],
    "type": "object"
   },
-  "shared_aa3280fbb0": {
-   "oneOf": [
-    {
-     "additionalProperties": false,
-     "properties": {
-      "at": {
-       "$ref": "#/$defs/value"
-      },
-      "feather": {
-       "$ref": "#/$defs/value"
-      },
-      "frame": {
-       "$ref": "#/$defs/value"
-      },
-      "invert": {
-       "type": "boolean"
-      },
-      "offset": {
-       "$ref": "#/$defs/value"
-      },
-      "radius": {
-       "$ref": "#/$defs/value"
-      },
-      "shape": {
-       "const": "circle"
-      },
-      "size": {
-       "$ref": "#/$defs/value"
-      },
-      "smooth": {
-       "$ref": "#/$defs/value"
-      },
-      "track": {
-       "$ref": "#/$defs/value"
-      }
-     },
-     "required": [
-      "shape",
-      "radius"
-     ],
-     "type": "object"
-    },
-    {
-     "additionalProperties": false,
-     "properties": {
-      "feather": {
-       "$ref": "#/$defs/value"
-      },
-      "file": {
-       "type": "string"
-      },
-      "invert": {
-       "type": "boolean"
-      },
-      "shape": {
-       "const": "image"
-      }
-     },
-     "required": [
-      "shape",
-      "file"
-     ],
-     "type": "object"
-    },
-    {
-     "additionalProperties": false,
-     "properties": {
-      "box": {
-       "$ref": "#/$defs/value"
-      },
-      "feather": {
-       "$ref": "#/$defs/value"
-      },
-      "invert": {
-       "type": "boolean"
-      },
-      "radius": {
-       "$ref": "#/$defs/value"
-      },
-      "shape": {
-       "const": "rect"
-      }
-     },
-     "required": [
-      "shape",
-      "box"
-     ],
-     "type": "object"
-    },
-    {
-     "additionalProperties": false,
-     "properties": {
-      "feather": {
-       "$ref": "#/$defs/value"
-      },
-      "invert": {
-       "type": "boolean"
-      },
-      "shape": {
-       "const": "subject"
-      }
-     },
-     "required": [
-      "shape"
-     ],
-     "type": "object"
-    },
-    {
-     "additionalProperties": false,
-     "properties": {
-      "at": {
-       "$ref": "#/$defs/value"
-      },
-      "feather": {
-       "$ref": "#/$defs/value"
-      },
-      "fit": {
-       "$ref": "#/$defs/value"
-      },
-      "font": {
-       "type": "string"
-      },
-      "invert": {
-       "type": "boolean"
-      },
-      "shape": {
-       "const": "text"
-      },
-      "size": {
-       "$ref": "#/$defs/value"
-      },
-      "text": {
-       "type": "string"
-      }
-     },
-     "required": [
-      "shape",
-      "text"
-     ],
-     "type": "object"
-    }
-   ]
-  },
-  "shared_ca697bb114": {
+  "shared_a7306eacf5": {
    "additionalProperties": false,
    "properties": {
     "contrast": {
@@ -5760,6 +6496,9 @@
     "teal": {
      "$ref": "#/$defs/value"
     },
+    "temperature": {
+     "$ref": "#/$defs/value"
+    },
     "to_frame": {
      "type": "integer"
     },
@@ -5768,6 +6507,9 @@
     },
     "warm": {
      "$ref": "#/$defs/value"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
     }
    },
    "required": [
@@ -5775,7 +6517,87 @@
    ],
    "type": "object"
   },
-  "shared_54af9da569": {
+  "shared_9a509504e8": {
+   "additionalProperties": false,
+   "properties": {
+    "from_frame": {
+     "type": "integer"
+    },
+    "hue_vs_hue": {
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+     },
+     "maxItems": 24,
+     "minItems": 1,
+     "type": "array"
+    },
+    "hue_vs_lum": {
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+     },
+     "maxItems": 24,
+     "minItems": 1,
+     "type": "array"
+    },
+    "hue_vs_sat": {
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+     },
+     "maxItems": 24,
+     "minItems": 1,
+     "type": "array"
+    },
+    "id": {
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+     "type": "string"
+    },
+    "lum_vs_sat": {
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+     },
+     "maxItems": 24,
+     "minItems": 1,
+     "type": "array"
+    },
+    "sat_vs_sat": {
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+     },
+     "maxItems": 24,
+     "minItems": 1,
+     "type": "array"
+    },
+    "to_frame": {
+     "type": "integer"
+    },
+    "type": {
+     "const": "hue_curves"
+    },
+    "width": {
+     "maximum": 120,
+     "minimum": 5,
+     "type": "number"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "shared_5a3827ff24": {
    "additionalProperties": false,
    "properties": {
     "angle": {
@@ -5808,6 +6630,9 @@
     },
     "type": {
      "const": "halftone"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
     }
    },
    "required": [
@@ -5815,7 +6640,7 @@
    ],
    "type": "object"
   },
-  "shared_0235176c82": {
+  "shared_59fe52d508": {
    "additionalProperties": false,
    "properties": {
     "amount": {
@@ -5845,6 +6670,9 @@
     },
     "width": {
      "$ref": "#/$defs/value"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
     }
    },
    "required": [
@@ -5852,7 +6680,7 @@
    ],
    "type": "object"
   },
-  "shared_78e00a911a": {
+  "shared_07a0e131dc": {
    "additionalProperties": false,
    "properties": {
     "amount": {
@@ -5879,6 +6707,9 @@
     },
     "type": {
      "const": "halation"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
     }
    },
    "required": [
@@ -5886,7 +6717,7 @@
    ],
    "type": "object"
   },
-  "shared_351e64dd59": {
+  "shared_fc82367f45": {
    "additionalProperties": false,
    "properties": {
     "angle": {
@@ -5911,8 +6742,150 @@
     "type": {
      "const": "kaleidoscope"
     },
+    "within": {
+     "$ref": "#/$defs/within"
+    },
     "zoom": {
      "$ref": "#/$defs/value"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "shared_dd679bb619": {
+   "additionalProperties": false,
+   "properties": {
+    "from_frame": {
+     "type": "integer"
+    },
+    "id": {
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+     "type": "string"
+    },
+    "rotate": {
+     "$ref": "#/$defs/value"
+    },
+    "to_frame": {
+     "type": "integer"
+    },
+    "type": {
+     "const": "transform"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
+    },
+    "x": {
+     "$ref": "#/$defs/value"
+    },
+    "y": {
+     "$ref": "#/$defs/value"
+    },
+    "zoom": {
+     "$ref": "#/$defs/value"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "shared_3217a0107b": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "$ref": "#/$defs/value"
+    },
+    "from_frame": {
+     "type": "integer"
+    },
+    "id": {
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+     "type": "string"
+    },
+    "radius": {
+     "$ref": "#/$defs/value"
+    },
+    "threshold": {
+     "$ref": "#/$defs/value"
+    },
+    "to_frame": {
+     "type": "integer"
+    },
+    "type": {
+     "const": "bloom"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "shared_2ddff95fba": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "$ref": "#/$defs/value"
+    },
+    "chance": {
+     "$ref": "#/$defs/value"
+    },
+    "count": {
+     "$ref": "#/$defs/value"
+    },
+    "from_frame": {
+     "type": "integer"
+    },
+    "id": {
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+     "type": "string"
+    },
+    "to_frame": {
+     "type": "integer"
+    },
+    "type": {
+     "const": "glitch"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "shared_74bfd13fd4": {
+   "additionalProperties": false,
+   "properties": {
+    "direction": {
+     "type": "string"
+    },
+    "distance": {
+     "$ref": "#/$defs/value"
+    },
+    "frames": {
+     "$ref": "#/$defs/value"
+    },
+    "from_frame": {
+     "type": "integer"
+    },
+    "id": {
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+     "type": "string"
+    },
+    "to_frame": {
+     "type": "integer"
+    },
+    "type": {
+     "const": "whip"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
     }
    },
    "required": [
@@ -5999,75 +6972,173 @@
     "type": "object"
    }
   },
-  "shared_f998513270": {
-   "items": {
-    "additionalProperties": false,
-    "properties": {
-     "exposure": {
-      "oneOf": [
-       {
-        "maximum": 2.25,
-        "minimum": 0.25,
+  "shared_2a7773aed9": {
+   "additionalProperties": false,
+   "description": "fixes to the source: deinterlace, black bars, a tilted horizon, noise, flicker, lens bowing",
+   "minProperties": 1,
+   "properties": {
+    "crop_bars": {
+     "oneOf": [
+      {
+       "const": "auto"
+      },
+      {
+       "items": {
+        "maximum": 1,
+        "minimum": 0,
         "type": "number"
        },
-       {
-        "additionalProperties": false,
-        "properties": {
-         "base": {
-          "maximum": 2,
-          "minimum": 0.25,
-          "type": "number"
-         },
-         "decay": {
-          "maximum": 240,
-          "minimum": 1,
-          "type": "number"
-         },
-         "every": {
-          "maximum": 64,
-          "minimum": 0.25,
-          "type": "number"
-         },
-         "pulse": {
-          "maximum": 0.25,
-          "minimum": 0,
-          "type": "number"
-         }
-        },
-        "required": [
-         "base",
-         "pulse",
-         "decay",
-         "every"
-        ],
-        "type": "object"
-       }
-      ]
-     },
-     "from_frame": {
-      "minimum": 0,
-      "type": "integer"
-     },
-     "id": {
-      "type": "string"
-     },
-     "to_frame": {
-      "minimum": 1,
-      "type": "integer"
-     },
-     "type": {
-      "const": "grade"
-     }
+       "maxItems": 4,
+       "minItems": 4,
+       "type": "array"
+      }
+     ]
     },
-    "required": [
-     "type",
-     "exposure"
-    ],
-    "type": "object"
+    "deflicker": {
+     "type": "boolean"
+    },
+    "deinterlace": {
+     "type": "boolean"
+    },
+    "denoise": {
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "type": "number"
+    },
+    "lens": {
+     "maximum": 0.5,
+     "minimum": -0.5,
+     "type": "number"
+    },
+    "straighten": {
+     "maximum": 15,
+     "minimum": -15,
+     "type": "number"
+    }
    },
-   "maxItems": 1,
-   "minItems": 1,
-   "type": "array"
+   "type": "object"
+  },
+  "shared_62cdf4fd2c": {
+   "additionalProperties": false,
+   "properties": {
+    "box": {
+     "$ref": "#/$defs/value"
+    },
+    "color": {
+     "type": "string"
+    },
+    "from_frame": {
+     "type": "integer"
+    },
+    "id": {
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+     "type": "string"
+    },
+    "mode": {
+     "enum": [
+      "pixelate",
+      "blur",
+      "solid"
+     ]
+    },
+    "size": {
+     "$ref": "#/$defs/value"
+    },
+    "to_frame": {
+     "type": "integer"
+    },
+    "track": {
+     "items": {
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "type": "array"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "type": {
+     "const": "redact"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "shared_442cd23013": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "$ref": "#/$defs/value"
+    },
+    "direction": {
+     "type": "string"
+    },
+    "from_frame": {
+     "type": "integer"
+    },
+    "id": {
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+     "type": "string"
+    },
+    "mask": {},
+    "threshold": {
+     "$ref": "#/$defs/value"
+    },
+    "to_frame": {
+     "type": "integer"
+    },
+    "type": {
+     "const": "pixel_sort"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "shared_b6d52a4aa5": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "$ref": "#/$defs/value"
+    },
+    "color": {
+     "$ref": "#/$defs/value"
+    },
+    "from_frame": {
+     "type": "integer"
+    },
+    "id": {
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+     "type": "string"
+    },
+    "speed": {
+     "$ref": "#/$defs/value"
+    },
+    "to_frame": {
+     "type": "integer"
+    },
+    "type": {
+     "const": "light_leak"
+    },
+    "within": {
+     "$ref": "#/$defs/within"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
   }
  },
  "properties": {
@@ -6288,6 +7359,40 @@
        }
       }
      },
+     "chroma_key": {
+      "oneOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "green or blue screen: the person is keyed over the shot's background",
+        "properties": {
+         "screen": {
+          "enum": [
+           "auto",
+           "green",
+           "blue"
+          ]
+         },
+         "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "spill": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "region": {
+          "$ref": "#/$defs/within"
+         }
+        }
+       }
+      ]
+     },
      "focus": {
       "type": "array",
       "items": {
@@ -6314,903 +7419,15 @@
       "type": "object"
      },
      "fx": {
-      "type": "array",
-      "items": {
-       "oneOf": [
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "bloom"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "radius": {
-           "$ref": "#/$defs/value"
-          },
-          "threshold": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "blur"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "radius": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "bw"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "contrast": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "chromatic"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "datamosh"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "block": {
-           "$ref": "#/$defs/value"
-          },
-          "mode": {
-           "type": "string"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "duotone"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "stops": {
-           "type": "array",
-           "items": {
-            "type": "string"
-           }
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "echo"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "decay": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "film_grain"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "size": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "flash"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "color": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "gate_weave"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "film_fps": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "glitch"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "chance": {
-           "$ref": "#/$defs/value"
-          },
-          "count": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "$ref": "#/$defs/shared_ca697bb114"
-        },
-        {
-         "$ref": "#/$defs/shared_33bf11fb6f"
-        },
-        {
-         "$ref": "#/$defs/shared_bf664a734b"
-        },
-        {
-         "$ref": "#/$defs/shared_115e5e5f5a"
-        },
-        {
-         "type": "object",
-         "required": [
-          "type",
-          "source_space",
-          "working_space",
-          "output_space",
-          "gamut"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "grade_sdr"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "exposure_stops": {
-           "type": "number",
-           "minimum": -4,
-           "maximum": 4
-          },
-          "gamut": {
-           "const": "clip"
-          },
-          "output_space": {
-           "const": "bt709"
-          },
-          "source_space": {
-           "enum": [
-            "srgb",
-            "display-p3"
-           ]
-          },
-          "working_space": {
-           "enum": [
-            "srgb",
-            "display-p3"
-           ]
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "grain"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "$ref": "#/$defs/shared_78e00a911a"
-        },
-        {
-         "$ref": "#/$defs/shared_54af9da569"
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "invert"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "$ref": "#/$defs/shared_351e64dd59"
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "lens"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "distortion": {
-           "$ref": "#/$defs/value"
-          },
-          "vignette": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "light_leak"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "color": {
-           "$ref": "#/$defs/value"
-          },
-          "speed": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "lut"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "file": {
-           "type": "string"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "motion_blur"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "vertical": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "pixel_sort"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "direction": {
-           "type": "string"
-          },
-          "mask": {},
-          "threshold": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "pixelate"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "at": {
-           "$ref": "#/$defs/value"
-          },
-          "size": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "posterize"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "ink": {
-           "$ref": "#/$defs/value"
-          },
-          "levels": {
-           "$ref": "#/$defs/value"
-          },
-          "mode": {
-           "type": "string"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "rgb_split"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "vertical": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "shake"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "decay": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "$ref": "#/$defs/shared_0235176c82"
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "slit_scan"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "depth": {
-           "$ref": "#/$defs/value"
-          },
-          "direction": {
-           "type": "string"
-          },
-          "map": {},
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "tint"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "color": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "transform"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "rotate": {
-           "$ref": "#/$defs/value"
-          },
-          "x": {
-           "$ref": "#/$defs/value"
-          },
-          "y": {
-           "$ref": "#/$defs/value"
-          },
-          "zoom": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "vhs"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "strength": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "vignette"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "whip"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "direction": {
-           "type": "string"
-          },
-          "distance": {
-           "$ref": "#/$defs/value"
-          },
-          "frames": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        },
-        {
-         "type": "object",
-         "required": [
-          "type"
-         ],
-         "additionalProperties": false,
-         "properties": {
-          "type": {
-           "const": "zoom_blur"
-          },
-          "id": {
-           "type": "string",
-           "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
-          },
-          "amount": {
-           "$ref": "#/$defs/value"
-          },
-          "from_frame": {
-           "type": "integer"
-          },
-          "to_frame": {
-           "type": "integer"
-          }
-         }
-        }
-       ]
-      }
+      "$ref": "#/$defs/shared_e385edbfbe"
      },
      "post": {
-      "$ref": "#/$defs/shared_863409fb46"
+      "$ref": "#/$defs/shared_66a053d7da"
      },
      "layers": {
       "type": "array",
       "items": {
-       "$ref": "#/$defs/shared_fb1824b8db"
+       "$ref": "#/$defs/shared_73421658e0"
       }
      },
      "transition": {
@@ -7231,6 +7448,7 @@
          "morph",
          "mosh",
          "push",
+         "spin",
          "subject",
          "whip",
          "wipe",
@@ -7361,6 +7579,36 @@
          "auto",
          "none"
         ]
+       },
+       "rotation": {
+        "type": "boolean",
+        "description": "also correct the camera turning (OpenFilm's method)"
+       }
+      }
+     },
+     "repair": {
+      "$ref": "#/$defs/shared_2a7773aed9"
+     },
+     "follow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "keys"
+      ],
+      "description": "moves the crop to keep a subject in frame; `studio follow` writes the keys",
+      "properties": {
+       "keys": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 600,
+        "items": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 3,
+         "items": {
+          "type": "number"
+         }
+        }
        }
       }
      },
@@ -7432,6 +7680,55 @@
       }
      },
      "step": {}
+    }
+   }
+  },
+  "adjust": {
+   "type": "array",
+   "description": "effects shared by several shots, after each shot's own",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "shots": {
+      "oneOf": [
+       {
+        "const": "all"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 1
+       }
+      ]
+     },
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     },
+     "except": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "fx": {
+      "$ref": "#/$defs/shared_e385edbfbe"
+     },
+     "post": {
+      "$ref": "#/$defs/shared_e385edbfbe"
+     },
+     "note": {
+      "type": "string"
+     },
+     "off": {
+      "type": "boolean",
+      "description": "keep the entry but don't use it"
+     }
     }
    }
   },
@@ -7520,6 +7817,39 @@
             "minimum": 0
            }
           }
+         }
+        }
+       }
+      },
+      "pieces": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 64,
+       "description": "written by `studio fit-music`",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "at_s",
+         "in_s",
+         "out_s"
+        ],
+        "properties": {
+         "at_s": {
+          "type": "number",
+          "minimum": 0
+         },
+         "in_s": {
+          "type": "number",
+          "minimum": 0
+         },
+         "out_s": {
+          "type": "number",
+          "minimum": 0
+         },
+         "fade_out_s": {
+          "type": "number",
+          "minimum": 0
          }
         }
        }
@@ -7658,6 +7988,36 @@
       }
      }
     },
+    "dialogue": {
+     "oneOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "description": "even out original speech: remove mains hum, match clips, bring quiet words up",
+       "properties": {
+        "hum": {
+         "enum": [
+          "auto",
+          50,
+          60,
+          false
+         ]
+        },
+        "match": {
+         "type": "boolean"
+        },
+        "level": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        }
+       }
+      }
+     ]
+    },
     "key": {
      "type": "string"
     },
@@ -7666,6 +8026,12 @@
     },
     "duck_db": {
      "type": "number"
+    },
+    "sfx_vs_voice_db": {
+     "type": "number",
+     "minimum": -30,
+     "maximum": 6,
+     "description": "set every effect this far below (or above) the measured voice"
     },
     "target_lufs": {
      "type": "number"

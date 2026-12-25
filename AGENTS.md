@@ -44,7 +44,7 @@ drafts use `cutctl shorts`, and for two-camera sync and cuts use `cutctl multica
 Run `python3 -m lib.agent_docs --write` in the checkout to refresh this map.
 
 <!-- BEGIN GENERATED: command-and-tool-map -->
-cutctl has **67 top-level CLI commands** and **58 primary MCP tools** (**57** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
+cutctl has **77 top-level CLI commands** and **85 primary MCP tools** (**84** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
 
 Status describes the command's primary use. See its guide or `--help` for profile-specific limits.
 
@@ -60,6 +60,7 @@ Status describes the command's primary use. See its guide or `--help` for profil
 | Understand footage | `visual-observe` | experimental | bounded advisory aesthetics/feature-print observations; no quality verdict | `cutctl_visual_observe` |
 | Understand footage | `sound-events` | experimental | bounded local SoundAnalysis candidate windows; no downloads | `cutctl_sound_events` |
 | Understand footage | `sound-events-score` | experimental | score reviewed temporal labels; no native analysis | `cutctl_sound_events_score` |
+| Understand footage | `find` | experimental | find moments by describing them, in the picture and in what people say | `cutctl_find` |
 | Understand footage | `search` | experimental | rank moments in a short proxy against a local image | `cutctl_search` |
 | Understand footage | `observation-index` | experimental | build or query a private source-bound observation index | `cutctl_observation_query` |
 | Understand footage | `suggest` | stable | cut-on-action points and match cuts between clips | `cutctl_suggest` |
@@ -72,9 +73,11 @@ Status describes the command's primary use. See its guide or `--help` for profil
 | Edit | `apply` | stable | experimental guarded OEP apply | `cutctl_apply`, `cutctl_apply_batch` |
 | Edit | `undo` | stable | experimental guarded OEP undo | `cutctl_undo` |
 | Edit | `recover` | stable | experimental guarded OEP recover | `cutctl_recover` |
-| Edit | `shorts` | experimental | search a pinned transcript and prepare an explicitly selected vertical draft | `cutctl_shorts_propose`, `cutctl_shorts_select` |
+| Edit | `shorts` | experimental | find, score and snap short excerpts in a pinned transcript, and prepare a vertical draft | `cutctl_shorts_propose`, `cutctl_shorts_score`, `cutctl_shorts_select`, `cutctl_shorts_sentences` |
 | Edit | `multicam` | experimental | measure two-camera sync and build explicit picture cuts | `cutctl_multicam_cut`, `cutctl_multicam_sync` |
+| Edit | `follow` | experimental | follow the mouse, a face or any object, and write keys that move the crop with it | `cutctl_follow` |
 | Edit | `track-plane` | experimental | track a short CFR source with five coloured planar markers | `cutctl_track_plane` |
+| Edit | `talk-edit` | experimental | edit talking footage by its words: fillers, stutters, abandoned starts, best takes and long pauses | `cutctl_talk_edit_build`, `cutctl_talk_edit_propose` |
 | Edit | `talk-cleanup` | experimental | acoustic quiet proposals; explicit audition/commit, guarded undo | `cutctl_talk_cleanup` |
 | Edit | `import-otio` | experimental | strict flat cut/PCM timeline-offset OTIO import into a new bundle | `cutctl_import_otio` |
 | Edit | `proxy` | experimental | explicit full-FOV preview proxy; originals for finals/eval | `cutctl_proxy` |
@@ -84,7 +87,9 @@ Status describes the command's primary use. See its guide or `--help` for profil
 | Finish picture and sound | `plate` | stable | recover an observed still-camera background and report holes | `cutctl_plate` |
 | Finish picture and sound | `key` | stable | musical key of a song or video soundtrack | `cutctl_key` |
 | Finish picture and sound | `lut` | stable | bake a shot's colour effects into a .cube LUT (for Resolve or any grader) | — |
-| Finish picture and sound | `gfx` | stable | render a raea .tsx composition with alpha and print a video layer for it | `cutctl_gfx` |
+| Finish picture and sound | `gfx` | stable | render a HyperFrames .html, raea .tsx or Blender scene with alpha and print a video layer for it | `cutctl_gfx` |
+| Finish picture and sound | `blocks` | stable | ready-made overlays (lower thirds, handwriting, callouts, a graph), vetted for offline use | `cutctl_blocks` |
+| Finish picture and sound | `style` | stable | give a plain talking cut a named look: captions, grade, camera rhythm, sounds and a title | `cutctl_style` |
 | Finish picture and sound | `overlay` | stable | pack RGBA PNG frames into a ProRes 4444 overlay | — |
 | Finish picture and sound | `match-grade` | experimental | pinned RGB PNG shot-match proposal; never applies an edit | `cutctl_match_grade` |
 | Finish picture and sound | `scopes` | experimental | sampled BT.709 SDR signal scopes; neutral observations | `cutctl_scopes` |
@@ -94,9 +99,12 @@ Status describes the command's primary use. See its guide or `--help` for profil
 | Finish picture and sound | `flow-probe` | experimental | read-only VT FRC configuration probe; no processing | `cutctl_flow_probe` |
 | Finish picture and sound | `speech-cleanup-audition` | experimental | prepare a matched blind audition of production denoise | `cutctl_speech_cleanup_audition` |
 | Finish picture and sound | `song` | stable | measure song downbeats, sections, builds and drops locally | `cutctl_song` |
+| Finish picture and sound | `fit-music` | stable | shorten or loop a song on the beat so it ends with the video | `cutctl_fit_music` |
+| Finish picture and sound | `upscale` | experimental | enlarge a small clip up to 4x with Apple's on-device model (macOS 26+) | `cutctl_upscale` |
 | Finish picture and sound | `sounds` | stable | browse the sound library (synthesised and sample packs); audition sounds | `cutctl_sounds` |
 | Finish picture and sound | `render` | stable | render an edit.json to video with sound | `cutctl_render` |
 | Review | `review` | stable | open the editor-style review page: watch agents work, leave notes on frames | — |
+| Review | `live` | stable | refresh the small preview of the edit as it is now (the review page runs this for you) | — |
 | Review | `critic` | stable | measure a rendered export against a profile | `cutctl_critic` |
 | Review | `notes` | stable | read and resolve review notes left on an edit | `cutctl_notes` |
 | Review | `say` | stable | tell the person watching the review page what you are doing | `cutctl_say` |
@@ -114,10 +122,31 @@ Status describes the command's primary use. See its guide or `--help` for profil
 | Agent runtime and tests | `capabilities` | experimental | experimental operation support, distinct from runtime health | `cutctl_capabilities` |
 | Agent runtime and tests | `guide` | stable | moves for turning a person's note into a change (guides/moves.md) | `cutctl_guide` |
 | Agent runtime and tests | `mcp` | stable | run as an MCP server on stdio, so any agent can call studio as tools | — |
+| Agent runtime and tests | `assist` | experimental | let any model edit in plain steps: one on this Mac, or a server you name | `cutctl_add_captions`, `cutctl_add_shot`, `cutctl_add_speech`, `cutctl_add_text`, `cutctl_change_shot`, `cutctl_change_text`, `cutctl_cover_speech`, `cutctl_cut_to_beat`, `cutctl_find_moment`, `cutctl_finish`, `cutctl_open_edit`, `cutctl_polish`, `cutctl_remove_shot`, `cutctl_replace_background`, `cutctl_set_look`, `cutctl_set_music`, `cutctl_undo_change` |
+| Agent runtime and tests | `bench-people` | experimental | score an agent and model on plain editing requests, by the finished edit | — |
 | Agent runtime and tests | `eval` | stable | regression check: re-render example frames and compare fingerprints | — |
 | Agent runtime and tests | `catalog` | stable | list every effect, layer, sound and key an edit.json can use | `cutctl_catalog` |
 | Agent runtime and tests | `selftest` | stable | check the tools against generated videos with known answers | — |
 <!-- END GENERATED: command-and-tool-map -->
+
+## More tools for common jobs
+
+| Job | Use |
+|---|---|
+| Edit with a small or local model, or in plain steps | `assist`, `mcp --pack plain` (`guides/any-model.md`) |
+| Green or blue screen | `"chroma_key": true` on the shot (`guides/motion-and-plates.md`) |
+| Colour by hue, inside a shape, or across shots | `hue_curves`, `within`, `adjust` (`guides/grading.md`) |
+| Noise, flicker, lens; hum and uneven voices | `repair`; `audio.dialogue` (`guides/motion-and-plates.md`, `guides/sound.md`) |
+| Find "a red car" in the footage | `find` (`guides/visual-search.md`) |
+| Tighten talking footage: fillers, retakes, pauses | `talk-edit` (`guides/talking-head.md`) |
+| Keep a face, cursor or object in frame, cut it out or hide it | `follow` (`guides/motion-and-plates.md`) |
+| End a song with the video, or put its drop on a shot | `fit-music` (`guides/sound.md`) |
+| Same effect levels for any voice | `audio.sfx_vs_voice_db` (`guides/sound.md`) |
+| A finished look, or a ready-made graphic | `style`, `blocks` (`guides/motion-graphics.md`) |
+| Extruded, chrome or gold type; charts; kinetic type | `type3d` and the notes in `guides/motion-graphics.md` |
+
+Phone HDR is converted to SDR on its own. In a shot, `"repair"` deinterlaces, crops black bars or straightens,
+`"follow"` moves the crop with a subject, and the `redact` effect hides a face or a screen.
 
 ## MCP server
 
@@ -137,6 +166,7 @@ Use `cutctl_guide` with `topic` set to the guide filename without `.md`.
 | Guide | Topic |
 |---|---|
 | `guides/agents-quickstart.md` | Agent quick start (v0.2.2) |
+| `guides/any-model.md` | Editing with any model |
 | `guides/bench-evidence.md` | Frozen benchmark evidence bundle |
 | `guides/caption-pixel-audit.md` | Rendered caption audit |
 | `guides/composite-preview.md` | Core Image two-plane preview |
@@ -144,8 +174,9 @@ Use `cutctl_guide` with `topic` set to the guide filename without `.md`.
 | `guides/grading.md` | Encoded-buffer grading reference (K2a) |
 | `guides/independent-audio.md` | Independent audio: guarded J/L cuts |
 | `guides/layers.md` | Layers |
-| `guides/long-form-shorts.md` | Search long-form footage for a short excerpt |
+| `guides/long-form-shorts.md` | Find shorts in long-form footage |
 | `guides/managed-sdr.md` | Managed SDR patch reference |
+| `guides/motion-and-plates.md` | Motion estimation and observed background plates (wave 3) |
 | `guides/motion-graphics.md` | Motion graphics and transparent overlays |
 | `guides/motion-teardown.md` | Marked-target motion teardown |
 | `guides/moves.md` | Moves: turning a note into a change |
@@ -160,6 +191,6 @@ Use `cutctl_guide` with `topic` set to the guide filename without `.md`.
 | `guides/scopes.md` | Sampled SDR signal scopes (K1) |
 | `guides/sound.md` | Music and sound design |
 | `guides/talking-head.md` | Talking-head quiet-range cleanup |
-| `guides/tempo.md` | Step-tempo maps: plain-cut profile |
+| `guides/tempo.md` | Step-tempo maps |
 | `guides/visual-search.md` | Advisory local image search |
 <!-- END GENERATED: topic-guide-table -->

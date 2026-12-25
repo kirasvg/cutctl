@@ -221,6 +221,25 @@ footer nav{height:auto;gap:24px;justify-content:flex-start}
   </div>
 </section>
 
+<section aria-labelledby="harness">
+  <div class="wrap">
+    <p class="eyebrow">Any model</p>
+    <h2 id="harness">The model matters less</h2>
+    <p class="intro">cutctl can give a model plain steps in seconds and names instead of the edit format. It puts cuts on whole words and beats, and a request isn't done while a fault can still be measured. We gave agents 22 plain requests and scored the finished edits.</p>
+    <div class="sheet">
+      <div class="sheet-head"><span>bench-people · edits with every check right</span><span>18 changes · 4 whole videos</span></div>
+      <dl>
+        <dt>Haiku 5.5, before</dt><dd>Writing the edit file itself</dd><dd class="limit">13 of 18 · 1 of 4</dd>
+        <dt>Opus 5.6, before</dt><dd>Writing the edit file itself</dd><dd class="limit">16 of 18 · 3 of 4</dd>
+        <dt>Haiku 5.5, plain steps</dt><dd>A small model, with cutctl doing the timing and the checking</dd><dd class="limit">17 of 18 · 4 of 4</dd>
+        <dt>Opus 5.6, plain steps</dt><dd>The large model gains too</dd><dd class="limit">18 of 18 · 4 of 4</dd>
+        <dt>Qwen3.5 4B on a Mac</dt><dd>2.7 GB, offline, 8 GB of memory. Slower, and weaker on whole videos</dd><dd class="limit">17 of 18 · 2 of 4</dd>
+      </dl>
+    </div>
+    <p class="fineprint">Generated footage and mostly one run of each request, so read it as a direction, not a ranking. Some steps were improved after seeing these requests. Run it yourself with <code>cutctl bench-people</code>.</p>
+  </div>
+</section>
+
 <section aria-labelledby="agents">
   <div class="wrap split">
     <div>
@@ -237,7 +256,7 @@ footer nav{height:auto;gap:24px;justify-content:flex-start}
 }</pre>
     </div>
     <ul class="facts">
-      <li><span class="figure">14 of 58</span><strong>Tools listed by default</strong><span>The core editing loop. Add packs for shorts, multicam or Resolve when you need them.</span></li>
+      <li><span class="figure">14 of 85</span><strong>Tools listed by default</strong><span>The core editing loop. Add packs for shorts, multicam or Resolve when you need them.</span></li>
       <li><span class="figure">7 KB</span><strong>Schema an agent loads at start</strong><span>Down from 118 KB in 0.1, so local models keep their context for the edit.</span></li>
       <li><span class="figure">600 s</span><strong>Longest a call can block</strong><span>Then it stops with a structured timeout. Long renders run as background jobs.</span></li>
     </ul>

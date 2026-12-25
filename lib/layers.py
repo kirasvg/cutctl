@@ -180,6 +180,24 @@ def _mesh3d(L, c):
                                 _rgba(L.get("color", "#92edf0")), edge), c
 
 
+@layer("type3d", "text", "font", "size", "fit", "tracking", "color", "side_color", "material", "depth",
+       "yaw", "pitch", "variation", "shadow")
+def _type3d(L, c):
+    from . import type3d
+    px = max(8, text_px(L, c.W, c.H))
+    var = tuple(sorted((k, round(val(v, c), 1)) for k, v in L["variation"].items())) if L.get("variation") else None
+    word = _text_sprite(L["text"], L_font(L), px, (255, 255, 255, 255), 0, None, int(L.get("tracking", 0) * px), "center", var)
+    pad = max(3, px // 24)
+    mask = Image.new("L", (word.width + 2 * pad, word.height + 2 * pad))
+    mask.paste(word.getchannel("A"), (pad, pad))
+    material = L.get("material", "flat")
+    tint = _rgba(L.get("color", "#ffffff"))
+    side = _rgba(L["side_color"]) if L.get("side_color") else {"chrome": (70, 78, 96, 255), "gold": (150, 92, 20, 255)}.get(
+        material, tuple(int(v * .55) for v in tint[:3]) + (255,))
+    return type3d.sprite(mask, tint, side, material, float(val(L.get("yaw"), c, -22)), float(val(L.get("pitch"), c, 8)),
+                         max(0., float(val(L.get("depth"), c, .22))) * px), c
+
+
 @layer("kinetic_text", "text", "font", "size", "fit", "tracking", "color",
        "stagger", "travel", "settle", "shadow")
 def _kinetic_text(L, c):
@@ -262,6 +280,20 @@ def _img(L, c):
     return _image(L["file"], max(1, int(L.get("width", 0.5) * c.W))), c
 
 
+@functools.lru_cache(maxsize=512)
+def _foot(word, path, px, stroke):
+    """Pixels from the top of a word's sprite down to its baseline."""
+    f = _font_obj(path, px)
+    top = ImageDraw.Draw(Image.new("L", (8, 8))).multiline_textbbox((0, 0), word, font=f, stroke_width=stroke)[1]
+    return f.getmetrics()[0] + 2 - int(math.ceil(top))
+
+
+@functools.lru_cache(maxsize=64)
+def _cap(path, px):
+    box = _font_obj(path, px).getbbox("H")
+    return box[3] - box[1]
+
+
 @layer("caption", "chunks", "style", "font", "size", "color", "highlight", "stroke", "stroke_color", "case", "shadow", "emphasis")
 def _caption(L, c):
     """Word-timed caption phrase (see lib/captions.py). Draws the phrase active at this frame."""
@@ -289,10 +321,13 @@ def _caption(L, c):
         fill=_rgba("#ffffff") if L.get("_fill_only") else _rgba(word_color if emph else hi if lit else base)
         outline=(0,0,0,0) if L.get("_fill_only") else _rgba(L.get("stroke_color", "#000000"))
         spr = _text_sprite(w, path, word_px, fill, stroke, outline, 0, "center")
+        foot = None if emoji.contains(w) else _foot(w, path, word_px, stroke)
         if style == "pop" and lit:
             k = max(0.0, 1.0 - (c.i - info["s"]) / 4.0)
             sc = 1.0 + 0.14 * k
+            foot = None if foot is None else foot * sc
             spr = spr.resize((max(1, int(spr.width * sc)), max(1, int(spr.height * sc))), Image.BILINEAR)
+        spr.info["foot"] = foot
         sprites.append(spr)
     gap = int(px * 0.28)
     max_w = int(c.W * 0.86)
@@ -304,13 +339,16 @@ def _caption(L, c):
         width += (gap if line else 0) + spr.width
         line.append(spr)
     lines.append(line)
+    cap = _cap(path, px)
     lh = max(int(px * 1.25), max(sp.height for sp in sprites)+int(px*.2)) if L.get("emphasis") else int(px * 1.25)
     tw = max(sum(sp.width for sp in ln) + gap * (len(ln) - 1) for ln in lines)
     img = Image.new("RGBA", (max(1, tw), lh * len(lines) + int(px * 0.4)), (0, 0, 0, 0))
     for r, ln in enumerate(lines):
         x = (tw - (sum(sp.width for sp in ln) + gap * (len(ln) - 1))) // 2
         for sp in ln:
-            y = r * lh + (lh - sp.height) // 2 + int(px * 0.2)
+            # Words share a baseline: centring each one would lift every word with a "y" or a "g".
+            foot = sp.info.get("foot")
+            y = r * lh + int(px * 0.2) + ((lh - sp.height) // 2 if foot is None else int(round((lh + cap) / 2 - foot)))
             img.alpha_composite(sp, (max(0, x), max(0, y)))
             x += sp.width + gap
     if img.width > max_w:  # a single very long word: shrink to fit
@@ -334,14 +372,15 @@ class _Clip(object):
 
     def _open(self, i):
         self.close()
+        from . import conform
         pre = []
         if "%" in self.path:
             pre = ["-framerate", "%g" % self.fps, "-start_number", str(_seq_start(self.path))]
         elif self.path.lower().endswith(".webm"):
             pre = ["-c:v", "libvpx-vp9"]  # the native VP9 decoder drops the alpha channel
         cmd = ["ffmpeg", "-v", "error", "-nostdin"] + pre + ["-ss", "%g" % (self.in_s + i / float(self.fps)),
-               "-i", self.path, "-an", "-sn", "-vf", "fps=%g,scale=%d:%d:flags=bicubic,format=rgba"
-               % (self.fps, self.w, self.h), "-f", "rawvideo", "-"]
+               "-i", self.path, "-an", "-sn", "-vf", ",".join(
+                   ["fps=%g" % self.fps] + conform.resize(self.path, "scale=%d:%d:flags=bicubic" % (self.w, self.h)) + ["format=rgba"]), "-f", "rawvideo", "-"]
         self.p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         self.next = i
 
@@ -522,7 +561,7 @@ layer("scribble", "shape", "size", "width", "color", "boil", "jitter",
 
 
 @layer("panel", "source", "box", "focus", "in_s", "speed", "hold", "reverse", "flip", "mirror", "fx",
-       "offset", "scroll", "frame", "shadow", "step", "interpolation")
+       "offset", "scroll", "frame", "shadow", "step", "interpolation", "repair")
 def _panel(L, c):
     # The renderer streams the panel's source at the size of its destination box.
     return None, c

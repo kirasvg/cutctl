@@ -28,15 +28,22 @@ CORE = ("guide", "perceive", "check", "operation_schema", "apply_batch", "undo",
         "critic", "notes", "say", "deliver", "doctor", "job_start", "job_status")
 PACKS = {
     "footage": ("sheet", "transcribe", "suggest", "teardown", "palette", "key", "next", "catalog", "song", "sounds"),
-    "search": ("search", "observation_query", "visual_observe", "sound_events", "sound_events_score"),
-    "shorts": ("shorts_propose", "shorts_select", "talk_cleanup"),
+    "search": ("find", "search", "observation_query", "visual_observe", "sound_events", "sound_events_score"),
+    "shorts": ("shorts_sentences", "shorts_score", "shorts_propose", "shorts_select", "talk_edit_propose", "talk_edit_build", "talk_cleanup"),
     "multicam": ("multicam_sync", "multicam_cut"),
     "resolve": ("resolve", "interchange", "execute", "import_otio"),
-    "finish": ("gfx", "match_grade", "scopes", "plate", "track_plane", "speech_cleanup_audition", "proxy"),
+    "finish": ("upscale", "gfx", "blocks", "style", "follow", "fit_music", "match_grade", "scopes", "plate", "track_plane", "speech_cleanup_audition", "proxy"),
     "ops": ("apply", "ids", "revision", "recover", "capabilities", "prune", "prune_execute",
             "job_result", "job_cancel"),
     "bench": ("bench_evidence", "bench_horizon_verify", "verdict_evidence", "flow_probe"),
 }
+
+
+PACKS["plain"] = ("open_edit", "add_shot", "add_speech", "change_shot", "remove_shot", "set_look", "replace_background", "add_text", "change_text", "cover_speech", "polish",
+                  "add_captions", "cut_to_beat", "set_music", "find_moment", "undo_change", "finish")
+PACKS["review"] = ("guide", "check", "notes", "perceive", "sheet", "catalog")
+# With the plain steps a model needs nothing else to edit, so the operation tools are left out.
+PLAIN_CORE = ("render", "critic", "deliver")
 
 
 def _s(desc):
@@ -105,16 +112,20 @@ TOOLS = {
     "studio_sheet": ("Numbered contact sheet of part of a video, to look closely.",
                      {"file": _s("video"), "out": _s("jpg path"), "start": {"type": "number"},
                       "end": {"type": "number"}, "step": {"type": "number"}}, ["file", "out"]),
-    "studio_transcribe": ("Local Apple/Whisper ASR. install_assets explicitly activates/downloads Apple assets; omit file and supply language. Probes/inference never install.", {"file": _s("media"), "language": _s("explicit locale for Apple; auto uses Whisper"), "asr":{"type":"string","enum":["auto","apple","whisper"]}, "words":{"type":"boolean"}, "install_assets":{"type":"boolean"}},
+    "studio_transcribe": ("Local Apple/Whisper ASR. install_assets explicitly activates/downloads Apple assets; omit file and supply language. Probes/inference never install.", {"file": _s("media"), "language": _s("explicit locale for Apple; auto uses Whisper"), "asr":{"type":"string","enum":["auto","apple","whisper"]}, "words":{"type":"boolean"}, "names":_s("comma-separated names to spell right"), "verbatim":{"type":"boolean","description":"word times that keep fillers and doubled words, for talk-edit"}, "install_assets":{"type":"boolean"}},
                           []),
     "studio_palette": ("Main colours, OKLCH harmonies and readable text colours.", {"file": _s("video or image")},
                        ["file"]),
     "studio_key": ("Musical key of a song or soundtrack.", {"file": _s("audio or video")}, ["file"]),
-    "studio_gfx": ("Render a raea React/TypeScript composition (.tsx) on the GPU with alpha and get a video layer "
-                   "for it. Draw nothing behind the graphics.",
-                   {"tsx": _s("composition .tsx"), "out": _s(".mov path"), "edit": _s("edit.json for size, fps "
-                    "and a relative layer path"), "size": _s("override WxH"), "fps": {"type": "number"},
-                    "frames": {"type": "integer"}, "composition": _s("composition ID")}, ["tsx", "out"]),
+    "studio_gfx": ("Render a motion-graphics composition with alpha and get a video layer for it: a HyperFrames "
+                   ".html file or folder (HTML + GSAP/CSS, headless Chrome), a raea .tsx (GPU), or a Blender .blend or .py scene. Draw nothing "
+                   "behind the graphics. Renders run offline.",
+                   {"tsx": _s("composition: .html, folder with index.html, or .tsx"), "out": _s(".mov path"),
+                    "edit": _s("edit.json for size, fps and a relative layer path"), "size": _s("override WxH"),
+                    "fps": {"type": "number"}, "frames": {"type": "integer"},
+                    "composition": _s("raea composition ID, or HyperFrames composition file in the folder"),
+                    "variables": _s("HyperFrames: JSON values for the page's declared variables"),
+                    "engine": {"type": "string", "enum": ["hyperframes", "raea", "blender"]}}, ["tsx", "out"]),
     "studio_resolve": ("Prepare an offline source-linked OTIO bundle, or send a render as a new Resolve timeline.",
                        {"edit": _s("edit.json"), "video": _s("full render for baked handoff"), "name": _s("baked timeline name"),
                         "otio_handoff": _s("new offline bundle directory")}, ["edit"]),
@@ -140,12 +151,21 @@ TOOLS["studio_bench_horizon_verify"]=("Verify a frozen editorial checkpoint or t
      "checkpoint":{"type":"integer","minimum":1,"maximum":3}},["freeze","work"])
 TOOLS["studio_speech_cleanup_audition"]=("Prepare private matched blind WAVs with the production FFT denoiser.",
     {"file":_s("short clean reference"),"out":_s("new audition directory")},["file","out"])
+TOOLS["studio_shorts_sentences"]=("Split a source-bound transcript into sentences with measured speech edges and "
+    "pauses, plus the scoring rubric. Read them, then pick and score spans for shorts_score.",
+    {"file":_s("original media"),"transcript":_s("pinned transcript"),"out":_s("fresh sentences JSON")},
+    ["file","transcript","out"])
+TOOLS["studio_shorts_score"]=("Validate scored picks (sentence spans with hook, coherence, payoff, value and emotion "
+    "1-5, a quoted hook_line and why), snap cuts into pauses, enforce the length range and rank them.",
+    {"file":_s("original media"),"transcript":_s("pinned transcript"),"sentences":_s("sentences report"),
+     "picks":_s('JSON list of {"from","to","scores","hook_line","why"}'),"out":_s("fresh shortlist JSON"),
+     "min":{"type":"number"},"max":{"type":"number"}},["file","transcript","sentences","picks","out"])
 TOOLS["studio_shorts_propose"]=("Search a source-bound transcript for a literal phrase and save candidate excerpts.",
     {"file":_s("original media"),"transcript":_s("pinned transcript"),"query":_s("literal phrase"),
      "out":_s("fresh proposal JSON")},["file","transcript","query","out"])
 TOOLS["studio_shorts_select"]=("Prepare a vertical draft edit from one explicitly chosen candidate.",
     {"file":_s("original media"),"transcript":_s("pinned transcript"),"proposals":_s("shortlist"),
-     "id":_s("candidate ID"),"out":_s("new draft directory")},["file","transcript","proposals","id","out"])
+     "id":_s("candidate ID"),"out":_s("new draft directory"),"follow":{"type":"string","enum":["cursor","face"]}},["file","transcript","proposals","id","out"])
 TOOLS["studio_multicam_sync"]=("Measure consistent audio alignment of two local camera sources.",
     {"camera_a":_s("primary source"),"camera_b":_s("second source"),
      "start_frame":{"type":"integer"},"end_frame":{"type":"integer"},"out":_s("fresh sync JSON")},
@@ -153,8 +173,37 @@ TOOLS["studio_multicam_sync"]=("Measure consistent audio alignment of two local 
 TOOLS["studio_multicam_cut"]=("Build an explicit two-camera draft from validated sync and cut instructions.",
     {"camera_a":_s("primary source"),"camera_b":_s("second source"),"sync_report":_s("sync JSON"),
      "cuts":_s("explicit cut list"),"out":_s("new bundle directory")},["camera_a","camera_b","sync_report","cuts","out"])
+TOOLS["studio_blocks"]=("List vetted ready-made overlays, or add one to the project as an editable page for studio_gfx.",
+    {"query":_s("filter"),"add":_s("block name"),"out":_s("new folder for add")},[])
+TOOLS["studio_style"]=("List named looks for talking reels, or apply one to a plain cut: captions, grade, camera rhythm, sounds and a title.",
+    {"edit":_s("plain edit.json"),"name":_s("style name or .json"),"title":_s("opening title"),"keep":{"type":"array","items":{"type":"string"}},
+     "out":_s("new edit.json beside it")},[])
+TOOLS["studio_upscale"]=("Enlarge a small SDR clip up to 4x with Apple's on-device video model (macOS 26+). It fills in plausible detail, so compare "
+    "faces and small text with the original.", {"file":_s("clip"),"out":_s("new .mov or .mp4"),"long_side":{"type":"integer"},"start":{"type":"number"},"seconds":{"type":"number"}},["file","out"])
+TOOLS["studio_fit_music"]=("Shorten or loop a song on the beat so its real ending lands as the video ends; returns a music block for edit.json. "
+    "drop_at puts the song's biggest lift on a moment.", {"file":_s("song"),"edit":_s("fit to this edit's length"),"seconds":{"type":"number"},
+     "drop_at":_s("seconds, or a shot name with edit"),"bpm":{"type":"number"},"anchor":{"type":"number"},"preview":_s("also write a WAV"),"out":_s("save the report")},["file"])
+TOOLS["studio_talk_edit_propose"]=("Read talking footage by its words: every line, fillers and stutters inside it, abandoned starts, "
+    "takes of the same sentence with a suggested best, and long pauses. Needs studio_transcribe with verbatim. Nothing is cut.",
+    {"files":{"type":"array","items":{"type":"string"},"minItems":1},"transcripts":{"type":"array","items":{"type":"string"},"minItems":1},
+     "out":_s("fresh proposal JSON")},["files","transcripts","out"])
+TOOLS["studio_talk_edit_build"]=("Build edit.json from a talk-edit proposal and your choices. Lines are kept or dropped whole; cuts land in pauses. "
+    "Also writes re-timed words and cuts.md, the list of what was removed.",
+    {"plan":_s("proposal JSON"),"choices":_s("choices JSON: keep, drop, cut, leave, or lines in a new order"),"out":_s("new folder"),
+     "size":_s("WxH"),"fps":{"type":"integer"},"max_pause":{"type":"number"},"punch_in":{"type":"number"}},["plan","out"])
+TOOLS["studio_follow"]=("Follow the mouse in a screen recording, a face, or any object (by point or box, Apple Vision), and write "
+    "keys for shot.follow that move the crop with it. For an object it can also write masks to cut it out, or a redact effect that hides it in one shot.",
+    {"file":_s("source video"),"what":{"type":"string","enum":["cursor","face","object"]},"out":_s("new JSON report"),
+     "start":{"type":"number"},"end":{"type":"number"},"at":{"type":"number","description":"object: the moment point or box refers to"},
+     "point":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},"box":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4},
+     "masks":_s("object: new folder for one mask per frame"),"fps":{"type":"number"},"smooth":{"type":"number"},
+     "edit":_s("with shot: also write a redact effect"),"shot":_s("shot name in edit"),"hide":{"type":"string","enum":["pixelate","blur","solid"]}},["file","what","out"])
 TOOLS["studio_track_plane"]=("Track a five-marker planar target in explicit workspace media; returns source-bound coordinates.",
     {"file":_s("short CFR source"),"reanchor":{"type":"array","maxItems":119,"items":{"type":"integer"}}},["file"])
+TOOLS["studio_find"]=("Find moments in footage by describing them in words. Searches the picture with a local model and the "
+    "transcript, and returns times plus a contact sheet to look at.",
+    {"words":_s("what to look for, e.g. someone laughing"),"files":{"type":"array","items":{"type":"string"},"minItems":1,"description":"videos, a folder, or footage.json"},
+     "sheet":_s("optional .jpg contact sheet"),"top":{"type":"integer","minimum":1,"maximum":30}},["words","files"])
 TOOLS["studio_search"]=("Rank moments of a short workspace video proxy against a local image. Advisory image similarity.",
     {"source":_s("short video proxy"),"query":_s("local query image"),"model":_s("pinned vision model"),
      "stride":{"type":"integer","minimum":1,"maximum":300},
@@ -212,6 +261,29 @@ TOOLS['studio_sound_events']=("Bounded SoundAnalysis candidate windows/energy; e
     {'file':_s('local source'),'start':{'type':'number','minimum':0},'duration':{'type':'number','exclusiveMinimum':0,'maximum':300},'out':_s('new report JSON'),'labels_template':_s('new pending human-label template')},['file'])
 TOOLS['studio_sound_events_score']=("Time-weighted temporal P/R only inside person-reviewed coverage; pending labels yield no metrics.",
     {'file':_s('report JSON'),'labels':_s('person-label JSON'),'out':_s('new score JSON')},['file','labels'])
+
+TOOLS["studio_open_edit"] = ("Start here. Opens an edit and tells you, in plain text, what is in it and in the footage: shots, clips, who says what and when, the beat. "
+                             "Then use the other steps; they all work on this edit.",
+                             {"edit": _s("the .edit.json file"), "request": _s("what the person asked for, word for word")}, ["edit", "request"])
+from . import helper
+for _name in helper.STEPS:
+    _shape = helper.schema(_name)
+    TOOLS["studio_" + _name] = (helper.STEPS[_name]["about"], _shape["properties"], _shape["required"])
+_desk = None
+
+
+def _plain(step, a):
+    """One plain step, on the edit opened in this session."""
+    global _desk
+    if step == "open_edit":
+        if not isinstance(a.get("edit"), str) or set(a) - {"edit", "request"}:
+            raise ValueError("open_edit needs edit and request")
+        _desk = helper.Desk(a["edit"], str(a.get("request") or ""))
+        return _desk.brief(), False
+    if _desk is None:
+        return "Call open_edit first, with the edit file and what the person asked for.", True
+    return _desk.call(step, a)
+
 
 def _args(name, a):
     cmd = name.replace("studio_", "")
@@ -342,6 +414,33 @@ def _args(name, a):
         if a.get("local"):
             out += ["--local"]
         return out
+    if cmd == "blocks":
+        return ["blocks"] + ["--%s=%s" % (k, a[k]) for k in ("add", "out") if a.get(k)] + (["--", a["query"]] if a.get("query") else [])
+    if cmd == "style":
+        return ["style"] + ["--%s=%s" % (k, a[k]) for k in ("name", "title", "out") if a.get(k)] + ["--keep=" + k for k in a.get("keep", [])] + (
+            ["--", a["edit"]] if a.get("edit") else [])
+    if cmd == "upscale":
+        return ["upscale", "--json", "--out=" + a["out"]] + ["--%s=%s" % (flag, a[key]) for key, flag in (("long_side", "long-side"), ("start", "in"), ("seconds", "seconds"))
+                                                             if a.get(key) is not None] + ["--", a["file"]]
+    if cmd == "fit_music":
+        return ["fit-music"] + ["--%s=%s" % (key.replace("_", "-"), a[key]) for key in
+                                ("edit", "seconds", "drop_at", "bpm", "anchor", "preview", "out") if a.get(key) is not None] + ["--", a["file"]]
+    if cmd == "talk_edit_propose":
+        return ["talk-edit", "propose", "--out=" + a["out"]] + ["--transcript=" + t for t in a["transcripts"]] + ["--", *a["files"]]
+    if cmd == "talk_edit_build":
+        return ["talk-edit", "build"] + ["--%s=%s" % (key.replace("_", "-"), a[key]) for key in
+                                         ("plan", "choices", "out", "size", "fps", "max_pause", "punch_in") if a.get(key) is not None]
+    if cmd == "find":
+        return ["find"] + ["--%s=%s" % (k, a[k]) for k in ("sheet", "top") if a.get(k) is not None] + ["--", a["words"], *a["files"]]
+    if cmd == "follow":
+        out = ["follow"]
+        for key in ("what", "out", "start", "end", "at", "masks", "fps", "smooth", "edit", "shot", "hide"):
+            if a.get(key) is not None:
+                out += ["--%s=%s" % (key, a[key])]
+        for key in ("point", "box"):
+            if a.get(key) is not None:
+                out += ["--" + key] + [str(float(v)) for v in a[key]]
+        return out + ["--", a["file"]]
     if cmd == "import_otio":
         out=["import-otio",a["file"]]
         for key in ("out","width","height","fps","target_lufs","audio_policy"):
@@ -387,6 +486,8 @@ def _args(name, a):
             out+=['--asr',a['asr']]
         if a.get('language') is not None:out+=['--language',a['language']]
         if a.get('words'):out+=['--words']
+        if a.get('verbatim'):out+=['--verbatim']
+        if a.get('names'):out+=['--names='+a['names']]
         if a.get('install_assets'):
             if a.get('file') or a.get('words') or a.get('asr')=='whisper':raise ValueError('Asset activation cannot combine with file/words/whisper')
             return out+['--install-assets']
@@ -404,7 +505,7 @@ def _args(name, a):
         return ["resolve", "--video", a["video"]] + (["--name=" + a["name"]] if a.get("name") else []) + ["--", a["edit"]]
     if cmd == "gfx":
         out = ["gfx", a["tsx"], "--out", a["out"]]
-        for key in ("edit", "size", "fps", "frames", "composition"):
+        for key in ("edit", "size", "fps", "frames", "composition", "engine", "variables"):
             if a.get(key) is not None:
                 out += ["--" + key, str(a[key])]
         return out
@@ -428,8 +529,8 @@ def selection(full=False, packs=()):
     unknown = sorted(set(packs) - set(PACKS))
     if unknown:
         raise ValueError("unknown tool pack %s; choose from %s" % (", ".join(unknown), ", ".join(PACKS)))
-    chosen = list(CORE)
-    for pack in packs:
+    chosen = list(PLAIN_CORE if "plain" in packs else CORE)
+    for pack in sorted(packs, key=lambda p: p != "plain"):
         chosen += [name for name in PACKS[pack] if name not in chosen]
     return chosen
 
@@ -447,6 +548,8 @@ def _listed_tools(*, confined, full=True, packs=()):
 
 def call(name, a):
     name = _registry_name(name)
+    if name[len(LEGACY_PREFIX):] in PACKS["plain"]:
+        return _plain(name[len(LEGACY_PREFIX):], a or {})
     if name in ('studio_multicam_sync', 'studio_multicam_cut'):
         from . import multicam, shorts
         measuring = name == 'studio_multicam_sync'
@@ -456,14 +559,27 @@ def call(name, a):
             raise ValueError('Supply both sources and the required multicam inputs')
         result = shorts.response(multicam.sync if measuring else multicam.cut, *(a[key] for key in keys))
         return json.dumps(result, allow_nan=False), result['status'] == 'refused'
+    if name in ('studio_shorts_sentences', 'studio_shorts_score'):
+        from . import shorts
+        if name == 'studio_shorts_sentences':
+            keys = ('file','transcript','out')
+            if set(a) != set(keys) or any(not isinstance(a[k],str) for k in keys):
+                raise ValueError('Supply file, transcript and out')
+            result = shorts.response(shorts.save_sentences, a['file'], a['transcript'], a['out'])
+        else:
+            keys = ('file','transcript','sentences','picks','out')
+            if not set(keys) <= set(a) or set(a) - set(keys) - {'min','max'} or any(not isinstance(a[k],str) for k in keys):
+                raise ValueError('Supply file, transcript, sentences, picks, out and optional min/max')
+            result = shorts.response(shorts.save_scored, *(a[k] for k in keys), a.get('min',15), a.get('max',60))
+        return json.dumps(result, ensure_ascii=False, allow_nan=False), result['status'] == 'refused'
     if name in ('studio_shorts_propose', 'studio_shorts_select'):
         from . import shorts
         planning = name == 'studio_shorts_propose'
         keys = ('file','transcript','query','out') if planning else ('file','transcript','proposals','id','out')
-        if set(a) != set(keys) or any(not isinstance(a[key],str) for key in keys):
+        if set(a) - ({'follow'} if not planning else set()) != set(keys) or any(not isinstance(v,str) for v in a.values()):
             raise ValueError('Supply the required shorts paths and query or explicit candidate')
         action = shorts.save_plan if planning else shorts.select
-        result = shorts.response(action, *(a[key] for key in keys))
+        result = shorts.response(action, *(a[key] for key in keys), *([a['follow']] if a.get('follow') else []))
         return json.dumps(result, ensure_ascii=False, allow_nan=False), result['status'] == 'refused'
     if name=='studio_bench_horizon_verify':
         from . import bench_horizon

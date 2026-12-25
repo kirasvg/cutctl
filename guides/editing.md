@@ -68,3 +68,9 @@ Use the numbers to set your tempo, segment lengths, text size and placement, and
 They describe what the reference does, not why it works: watch `shots.jpg`, read the text
 timeline, and name the ideas yourself. Use references to learn a style; don't copy a
 specific video's content, text or look wholesale.
+
+### Studying a link
+
+`cutctl teardown https://...` fetches a reel with yt-dlp (`brew install yt-dlp`) into the teardown's
+`references/` folder with a note of where it came from, and measures it. Public links only, no sign-in. It is for studying
+pace and structure: never put the downloaded picture or sound in an edit.

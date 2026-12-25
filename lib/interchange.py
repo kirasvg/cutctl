@@ -78,6 +78,32 @@ def rt(n,fps):return {'OTIO_SCHEMA':'RationalTime.1','value':n,'rate':fps}
 def tr(start,n,fps):return {'OTIO_SCHEMA':'TimeRange.1','start_time':rt(start,fps),'duration':rt(n,fps)}
 
 
+SPEED_RANGE=(0.1,10)
+
+
+# How a LinearTimeWarp clip's source_range.duration is counted: 'timeline' (OTIO core:
+# the clip occupies that many frames on its track) or 'source' (frames read from media).
+# Set from tools/resolve_speed_probe.py measured in Resolve.
+RETIME_RANGE='timeline'
+
+
+def retime_duration(frames,speed):
+    if RETIME_RANGE=='timeline':return frames
+    n=frames*speed;require(abs(n-round(n))<1e-9,'Retimed shot must read a whole number of source frames for Resolve')
+    return round(n)
+
+
+def time_warp(speed):
+    return {'OTIO_SCHEMA':'LinearTimeWarp.1','name':'speed','effect_name':'LinearTimeWarp','metadata':{},'time_scalar':speed}
+
+
+def source_frames(frames,speed):
+    """Source frames a constant-speed shot reads: the last sample plus one spare frame
+    that FFmpeg's fps filter looks at before it settles the final output frame."""
+    if speed==1:return frames
+    return math.ceil((frames-1)*speed-1e-9)+2
+
+
 def studio_model(document, base, *, source_probe=None):
     from . import entities
     require(not entities.errors(document),'; '.join(entities.errors(document)))
@@ -92,17 +118,22 @@ def studio_model(document, base, *, source_probe=None):
     def identity(item):
         require(isinstance(item.get('id'),str) and item['id'] not in ids,'Explicit unique IDs required before interchange');ids.add(item['id'])
     for s in document.get('shots',[]):
-        require(not set(s)-{'id','name','note','source','in_s','frames','keep_audio','focus','transition'},'Unsupported shot extension; no effects, layers, retime or matte baking')
+        require(not set(s)-{'id','name','note','source','in_s','frames','keep_audio','focus','transition','speed'},'Unsupported shot extension; no effects, layers, animated retime or matte baking')
         identity(s);require(s.get('name') not in names and isinstance(s.get('name'),str),'Unique shot names required');names.add(s['name'])
         require(integer(s.get('frames'),1),'Positive integer shot frames required')
         key=s.get('source');require(key in document.get('sources',{}),'Shot needs original source')
         if key not in media:media[key]=(source_probe or source_info)(absolute(document['sources'][key],base))
         src=media[key];require(src['rate']=={'num':fps,'den':1},'Source and timeline rates must match in v0')
         start=Fraction(str(s.get('in_s',0)))*fps;require(abs(float(start)-round(start))<1e-7,'Source start must be frame aligned');start=round(start)
-        require(start>=0 and start+s['frames']<=src['frames'],'Source range outside media')
+        speed=s.get('speed',1)
+        require(isinstance(speed,(int,float)) and not isinstance(speed,bool) and math.isfinite(speed) and SPEED_RANGE[0]<=speed<=SPEED_RANGE[1],
+                'Constant speed between %g and %g required; animated speed curves stay in Studio render'%SPEED_RANGE)
+        require(start>=0 and start+source_frames(s['frames'],speed)<=src['frames'],'Source range outside media')
         focus=s.get('focus',[.5,.5]);require(isinstance(focus,list) and len(focus)==2 and all(isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) and 0<=v<=1 for v in focus),'Static bounded focus required')
         keep=s.get('keep_audio',False);require(isinstance(keep,(bool,int,float)) and math.isfinite(keep),'Static location gain required')
-        shots.append({'id':s['id'],'name':s['name'],'start':start,'frames':s['frames'],'source':src,'focus':focus,'keep_audio':keep,'note':s.get('note','')})
+        require(speed==1 or keep is False,'Location audio needs speed 1; retimed shots are picture only')
+        if speed!=1:retime_duration(s['frames'],speed)
+        shots.append({'id':s['id'],'name':s['name'],'start':start,'frames':s['frames'],'source':src,'focus':focus,'keep_audio':keep,'note':s.get('note',''),**({'speed':speed} if speed!=1 else {})})
     require(bool(shots),'At least one shot required')
     cues=[]
     for cue in audio.get('sfx',[]):
@@ -131,6 +162,7 @@ def studio_model(document, base, *, source_probe=None):
         from . import boundary_edits
         require(not audio.get('clips') and not cues and all(not shot['keep_audio'] for shot in shots),
                 'C1 transition interchange requires silent picture')
+        require(not any('speed' in shot for shot in shots),'C1 transition interchange does not carry retimed shots')
         boundary_edits.schedule(result,document)
         for authored,shot in zip(document['shots'],shots):
             if 'transition' in authored:shot['transition']=copy.deepcopy(authored['transition'])
@@ -176,7 +208,10 @@ def from_model(model):
     for s in model['shots']:
         starts[s['id']]=at;at+=s['frames']
         if 'transition' in s:video.append(dissolve_item(s['transition']['frames'],fps))
-        video.append(_clip(s['name'],s['source']['path'],s['start'],s['frames'],fps,{k:s[k] for k in ('id','focus','keep_audio','note')},s['source']))
+        if 'speed' in s:
+            clip=_clip(s['name'],s['source']['path'],s['start'],retime_duration(s['frames'],s['speed']),fps,{k:s[k] for k in ('id','focus','keep_audio','note','frames')},s['source'])
+            clip['effects']=[time_warp(s['speed'])];video.append(clip)
+        else:video.append(_clip(s['name'],s['source']['path'],s['start'],s['frames'],fps,{k:s[k] for k in ('id','focus','keep_audio','note')},s['source']))
     tracks.append(track('Video','Shots',video))
     for c in model['cues']:
         offset=starts[c['shot_id']]+c['frame'];items=[]
@@ -198,7 +233,7 @@ def from_model(model):
         row=track('Audio',c['id'],items)
         row['metadata']={'oep':{'id':entities.derived(c['id'],'independent-audio-track'),'role':'independent_audio'}}
         tracks.append(row)
-    return {'OTIO_SCHEMA':'Timeline.1','name':'OEP source-linked slice','global_start_time':rt(0,fps),'metadata':{'oep':{'schema':('oep.otio/0.3' if any('transition' in s for s in model['shots']) else 'oep.otio/0.2' if model.get('independent_audio') else 'oep.otio/0.1'),**({'audio_profile':'independent-pcm-clips-v1'} if model.get('independent_audio') else {}),'canvas':model['canvas'],'target_lufs':model['target_lufs'],'losses':[],'feedback':copy.deepcopy(model.get('feedback',{'keeps':[],'pending_questions':[]}))}},
+    return {'OTIO_SCHEMA':'Timeline.1','name':'OEP source-linked slice','global_start_time':rt(0,fps),'metadata':{'oep':{'schema':('oep.otio/0.3' if any('transition' in s for s in model['shots']) else 'oep.otio/0.4' if any('speed' in s for s in model['shots']) else 'oep.otio/0.2' if model.get('independent_audio') else 'oep.otio/0.1'),**({'audio_profile':'independent-pcm-clips-v1'} if model.get('independent_audio') else {}),'canvas':model['canvas'],'target_lufs':model['target_lufs'],'losses':[],'feedback':copy.deepcopy(model.get('feedback',{'keeps':[],'pending_questions':[]}))}},
             'tracks':{'OTIO_SCHEMA':'Stack.1','name':'tracks','enabled':True,'effects':[],'markers':[],'source_range':None,'metadata':{},'children':tracks}}
 
 
@@ -213,14 +248,14 @@ def _time_range(item,fps):
 def parse(document,base):
     """Accept exactly our emitted subset, then revalidate every original source hash."""
     require(document.get('OTIO_SCHEMA')=='Timeline.1','Expected Timeline.1')
-    meta=document.get('metadata',{}).get('oep',{});require(meta.get('schema') in ('oep.otio/0.1','oep.otio/0.2','oep.otio/0.3'),'Expected known source-linked OEP OTIO, not baked export')
+    meta=document.get('metadata',{}).get('oep',{});require(meta.get('schema') in ('oep.otio/0.1','oep.otio/0.2','oep.otio/0.3','oep.otio/0.4'),'Expected known source-linked OEP OTIO, not baked export')
     if meta['schema']=='oep.otio/0.2':require(meta.get('audio_profile')=='independent-pcm-clips-v1','Unknown OTIO 0.2 audio profile')
     require(meta.get('losses')==[],'Document reports unsupported losses')
     canvas=meta['canvas'];fps=canvas['fps'];stack=document['tracks'];tracks=stack['children']
     require(stack.get('OTIO_SCHEMA')=='Stack.1' and stack.get('enabled') is True and not stack.get('effects') and not stack.get('source_range'),'Unsupported stack')
     require(bool(tracks) and tracks[0]['kind']=='Video' and all(t['kind']=='Audio' for t in tracks[1:]),'Only one leading video track plus cue tracks supported')
     if meta['schema']=='oep.otio/0.3':require(len(tracks)==1,'C1 canonical timeline requires one video track')
-    studio={'canvas':canvas,'profile':'neutral','sources':{},'shots':[],'audio':{'target_lufs':meta['target_lufs'],**({'sfx':[]} if meta['schema']=='oep.otio/0.1' else {})}}
+    studio={'canvas':canvas,'profile':'neutral','sources':{},'shots':[],'audio':{'target_lufs':meta['target_lufs'],**({'sfx':[]} if meta['schema'] in ('oep.otio/0.1','oep.otio/0.4') else {})}}
     expected={};starts={};at=0
     for k,track in enumerate(tracks):
         require(track.get('OTIO_SCHEMA')=='Track.1' and track.get('enabled') is True and not track.get('effects') and not track.get('source_range'),'Unsupported track modification')
@@ -236,7 +271,14 @@ def parse(document,base):
                 require(clip.get('OTIO_SCHEMA')=='Clip.1','Only cut clips in video track')
                 m=clip['metadata']['oep'];start,n=_time_range(clip,fps);ref=clip['media_reference'];url=urlparse(ref['target_url']);require(url.scheme=='file' and url.netloc in ('','localhost'),'Local original source URI required')
                 source='s%d'%i;studio['sources'][source]=unquote(url.path)
-                studio['shots'].append({'id':m['id'],'name':clip['name'],'source':source,'in_s':start/fps,'frames':n,'focus':m['focus'],'keep_audio':m['keep_audio'],'note':m['note']})
+                retime={}
+                if clip.get('effects'):
+                    warp=clip['effects']
+                    require(meta['schema']=='oep.otio/0.4' and len(warp)==1 and warp[0].get('OTIO_SCHEMA')=='LinearTimeWarp.1','Unsupported OTIO effect: only one LinearTimeWarp per clip')
+                    speed=warp[0].get('time_scalar');require(isinstance(speed,(int,float)) and not isinstance(speed,bool),'LinearTimeWarp needs a numeric time_scalar')
+                    require(integer(m.get('frames'),1),'Retimed clip needs its timeline length in metadata')
+                    retime={'speed':speed};n=m['frames']
+                studio['shots'].append({'id':m['id'],'name':clip['name'],'source':source,'in_s':start/fps,'frames':n,'focus':m['focus'],'keep_audio':m['keep_audio'],'note':m['note'],**retime})
                 if pending is not None:
                     studio['shots'][-1]['transition']={'type':'dissolve','frames':pending}
                     pending=None

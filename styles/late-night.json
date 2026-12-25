@@ -1,0 +1,71 @@
+{
+ "about": "Low light and one acid colour: tight zooms, words lighting up, soft clicks.",
+ "best_for": "music, nightlife, tech",
+ "captions": {
+  "style": "karaoke",
+  "max_words": 3,
+  "font": "barlow",
+  "size": 0.058,
+  "color": "#8d93a6",
+  "highlight": "#d4ff3a",
+  "stroke": 0.09,
+  "stroke_color": "#07080c",
+  "case": "upper",
+  "at": [
+   0.5,
+   0.7
+  ]
+ },
+ "fx": [
+  {
+   "type": "grade",
+   "exposure": 0.86,
+   "contrast": 1.18,
+   "saturation": 0.9,
+   "teal": 0.09
+  },
+  {
+   "type": "vignette",
+   "amount": 0.45
+  }
+ ],
+ "punch": [
+  0.02,
+  0.12,
+  [
+   0.04,
+   0.12
+  ]
+ ],
+ "sfx": {
+  "title": "sub_drop",
+  "cuts": [
+   "blip",
+   "swish"
+  ],
+  "gap_s": 5
+ },
+ "sfx_vs_voice_db": -9,
+ "title": {
+  "font": "barlow",
+  "fit": 0.8,
+  "color": "#d4ff3a",
+  "stroke": 0.03,
+  "stroke_color": "#07080c",
+  "case": "upper",
+  "at": [
+   0.5,
+   0.2
+  ],
+  "seconds": 2,
+  "lines": 2,
+  "in": {
+   "type": "pop",
+   "frames": 6
+  },
+  "out": {
+   "type": "fade",
+   "frames": 4
+  }
+ }
+}

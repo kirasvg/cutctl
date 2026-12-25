@@ -1,4 +1,20 @@
-# Step-tempo maps: plain-cut profile
+# Step-tempo maps
+
+`tempo_map` replaces `bpm` when the tempo changes: `[{"beat": 0, "bpm": 120}, {"beat": 32, "bpm": 90}]`. Shots given in
+`beats` get their length from the map.
+
+**What works with a map.** Everything timed in frames or seconds: footage with its own sound, effects, layers, captions,
+transitions, speed changes, sound effects, music. The result is identical, picture and sound, to the same edit with the
+frame counts written out (`test_everything_else_equals_written_out_frames`). Pulses (`{"base", "pulse", "every"}`) in a
+shot's `fx`, `post` and plain layers follow the map, and so do `drums` and `chords` within the limits below. This is the
+`frame-timed-v1` profile.
+
+**What is refused,** because it would have to guess a beat: recipes, word cycles beside other layers, pulses inside a
+panel, group or clone, brightness pulses closer than half a second (flashing), and guarded OEP edits.
+
+When an edit is only plain cuts, the stricter profiles below still apply, with their own guarantees.
+
+## Plain-cut profile
 
 The exact clock in `lib/tempo.py` is enabled through the strictly gated
 `plain-cuts-v1` document profile in `lib/tempo_profile.py`. Use `tempo_map` in

@@ -1,0 +1,62 @@
+{
+ "title": "HyperFrames title over a gradient",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 25
+ },
+ "bpm": 150,
+ "seed": 3,
+ "profile": "hype",
+ "platform": "reels",
+ "shots": [
+  {
+   "name": "hf title",
+   "note": "HTML + GSAP kinetic title rendered by HyperFrames (hf-title/), placed as an alpha overlay",
+   "beats": 5,
+   "layers": [
+    {
+     "type": "video",
+     "file": "hf-title.mov",
+     "width": 1.0,
+     "at": [
+      0.5,
+      0.3
+     ],
+     "in_s": 0,
+     "loop": false
+    }
+   ],
+   "post": [
+    {
+     "type": "film_grain",
+     "amount": 0.03
+    }
+   ],
+   "background": {
+    "gradient": [
+     "#2b2320",
+     "#c8562f"
+    ]
+   }
+  }
+ ],
+ "audio": {
+  "drums": [
+   {
+    "from_beat": 0,
+    "to_beat": 5,
+    "pattern": "four",
+    "bass": "E2"
+   }
+  ],
+  "sfx": [
+   {
+    "type": "impact",
+    "shot": "hf title",
+    "frame": 0
+   }
+  ],
+  "target_lufs": -11
+ }
+}

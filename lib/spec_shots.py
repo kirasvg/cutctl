@@ -77,10 +77,38 @@ def _check_wave3_shot(s,E,c,where,err,warn):
             if not all(_number(v,0,strict=True) and v<=1 for v in _sample_values(s.get("speed",1),c)):raise ValueError
         except (ValueError,TypeError,KeyError,ArithmeticError):err("%s: flow speed must stay within (0,1]" % where)
         warn("%s: flow requires progressive footage; occlusions and fast limbs may warp; review the rendered motion" % where)
+    if "repair" in s:
+        from . import conform
+        conform.validate(s["repair"],where,err)
+        path=E['sources'].get(s.get('source'),'')
+        if not path or footage.is_photo(path) or footage.is_sequence(path):err("%s: repair needs a video source" % where)
+        if s.get('flow_backend')=='vt' or 'motion_exposure' in s:err("%s: repair does not run with flow_backend vt or motion_exposure" % where)
+    if "chroma_key" in s:
+        from . import keyer
+        problem=keyer.problem(s["chroma_key"])
+        if problem:err("%s: %s" % (where,problem))
+        elif s["chroma_key"]:
+            if not s.get("source"):err("%s: chroma_key needs a shot source" % where)
+            if "matte" in s or isinstance(s.get("cutout"),dict):err("%s: chroma_key makes its own matte: take out matte and the cutout subject setting" % where)
+            if s.get("cutout") is False:err("%s: chroma_key puts the person over the shot's background, so cutout can't be false" % where)
+            if any(L.get("type")=="clone" for L in s.get("layers",[]) if isinstance(L,dict)):err("%s: clone layers need a person matte, not chroma_key" % where)
+            region=isinstance(s["chroma_key"],dict) and s["chroma_key"].get("region")
+            if region:
+                from .spec_layers import _check_mask
+                _check_mask({"type":"effect","mask":region},s,c,where+" chroma_key region",err,warn)
+            if not s.get("background"):warn("%s: chroma_key has no background, so the screen becomes black" % where)
+    if "follow" in s:
+        from . import follow
+        follow.validate(s["follow"],where,err)
+        path=E['sources'].get(s.get('source'),'')
+        if not path or footage.is_photo(path) or footage.is_sequence(path):err("%s: follow needs a video source" % where)
+        if 'focus' in s:err("%s: use focus or follow, not both" % where)
+        if s.get('flow_backend')=='vt' or 'motion_exposure' in s:err("%s: follow does not run with flow_backend vt or motion_exposure" % where)
+        if (s.get('repair') or {}).get('straighten') or (s.get('repair') or {}).get('crop_bars'):warn("%s: follow keys refer to the picture after repair; check the framing" % where)
     if "stabilize" in s:
         t=s["stabilize"]
-        if not s.get("source") or not isinstance(t,dict) or set(t)-{"smooth","crop"} or t.get("crop","auto") not in ("auto","none"):
-            err("%s: stabilize needs a source, smooth 3–301 whole frames and crop auto/none" % where)
+        if not s.get("source") or not isinstance(t,dict) or set(t)-{"smooth","crop","rotation"} or type(t.get("rotation",False)) is not bool or t.get("crop","auto") not in ("auto","none"):
+            err("%s: stabilize needs a source, smooth 3–301 whole frames, crop auto/none and rotation true/false" % where)
         else:
             _values({'smooth':t.get('smooth',15)},where,err)
             try:

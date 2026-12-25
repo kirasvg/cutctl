@@ -14,12 +14,21 @@ SFX_CUE_KEYS = {"id", "type", "file", "sample", "shot", "frame", "gain_db", "dur
 def check_audio(E, fps, beat, g, names, probes, err, warn):
     """Validate E["audio"]; g is the edit length in frames, probes the probed sources."""
     A = E.get("audio", {})
+    if "dialogue" in A:
+        from . import dialogue
+        problem=dialogue.problem(A["dialogue"])
+        if problem:err(problem)
+        elif A["dialogue"] and not A.get("clips") and not any(s.get("keep_audio") for s in E.get("shots",[])):
+            warn("audio.dialogue has nothing to work on: it evens out original sound from keep_audio shots and audio.clips")
     if "bus_fx" in A:
         from . import busfx
         try:busfx.normalize(A["bus_fx"],g/float(fps))
         except (ValueError,TypeError) as exc:err("audio.bus_fx: "+str(exc))
     for k in set(A) - AUDIO:
         err("audio: unknown key '%s'; allowed: %s" % (k, sorted(AUDIO)))
+    for key in ("fade_in_s", "fade_out_s"):
+        if key in (A.get("music") or {}) and not _number(A["music"][key], 0):
+            err("audio.music.%s must be a length in seconds" % key)
     if A.get("music") and not os.path.exists(A["music"].get("file", "")):
         err("audio.music file not found: %s" % A["music"].get("file"))
     elif (A.get("music") or {}).get("edit") is not None:
@@ -39,6 +48,24 @@ def check_audio(E, fps, beat, g, names, probes, err, warn):
                 raise ValueError("ending_hit needs a Studio SFX type and a frame within the edit")
         except (OSError, TypeError, ValueError, KeyError, IndexError) as exc:
             err("audio.music.edit: %s" % exc)
+    elif "pieces" in (A.get("music") or {}):
+        from . import arrange
+        try:
+            if {"in_s", "start_s"} & set(A["music"]):
+                raise ValueError("pieces already say where the music starts; drop in_s and start_s")
+            arrange.validate(A["music"]["pieces"], media.probe(A["music"]["file"])["duration"])
+            last = A["music"]["pieces"][-1]
+            over = last["at_s"] + last["out_s"] - last["in_s"] - g / float(fps)
+            if abs(over) > .35:
+                warn("audio.music: the fitted song ends %.1f s %s the video; run fit-music again for the new length"
+                     % (abs(over), "after" if over > 0 else "before"))
+        except (OSError, TypeError, ValueError) as exc:
+            err("audio.music.pieces: %s" % exc)
+    if "sfx_vs_voice_db" in A:
+        if not _number(A["sfx_vs_voice_db"], -30) or A["sfx_vs_voice_db"] > 6:
+            err("audio.sfx_vs_voice_db: effect level against the voice, -30 to 6 dB (try -8)")
+        elif not (A.get("clips") or any(s.get("keep_audio") for s in E.get("shots") or [])):
+            warn("audio.sfx_vs_voice_db has no voice to measure: no shot keeps its audio")
     for clip in A.get("clips", []):
         where = "audio.clips"
         if not isinstance(clip, dict):
@@ -113,9 +140,9 @@ def check_audio(E, fps, beat, g, names, probes, err, warn):
         warn("No sound design: add audio.sfx hits on the cuts and titles that matter.")
     available = {"score": any(A.get(k) for k in ("music", "drums", "chords")),
                  "sfx": bool(A.get("sfx") or (((A.get("music") or {}).get("edit") or {}).get("ending_hit"))),
-                 "location": bool(A.get("clips") or any(s.get("keep_audio") for s in E["shots"]))}
+                 "location": bool(A.get("clips") or any(s.get("keep_audio") for s in E.get("shots") or []))}
     available["mix"] = any(available.values())
-    for bus in sorted({v["audio"] for v in reactive.values(E["shots"])}):
+    for bus in sorted({v["audio"] for v in reactive.values(E.get("shots") or [])}):
         if not available[bus]:
             warn("audio-reactive value uses the silent %s bus" % bus)
 

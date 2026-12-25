@@ -16,9 +16,9 @@ The MCP tools follow their command's tier. The `zoetro_*` and `studio_*` tool na
 `zoetro` and `studio` commands are stable aliases until at least 1.0.
 
 <!-- BEGIN GENERATED: command-tiers -->
-**Stable (39):** `apply`, `bench`, `catalog`, `check`, `critic`, `deliver`, `demo`, `doctor`, `eval`, `gfx`, `guide`, `ids`, `init`, `jobs`, `key`, `lut`, `matte`, `mcp`, `next`, `notes`, `overlay`, `palette`, `perceive`, `plate`, `recover`, `render`, `resolve`, `review`, `revision`, `say`, `schema`, `selftest`, `sheet`, `song`, `sounds`, `suggest`, `teardown`, `transcribe`, `undo`
+**Stable (43):** `apply`, `bench`, `blocks`, `catalog`, `check`, `critic`, `deliver`, `demo`, `doctor`, `eval`, `fit-music`, `gfx`, `guide`, `ids`, `init`, `jobs`, `key`, `live`, `lut`, `matte`, `mcp`, `next`, `notes`, `overlay`, `palette`, `perceive`, `plate`, `recover`, `render`, `resolve`, `review`, `revision`, `say`, `schema`, `selftest`, `sheet`, `song`, `sounds`, `style`, `suggest`, `teardown`, `transcribe`, `undo`
 
-**Experimental (24):** `bench-evidence`, `bench-hard`, `bench-horizon`, `capabilities`, `execute`, `flow-probe`, `import-otio`, `interchange`, `match-grade`, `multicam`, `observation-index`, `proxy`, `prune`, `scopes`, `search`, `shorts`, `sound-events`, `sound-events-score`, `speech-cleanup-audition`, `talk-cleanup`, `track-plane`, `translate-captions`, `verdict-evidence`, `visual-observe`
+**Experimental (30):** `assist`, `bench-evidence`, `bench-hard`, `bench-horizon`, `bench-people`, `capabilities`, `execute`, `find`, `flow-probe`, `follow`, `import-otio`, `interchange`, `match-grade`, `multicam`, `observation-index`, `proxy`, `prune`, `scopes`, `search`, `shorts`, `sound-events`, `sound-events-score`, `speech-cleanup-audition`, `talk-cleanup`, `talk-edit`, `track-plane`, `translate-captions`, `upscale`, `verdict-evidence`, `visual-observe`
 
 **Probe-only (4):** `bench-apple`, `probe`, `translation-probe`, `upscale-probe`
 <!-- END GENERATED: command-tiers -->
