@@ -18,8 +18,9 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#050506">
 <link rel="preload" href="fonts/Anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="film/night/00.webp" as="image" fetchpriority="high">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161618'/%3E%3Cpath d='M7 21c5-2 12-2 18-1' stroke='%23ff6a3d' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="film/night/00.webp" as="image" fetchpriority="high" media="(min-width:700px)">
+<link rel="preload" href="film/night/s/00.webp" as="image" fetchpriority="high" media="(max-width:699.9px)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cstyle%3Epath%7Bfill:%23131314%7D%40media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23f3f5f4%7D%7D%3C/style%3E%3Cpath fill-rule=%22evenodd%22 d=%22M15 7H52.2L37.8 79H15a7 7 0 0 1 -7 -7V14a7 7 0 0 1 7 -7zM19 15h12a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM19 57h12a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM64.2 21H85a7 7 0 0 1 7 7V86a7 7 0 0 1 -7 7H49.8zM69 29h12a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM69 71h12a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z%22/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Anton;src:url(fonts/Anton.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Marker;src:url(fonts/CoveredByYourGrace.woff2) format("woff2");font-display:swap}
@@ -37,7 +38,7 @@ code{font-family:var(--mono);font-size:.88em}
 h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;color:#000;padding:8px 12px;z-index:9}
 .big{font-family:var(--big);font-weight:400;line-height:1.02;letter-spacing:-.005em;text-transform:uppercase}
-h2.big{font-size:clamp(44px,8.4vw,136px)}
+h2.big{font-size:clamp(38px,5.4vw,88px)}
 .say{max-width:34em;margin-top:20px;color:var(--soft)}
 .hand{font-family:var(--hand);color:var(--markink);line-height:1.05}
 
@@ -45,14 +46,17 @@ h2.big{font-size:clamp(44px,8.4vw,136px)}
 .launch{height:340vh;background:#050506;color:#f6f1e7}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.stage .big{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:min(18.6vw,50vh);line-height:.98;transform:translateY(-52%);will-change:opacity,transform}
+.stage .big{position:absolute;left:var(--hl,var(--pad));top:51%;font-size:var(--hs,min(10.6vw,26vh));line-height:1;white-space:nowrap;transform:translateY(-100%);will-change:opacity,transform}
 .stage .big>span{display:block}
 .white{position:absolute;inset:0;background:var(--table);opacity:0}
 .bloom{position:absolute;left:54%;top:78%;width:40vmax;height:40vmax;margin:-20vmax;border-radius:50%;background:radial-gradient(closest-side,#fff 30%,rgba(255,246,226,.75) 55%,transparent);opacity:0}
 .nav{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:20px var(--pad);font-size:16px;color:#f6f1e7}
-.nav b{font:400 28px/1 var(--big)}.nav div{display:flex;gap:28px}.nav a{text-decoration:none}.nav div a:hover{text-decoration:underline;text-underline-offset:5px}
-.under{position:absolute;z-index:3;left:var(--pad);right:var(--pad);bottom:28px;display:flex;justify-content:space-between;align-items:end;gap:24px}
-.under p{font-size:17px;max-width:21em}.under .go{font:400 26px/1 var(--hand);color:#ff7a5c;white-space:nowrap}
+.logo{display:block;height:30px;width:auto}.nav div{display:flex;gap:28px}.nav a{text-decoration:none}.nav div a:hover{text-decoration:underline;text-underline-offset:5px}
+.under{position:absolute;z-index:3;left:var(--hl,var(--pad));top:51%;width:min(40vw,33em);margin-top:28px}
+.under p{font-size:clamp(18px,1.6vw,24px);line-height:1.45}
+.under .acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:28px}.under .acts a{text-underline-offset:5px}
+.under .pip{background:#f6f1e7;color:#111}.under .pip:hover{background:#fff}.under .pip em{color:var(--markink)}
+.go{position:absolute;z-index:3;right:var(--pad);bottom:28px;font:400 26px/1 var(--hand);color:#ff7a5c;white-space:nowrap}
 
 .pip{display:inline-flex;align-items:center;gap:16px;border:0;background:var(--ink);color:#fff;font:400 18px/1 var(--mono);padding:20px 24px;transition:background .15s}
 .pip:hover{background:#2c2c2f}.pip em{font:400 22px/1 var(--hand);color:#ff8a70}
@@ -86,6 +90,7 @@ section{padding:clamp(88px,12vw,184px) var(--pad) 0}
 .ring{position:absolute;inset:-4px -10px;width:calc(100% + 20px);height:calc(100% + 8px);pointer-events:none;overflow:visible;clip-path:inset(-10% 110% -10% -10%)}
 .ring path{stroke-width:3;vector-effect:non-scaling-stroke;}
 .ask[aria-pressed=true] .ring{clip-path:inset(-10% -10% -10% -10%);transition:clip-path .6s var(--ease)}
+.screen{scroll-margin-top:64px}
 .did{margin:24px 14px 0;padding-top:20px;border-top:2px solid var(--ink);font-size:16px;line-height:24px;min-height:176px}
 .did ul{margin-top:10px;font:400 14px/24px var(--mono);color:var(--soft)}.did li b{font-weight:400;color:var(--ink)}
 .reel{position:relative;background:var(--film);margin:0 calc(var(--pad)*-1);padding:32px 0;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -130,7 +135,7 @@ section{padding:clamp(88px,12vw,184px) var(--pad) 0}
 
 /* Refusal, review */
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,104px);align-items:end}
-.pair h2.big{font-size:clamp(40px,6vw,96px)}
+.pair h2.big{font-size:clamp(36px,4.4vw,72px)}
 .pair pre,.cmd pre{margin:0;background:var(--film);color:#c9cacb;font:400 15px/1.75 var(--mono);padding:28px;overflow:auto}
 pre .r{color:#ff8a70}pre .g{color:#7ddba9}pre .w{color:#fff}
 .screenshot{margin:56px calc(var(--pad)*-1) 0;background:var(--film)}.screenshot img{display:block;width:100%;height:auto}
@@ -138,14 +143,14 @@ pre .r{color:#ff8a70}pre .g{color:#7ddba9}pre .w{color:#fff}
 /* Commands */
 .cmds{margin-top:40px}
 .cmds li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:center;border-top:2px solid var(--ink);padding:10px 0}
-.cmds b{font:400 clamp(52px,10vw,168px)/1.06 var(--big);text-transform:lowercase;transition:color .15s}
+.cmds b{font:400 clamp(44px,5.6vw,92px)/1.1 var(--big);text-transform:lowercase;transition:color .15s}
 .cmds li:hover b{color:var(--mark)}.cmds span{color:var(--soft)}
 
 /* Last light */
 .night{position:relative;margin-top:clamp(88px,12vw,184px);background:#0c0b0c;color:#f6f1e7;padding:54vh var(--pad) 40px}
 .night::before{content:"";position:absolute;inset:0 0 auto;height:72vh;background:url(film/last.jpg) center/cover;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
 .night>*{position:relative}
-.night h2.big{font-size:clamp(48px,11vw,190px)}
+.night h2.big{font-size:clamp(48px,7.4vw,124px)}
 .cmd{position:relative;margin-top:16px}.cmd pre{background:rgba(255,255,255,.07);padding:24px 110px 24px 24px;font-size:16px;color:#fff}.cmd pre span{color:#a5a5a8}
 .cmd button{position:absolute;right:12px;top:12px;height:44px;padding:0 18px;border:0;background:#f6f1e7;color:#111;font-weight:500;font-size:15px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:36px}
@@ -155,21 +160,20 @@ footer{display:flex;flex-wrap:wrap;gap:20px 56px;justify-content:space-between;m
 footer p{max-width:42em}footer nav{display:flex;flex-wrap:wrap;gap:8px 28px}
 
 @media(max-width:900px){
- .stage .big{font-size:min(29vw,21vh);line-height:1}.stage .big>span>span{display:block}
  .bench,.reads,.pair{grid-template-columns:minmax(0,1fr)}.gate{margin-right:calc(var(--pad)*-1)}
- .did{min-height:0}.list{columns:1}.cmds li{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0 20px}.cmds b{font-size:21vw}
+ .did{min-height:0}.list{columns:1}.cmds li{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0 20px}.cmds b{font-size:15vw}
  .shots{height:64px}.tick{bottom:-52px}
  .nav .far{display:none}.strips{margin-left:-28px}
 }
-@media(max-width:699px){.stage .big{text-align:left;left:var(--pad)}}
+@media(max-width:699px){.stage .big,.under{top:46%}.under{width:min(66vw,20em);margin-top:20px}}
 @media(max-width:600px){
- body{font-size:17px}.under{flex-direction:column;align-items:flex-start;gap:12px;bottom:20px}
+ body{font-size:17px}.under .pip{padding:16px;font-size:16px;gap:12px;white-space:nowrap}.go{bottom:20px;right:auto;left:var(--pad)}
  .list li{grid-template-columns:minmax(0,1fr);gap:4px}.frames{gap:2px;padding:7px}.frames u.gap{margin-left:8px}
  .take .shots div:nth-child(n+9){display:none}.pair pre{font-size:13px;padding:20px}.cmd pre{padding:20px 20px 72px;font-size:14px}.cmd button{top:auto;bottom:12px}
  .gate{padding:28px 0}.gate::before{top:7px}.gate::after{bottom:7px}.cap{line-height:40px;top:0;bottom:auto}
  .model p span{display:block;margin:2px 0 0}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.launch{height:auto}.stage{position:relative}.under .go{display:none}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.launch{height:auto}.stage{position:relative}.go{display:none}*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -180,15 +184,17 @@ footer p{max-width:42em}footer nav{display:flex;flex-wrap:wrap;gap:8px 28px}
     <p class="big" id="night" role="heading" aria-level="1" aria-label="Agents can't watch video. cutctl lets them edit it anyway."><span><span>Agents</span> <span>can't</span></span><span><span>watch</span> <span>video</span></span></p>
     <canvas id="front" aria-hidden="true"></canvas>
     <div class="bloom" id="bloom"></div><div class="white" id="white"></div>
-    <nav class="nav" id="nav" aria-label="Main"><b>cutctl</b><div><a class="far" href="#critic">Critic</a><a class="far" href="#models">Models</a><a href="#install">Install</a><a href="https://github.com/kirasvg/cutctl">GitHub</a></div></nav>
-    <div class="under" id="under"><p>cutctl is a free video editing engine for AI agents. It runs on your own computer.</p><span class="go">scroll to light the engines</span></div>
+    <nav class="nav" id="nav" aria-label="Main"><svg class="logo" role="img" aria-label="cutctl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 100"><path fill="currentColor" fill-rule="evenodd" d="M15 7H54.2L39.8 79H15a7 7 0 0 1 -7 -7V14a7 7 0 0 1 7 -7zM19.5 15h8.0a2.5 2.5 0 0 1 2.5 2.5v6.0a2.5 2.5 0 0 1 -2.5 2.5h-8.0a2.5 2.5 0 0 1 -2.5 -2.5v-6.0a2.5 2.5 0 0 1 2.5 -2.5zM19.5 60h8.0a2.5 2.5 0 0 1 2.5 2.5v6.0a2.5 2.5 0 0 1 -2.5 2.5h-8.0a2.5 2.5 0 0 1 -2.5 -2.5v-6.0a2.5 2.5 0 0 1 2.5 -2.5zM62.2 21H85a7 7 0 0 1 7 7V86a7 7 0 0 1 -7 7H47.8zM72.5 29h8.0a2.5 2.5 0 0 1 2.5 2.5v6.0a2.5 2.5 0 0 1 -2.5 2.5h-8.0a2.5 2.5 0 0 1 -2.5 -2.5v-6.0a2.5 2.5 0 0 1 2.5 -2.5zM72.5 74h8.0a2.5 2.5 0 0 1 2.5 2.5v6.0a2.5 2.5 0 0 1 -2.5 2.5h-8.0a2.5 2.5 0 0 1 -2.5 -2.5v-6.0a2.5 2.5 0 0 1 2.5 -2.5z"/><path fill="currentColor" fill-rule="evenodd" d="M137.56 93.78Q125.24 93.78 120.09 87.48Q114.93 81.17 114.93 68.96V46.38Q114.93 37.2 116.89 31.09Q118.84 24.98 123.73 21.95Q128.61 18.92 137.31 18.92Q143.37 18.92 148.18 21.07Q153 23.22 155.78 27.38Q158.57 31.53 158.57 37.54V48.73H140.73V38.47Q140.73 35.93 140 34.19Q139.27 32.46 136.82 32.46Q132.52 32.46 132.52 38.57V74.09Q132.52 76.34 133.5 78.22Q134.48 80.1 136.72 80.1Q139.02 80.1 139.93 78.27Q140.83 76.44 140.83 73.99V61.68H158.57V74.48Q158.57 80.54 155.86 84.86Q153.14 89.19 148.4 91.49Q143.66 93.78 137.56 93.78ZM178.8 93.78Q172.93 93.78 169.83 91.34Q166.73 88.9 165.6 84.52Q164.48 80.15 164.48 74.29V19.7H182.07V72.23Q182.07 76.63 182.75 78.37Q183.44 80.1 185.98 80.1Q188.72 80.1 189.42 77.66Q190.13 75.21 190.13 71.35V19.7H207.58V93H190.08V85.18Q188.42 89.38 186.1 91.58Q183.78 93.78 178.8 93.78ZM229.66 93.78Q222.58 93.78 220.11 90.78Q217.64 87.77 217.64 81.57V35.88H212.71V22.54H217.64V7H234.65V22.54H239.58V35.88H234.65V77.46Q234.65 79.27 235.23 80Q235.82 80.74 237.48 80.74Q238.65 80.74 239.58 80.54V92.46Q239 92.66 235.92 93.22Q232.84 93.78 229.66 93.78ZM267.19 93.78Q254.88 93.78 249.72 87.48Q244.57 81.17 244.57 68.96V46.38Q244.57 37.2 246.52 31.09Q248.48 24.98 253.36 21.95Q258.25 18.92 266.95 18.92Q273.01 18.92 277.82 21.07Q282.63 23.22 285.42 27.38Q288.2 31.53 288.2 37.54V48.73H270.37V38.47Q270.37 35.93 269.63 34.19Q268.9 32.46 266.46 32.46Q262.16 32.46 262.16 38.57V74.09Q262.16 76.34 263.14 78.22Q264.11 80.1 266.36 80.1Q268.66 80.1 269.56 78.27Q270.46 76.44 270.46 73.99V61.68H288.2V74.48Q288.2 80.54 285.49 84.86Q282.78 89.19 278.04 91.49Q273.3 93.78 267.19 93.78ZM309.36 93.78Q302.28 93.78 299.81 90.78Q297.34 87.77 297.34 81.57V35.88H292.4V22.54H297.34V7H314.34V22.54H319.28V35.88H314.34V77.46Q314.34 79.27 314.93 80Q315.52 80.74 317.18 80.74Q318.35 80.74 319.28 80.54V92.46Q318.69 92.66 315.61 93.22Q312.54 93.78 309.36 93.78ZM324.85 93V7H342.64V93Z"/></svg><div><a class="far" href="#critic">Critic</a><a class="far" href="#models">Models</a><a href="#install">Install</a><a href="https://github.com/kirasvg/cutctl">GitHub</a></div></nav>
+    <div class="under" id="under"><p>cutctl is a free video editing engine for AI agents. It runs on your own computer.</p>
+      <div class="acts"><button class="pip" type="button" data-copy="pip install cutctl" aria-label="Copy the install command: pip install cutctl">pip install cutctl <em aria-live="polite">copy</em></button><a href="#screen">Watch the film</a></div></div>
+    <span class="go" id="go">scroll to light the engines</span>
   </div>
 </header>
 
 <main>
 <div class="day">
   <p class="big">cutctl lets them edit it <span class="struck">anyway<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14C38 5 82 15 120 9S172 6 198 12"/></svg></span></p>
-  <div class="row"><button class="pip" type="button" data-copy="pip install cutctl" aria-label="Copy the install command: pip install cutctl">pip install cutctl <em aria-live="polite">copy</em></button><p>Your agent writes the edit. cutctl renders it, checks it, and hands you a finished video. No editor app, no account, no cloud.</p></div>
+  <div class="row"><p>Your agent writes the edit. cutctl renders it, checks it, and hands you a finished video. No editor app, no account, no cloud.</p></div>
 </div>
 
 <section id="edit" aria-labelledby="edit-h">
@@ -330,29 +336,36 @@ cutctl init my-project    <span># a folder, and the line that connects your agen
     return { k: k, x: x, y: H - ih * k, w: iw * k, h: ih * k };
   }
   function paint(i) {
-    var j = i; while (j > 0 && !(frames[j] && frames[j].complete && frames[j].naturalWidth)) j--;
-    if (!frames[j] || !frames[j].naturalWidth) return;
+    var ok = function (n) { return frames[n] && frames[n].complete && frames[n].naturalWidth; }, j = i;
+    while (j >= 0 && !ok(j)) j--;                       // the nearest frame we have, earlier first
+    if (j < 0) { j = i; while (j < N && !ok(j)) j++; }
+    if (j >= N) return;
     var c = sky.getContext("2d"), q = place(); c.drawImage(frames[j], q.x, q.y, q.w, q.h);
     var f = front.getContext("2d"); f.clearRect(0, 0, W, H);
     if (rocket.naturalWidth) { var ox = small ? 840 - 564 : 840; f.drawImage(rocket, q.x + ox * q.k, q.y + 100 * q.k, 120 * q.k, 800 * q.k); }
   }
   function size() {
     var r = Math.min(devicePixelRatio || 1, 2), s = sky.parentNode; W = s.clientWidth * r; H = s.clientHeight * r;
-    [sky, front].forEach(function (c) { c.width = W; c.height = H; }); last = -1; move();
+    [sky, front].forEach(function (c) { c.width = W; c.height = H; }); last = -1;
+    // The headline ends on the rocket's left edge, which covers just the tip of the T: hide more and "can't" reads "can".
+    var q = place(), n = $("night"), st = s.parentNode.style, pad = parseFloat(getComputedStyle($("nav")).paddingLeft), edge = (q.x + (small ? 296 : 864) * q.k) / r;
+    st.setProperty("--hs", "100px"); var em = n.offsetWidth / 100 - .09, hs = Math.min((edge - pad) / em, innerHeight * .2);
+    st.setProperty("--hs", hs + "px"); st.setProperty("--hl", edge - hs * em + "px"); move();
   }
   function move() {
     var box = $("launch").getBoundingClientRect(), p = calm ? 0 : clamp(-box.top / Math.max(1, box.height - innerHeight));
     if (box.bottom < -50) return;
     var i = Math.round(ramp(p, .04, .92) * (N - 1)), out = ramp(p, .1, .24);
     if (i !== last) { last = i; paint(i); }
-    $("night").style.opacity = 1 - out; $("night").style.transform = "translateY(" + (-52 - out * 14) + "%)";
-    front.style.opacity = 1 - ramp(p, .1, .2); $("under").style.opacity = 1 - ramp(p, .02, .1);
+    $("night").style.opacity = 1 - out; $("night").style.transform = "translateY(" + (-100 - out * 14) + "%)";
+    front.style.opacity = 1 - ramp(p, .1, .2); $("under").style.opacity = 1 - out; $("under").style.visibility = out === 1 ? "hidden" : ""; $("go").style.opacity = 1 - ramp(p, .02, .1);
     var b = ramp(p, .62, .95); $("bloom").style.opacity = b; $("bloom").style.transform = "scale(" + (.3 + b * 4.2) + ")";
     $("white").style.opacity = ramp(p, .8, .98); $("nav").style.opacity = 1 - ramp(p, .55, .7); $("nav").style.visibility = p > .7 ? "hidden" : "";
   }
-  function load(i) { var m = new Image(); m.onload = function () { if (i <= last || last < 0) { paint(Math.max(last, 0)); } if (i + 4 < N && !calm) load(i + 4); }; m.src = src(i); frames[i] = m; }
+  function load(i, again) { var m = new Image(); m.onload = function () { paint(Math.max(last, 0)); if (i + 4 < N && !calm) load(i + 4); };
+    m.onerror = function () { if (again) { if (i + 4 < N && !calm) load(i + 4); } else setTimeout(load, 700, i, true); }; m.src = src(i); frames[i] = m; }
   rocket.onload = function () { paint(Math.max(last, 0)); }; rocket.src = "film/rocket.webp";
-  size(); load(0); if (!calm) { load(1); load(2); load(3); }
+  size(); if (document.fonts) document.fonts.ready.then(size); load(0); if (!calm) { load(1); load(2); load(3); }
   addEventListener("resize", size); addEventListener("scroll", function () { requestAnimationFrame(move); }, { passive: true });
 
   // Copy, and the agent tabs.
