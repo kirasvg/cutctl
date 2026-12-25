@@ -377,3 +377,27 @@ effect list works for a quiet and a loud recording. Per-cue `gain_db` still adds
 when it is measured), brings clips recorded at different distances to one level, and lifts quiet words.
 Options: `{"hum": "auto", "match": true, "level": 0.6}`. Pieces without a voice are left alone. The render's `checks.dialogue`
 says what was done to each clip. It doesn't remove echo or a second voice.
+
+## A sound for anything you can describe
+
+`cutctl sounds "a wooden door closing" --find` ranks the sounds already on this computer. When nothing is close:
+
+| Source | Command | What you get | Licence |
+|---|---|---|---|
+| Earshot, offline | `sounds --setup earshot` once (350 MB), then `sounds "a dog barking" --make dog.wav` | 922 everyday sounds, made on this computer in about 3 s; `--seed 1` gives another take; `lacks` says what it couldn't do | the sound is yours |
+| uisfx | `sounds --setup uisfx` once | 78 clicks, toggles and notifications, used like any `sample` | CC0 |
+| Openverse, online | `sounds "crowd cheering" --online`, then add `--get 2 --out sounds` | recorded clips from Freesound, Wikimedia and Jamendo | CC0 or public domain; `--credit` also shows CC BY |
+
+The words of an `--online` search are sent to openverse.org; nothing else is, and nothing is searched unless you ask.
+Openverse allows 10 searches a day without a key. For more, register a free key yourself
+(https://api.openverse.org/v1/#tag/auth) and put it in `~/.cutctl/openverse.json` as
+`{"client_id": "...", "client_secret": "..."}`.
+
+Downloads are re-encoded, and `sounds.json` beside them keeps the maker, licence and page. `cutctl sounds --credits my.edit.json`
+lists them, and `deliver` writes `credits.txt` when a CC BY sound is in the edit: paste it into the description.
+
+With the plain steps, `add_sound` does this alone: an exact match here, else Earshot, else the nearest one, and it says which.
+
+**Placing them.** Put the loud point on the event or up to 20 ms after it (`"align": "peak"`). One sound per thing the
+viewer sees, about five in ten seconds, at most three layers for a big hit. Give the first two seconds one. Keep low
+booms for heavy moments, and small sounds 6 to 10 dB lower while somebody talks.

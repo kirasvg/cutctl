@@ -100,7 +100,8 @@ def build_parser():
 
     sub.add_parser("capabilities", help="experimental operation support, distinct from runtime health")
     for command in ("ids", "apply", "undo", "recover", "revision"):
-        p = sub.add_parser(command, help="experimental guarded OEP " + command)
+        p = sub.add_parser(command, help={"ids": "list the stable ids of shots, layers and sounds in an edit", "apply": "change an edit through checked operations, with undo",
+                                               "undo": "take back the last operation", "recover": "finish or roll back an interrupted change", "revision": "fingerprint of an edit as it is now"}[command])
         p.add_argument("edit")
         if command == "ids":
             p.add_argument("--write", action="store_true")
@@ -235,9 +236,10 @@ def build_parser():
     p = sub.add_parser("guide", help="moves for turning a person's note into a change (guides/moves.md)")
     p.add_argument("move", nargs="?", help="one move, e.g. quieter, bolder, retime, typeset, refuse")
 
-    p = sub.add_parser("matte", help="person mattes for still frames (macOS, Apple Vision)")
-    p.add_argument("frames", nargs="+")
-    p.add_argument("--out", required=True)
+    p = sub.add_parser("matte", help="person mattes for still frames (Apple Vision, or a one-time setup on Linux)")
+    p.add_argument("frames", nargs="*")
+    p.add_argument("--out")
+    p.add_argument("--setup", action="store_true", help="add person cutouts to a computer without macOS (free, about 300 MB, once)")
 
     p = sub.add_parser("check", help="validate an edit.json and print its timeline, without rendering")
     p.add_argument("edit")
@@ -468,7 +470,7 @@ def build_parser():
     p.add_argument("--model")
     p.add_argument("--out", required=True)
     p.add_argument("--only", help="comma-separated requests")
-    p.add_argument("--set", dest="which", choices=["first", "second", "whole"], default="first", help="which set of requests")
+    p.add_argument("--set", dest="which", choices=["first", "second", "whole", "fresh"], default="first", help="which set of requests")
     p = sub.add_parser("mcp", help="run as an MCP server on stdio, so any agent can call studio as tools")
     p.add_argument("--full", action="store_true", help="list every tool instead of the core editing loop")
     p.add_argument("--pack", action="append", default=[], metavar="NAME",
@@ -524,6 +526,16 @@ def build_parser():
     p.add_argument("--audition", metavar="OUT.wav", help="render the matching sounds back to back, with spectrograms")
     p.add_argument("--names", help="comma-separated sounds to audition instead of the query matches")
     p.add_argument("--key", help="tune tunable sounds to this key, e.g. 'E minor'")
+    p.add_argument("--find", action="store_true", help="describe the sound in words: ranks the sounds on this machine")
+    p.add_argument("--make", metavar="OUT.wav", help="render the described sound with Earshot (offline, after --setup earshot)")
+    p.add_argument("--seed", type=int, default=0, help="with --make: another take")
+    p.add_argument("--sound", help="with --make: an Earshot design by name, from its 'also' list")
+    p.add_argument("--online", action="store_true", help="search openly licensed clips on openverse.org (sends the words there)")
+    p.add_argument("--credit", action="store_true", help="with --online: also show CC BY clips, whose maker must be credited")
+    p.add_argument("--get", type=int, metavar="N", help="with --online: download result N into --out")
+    p.add_argument("--out", default="sounds", help="folder for --get (default: sounds)")
+    p.add_argument("--setup", choices=["earshot", "uisfx"], help="add 922 everyday sounds (350 MB) or 78 interface sounds (free, one download)")
+    p.add_argument("--credits", metavar="EDIT", help="who made the found sounds in this edit, and which need a credit")
 
     p = sub.add_parser("selftest", help="check the tools against generated videos with known answers")
     p.add_argument("--part", metavar="K/N", help="run only every N-th group from the K-th, to split the suite into parts")
@@ -536,7 +548,36 @@ def shorts_response(operation, *args):
     return shorts.response(operation, *args)
 
 
+def _front(argv):
+    """Help and unknown commands, answered in a screenful instead of a list of every command. None: go on."""
+    first = argv[0] if argv else "--help"
+    if first in ("-h", "--help") or argv in (["help"],):
+        from . import agent_docs
+        print(agent_docs.everyday_help())
+        return 0
+    if first.startswith("-"):
+        return None
+    from . import agent_docs
+    names = agent_docs.command_help()
+    if first == "help":
+        if len(argv) == 2 and argv[1] in names:
+            build_parser().parse_args([argv[1], "--help"])
+        found = agent_docs.full_help(() if argv[1:] == ["all"] else argv[1:])
+        print(found or "Nothing matches \"%s\". cutctl help all lists every command." % " ".join(argv[1:]))
+        return 0 if found else 1
+    if first not in names:
+        import difflib
+        near = difflib.get_close_matches(first, names, 3, .6) or [n for n in names if first in n or n in first][:3]
+        sys.stderr.write("cutctl: there is no command \"%s\".%s\n" % (first, " Did you mean %s?" % " or ".join(near) if near else " cutctl --help shows the everyday ones, cutctl help WORDS finds the rest."))
+        return 2
+    return None
+
+
 def main(argv=None):
+    code = _front(list(sys.argv[1:] if argv is None else argv))
+    if code is not None:
+        sys.exit(code) if code else None
+        return
     a = build_parser().parse_args(argv)
     from . import workspace
     policy=workspace.active() or (workspace.activate(a.workspace or os.environ["STUDIO_WORKSPACE"]) if a.workspace or os.environ.get("STUDIO_WORKSPACE") else None)
@@ -984,7 +1025,19 @@ def _dispatch(a):
             sys.exit("studio: no move '%s'; choose from %s" % (a.move, ", ".join(guide.moves())))
         print(text)
     elif a.cmd == "matte":
-        exe = media.seg_exe()
+        if a.setup:
+            from . import cutout
+            try:
+                print(json.dumps(cutout.setup(lambda m: print(m, file=sys.stderr)), indent=1))
+            except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+                sys.exit("cutctl matte: %s" % exc)
+            return
+        if not a.frames or not a.out:
+            sys.exit("cutctl matte: needs frames and --out DIR (or --setup)")
+        try:
+            exe = media.seg_exe()
+        except ValueError as exc:
+            sys.exit("cutctl matte: %s" % exc)
         os.makedirs(a.out, exist_ok=True)
         from PIL import Image
         from . import matte
@@ -1395,8 +1448,33 @@ def _dispatch(a):
         else:
             print(notes.markdown(a.edit, rows))
     elif a.cmd == "sounds":
-        from . import soundboard
-        if a.audition:
+        from . import soundboard, soundfind
+        if a.setup or a.credits or a.find or a.make or a.online:
+            try:
+                if a.setup:
+                    out = soundfind.setup(a.setup, lambda m: print(m, file=sys.stderr))
+                elif a.credits:
+                    from . import spec
+                    out = [{"credit": line, "needed": needed} for line, needed in soundfind.credits(spec.load(a.credits), os.path.dirname(os.path.abspath(a.credits)))]
+                elif not a.query:
+                    raise ValueError("say what the sound is, such as: cutctl sounds \"a wooden door closing\" --find")
+                elif a.make:
+                    out = soundfind.make(a.query, a.make, a.seed, a.sound)
+                    soundfind.note(a.make, {k: out[k] for k in ("asked", "is", "seed", "license", "from")})
+                elif a.online:
+                    out = soundfind.online(a.query, a.credit)
+                    if a.get is not None:
+                        if not 1 <= a.get <= len(out):
+                            raise ValueError("--get takes 1 to %d for this search" % len(out))
+                        row = out[a.get - 1]
+                        out = dict(row, file=str(soundfind.fetch(row, a.out)))
+                else:
+                    out = {"here": soundfind.here(a.query, 8), "earshot": "ready: add --make out.wav" if soundfind.ready() else "not set up: cutctl sounds --setup earshot",
+                           "more": "add --online to search openly licensed clips"}
+                print(json.dumps(out, indent=1, ensure_ascii=False))
+            except ValueError as exc:
+                sys.exit("cutctl sounds: " + str(exc))
+        elif a.audition:
             if a.names:
                 names = [n.strip() for n in a.names.split(",") if n.strip()]
             else:

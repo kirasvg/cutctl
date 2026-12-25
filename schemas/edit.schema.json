@@ -7354,6 +7354,9 @@
        "cleanup": {
         "type": "boolean"
        },
+       "steady": {
+        "type": "boolean"
+       },
        "source_aligned": {
         "type": "boolean"
        }

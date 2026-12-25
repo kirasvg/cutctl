@@ -207,7 +207,7 @@ def _build():
                     "scale, rotate (degrees), offset and pivot of the matted person, frame fractions",
                     "properties": {k: {} for k in ("scale", "rotate", "offset", "pivot")}},
         "matte": {"type": "object", "additionalProperties": False, "properties": {
-            "file": {"type": "string"}, "start": {"type": "integer"}, "cleanup": {"type": "boolean"},
+            "file": {"type": "string"}, "start": {"type": "integer"}, "cleanup": {"type": "boolean"}, "steady": {"type": "boolean"},
             "source_aligned": {"type": "boolean"}}},
         "chroma_key": {"oneOf": [{"type": "boolean"}, {"type": "object", "additionalProperties": False, "description":
                       "green or blue screen: the person is keyed over the shot's background", "properties": {

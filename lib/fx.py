@@ -3,13 +3,14 @@
 Sizes are fractions of the frame width, so an edit renders the same at any scale.
 Every numeric parameter accepts an animated value (see ease.val).
 """
+import functools
 import math
 
 import numpy as np
 from PIL import Image, ImageFilter
 
 from .ease import EASE, val
-from . import grading, huecurves, qualifier, sdr_transform
+from . import grading, huecurves, qualifier, sdr_transform, tiles
 
 LUMA = np.array([0.299, 0.587, 0.114], np.float32)
 FX = {}       # name -> function(x, p, c, state)
@@ -24,6 +25,32 @@ def fx(name, *params):
     return reg
 
 
+ROWS = {}     # name -> function that returns rows(strip, y0, y1): effects that need to know where a pixel is
+
+
+def by_rows(name, *params):
+    """Register an effect that works out its settings once per frame, then finishes any band of rows alone."""
+    def reg(f):
+        @functools.wraps(f)
+        def whole(x, p, c, st):
+            return _run_rows([f(x, p, c, st)], x)
+        ROWS[name] = (f, whole)
+        return fx(name, *params)(whole)
+    return reg
+
+
+def _run_rows(work, x):
+    out = np.empty_like(x)
+
+    def band(a, b):
+        s = x[a:b]
+        for f in work:
+            s = f(s, a, b)
+        out[a:b] = s
+    tiles.strips(len(x), band)
+    return out
+
+
 def color(c):
     if isinstance(c, str):
         c = c.lstrip("#")
@@ -32,6 +59,9 @@ def color(c):
 
 
 def to_u8(x):
+    x = np.asarray(x)
+    if x.ndim == 3 and x.dtype == np.float32 and x.size > 300000:
+        return tiles.to_u8(x)
     return (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
@@ -40,7 +70,10 @@ def _pil(x):
 
 
 def _np(img):
-    return np.asarray(img, np.float32) / 255.0
+    a = np.asarray(img)
+    if a.ndim == 3 and a.dtype == np.uint8 and a.size > 300000:
+        return tiles.to_float(a)
+    return a.astype(np.float32) / 255.0
 
 
 def affine(x, zoom=1.0, rot=0.0, dx=0.0, dy=0.0):
@@ -325,25 +358,30 @@ def _echo(x, p, c, st):
 _GRAIN, _VIG = {}, {}
 
 
-@fx("grain", "amount")
+@by_rows("grain", "amount")
 def _grain(x, p, c, st):
     h, w = x.shape[:2]
     key = (h, w, c.seed)
     if key not in _GRAIN:
         r = np.random.RandomState(c.seed + 3)
         _GRAIN[key] = [r.standard_normal((h // 2 + 1, w // 2 + 1)).astype(np.float32) for _ in range(8)]
-    g = _GRAIN[key][c.g % 8]
-    return np.clip(x + np.repeat(np.repeat(g, 2, 0), 2, 1)[:h, :w, None] * val(p.get("amount"), c, 0.035), 0, 1)
+    g, amount = _GRAIN[key][c.g % 8], val(p.get("amount"), c, 0.035)
+
+    def rows(s, y0, y1):
+        n = np.repeat(np.repeat(g[y0 // 2:(y1 + 1) // 2], 2, 0), 2, 1)[y0 % 2:y0 % 2 + y1 - y0, :w, None]
+        return np.clip(s + n * amount, 0, 1)
+    return rows
 
 
-@fx("vignette", "amount")
+@by_rows("vignette", "amount")
 def _vignette(x, p, c, st):
     h, w = x.shape[:2]
     if (h, w) not in _VIG:
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
         r = np.sqrt(((xx - w / 2.0) / (w / 2.0)) ** 2 * 0.8 + ((yy - h / 2.0) / (h / 2.0)) ** 2)
         _VIG[(h, w)] = (np.clip(r, 0, 1.6) ** 2.2)[..., None]
-    return x * (1 - val(p.get("amount"), c, 0.35) * _VIG[(h, w)])
+    shade, amount = _VIG[(h, w)], val(p.get("amount"), c, 0.35)
+    return lambda s, y0, y1: s * (1 - amount * shade[y0:y1])
 
 
 # ---------------------------------------------------------------- film and lens finishing
@@ -403,17 +441,30 @@ def _gate_weave(x, p, c, st):
     return affine(x, 1.0 + 2.5 * amt / c.W, 0.0, dx, dy * 0.6)
 
 
-@fx("film_grain", "amount", "size")
+def _film_noise(g, seed, h, w):
+    r = np.random.RandomState((seed * 31 + g * 977) % (2 ** 32))
+    return r.standard_normal((h, w, 3)).astype(np.float32)
+
+
+_NOISE = tiles.Noise(_film_noise)
+
+
+@by_rows("film_grain", "amount", "size")
 def _film_grain(x, p, c, st):
     """Per-channel grain that is strongest in the midtones, like a negative (not flat digital noise)."""
     h, w = x.shape[:2]
     sz = max(1, int(val(p.get("size"), c, 0.0015) * w))
-    r = np.random.RandomState((c.seed * 31 + c.g * 977) % (2 ** 32))
-    n = r.standard_normal((h // sz + 1, w // sz + 1, 3)).astype(np.float32)
-    n = np.repeat(np.repeat(n, sz, 0), sz, 1)[:h, :w]
-    l = (x @ LUMA)[..., None]
-    mid = 4 * l * (1 - l)  # 0 at black and white, 1 at mid grey
-    return np.clip(x + n * (0.35 + 0.65 * mid) * val(p.get("amount"), c, 0.05), 0, 1)
+    noise, amount = _NOISE.get(c.g, c.seed, h // sz + 1, w // sz + 1), val(p.get("amount"), c, 0.05)
+
+    def rows(s, y0, y1):
+        a = y0 // sz
+        n = noise[a:(y1 - 1) // sz + 1]
+        if sz > 1:
+            n = np.repeat(np.repeat(n, sz, 0), sz, 1)[y0 - a * sz:y1 - a * sz]
+        l = (s @ LUMA)[..., None]
+        mid = 4 * l * (1 - l)  # 0 at black and white, 1 at mid grey
+        return np.clip(s + n[:, :w] * (0.35 + 0.65 * mid) * amount, 0, 1)
+    return rows
 
 
 @fx("lens", "distortion", "vignette")
@@ -433,9 +484,13 @@ def _lens(x, p, c, st):
                      np.clip(ny * f * (w / 2) + h / 2, 0, h - 1).astype(np.int32),
                      (1 / (1 + r2 * 0.6)) ** 2)
     sx, sy, fall = _VIG[key]
-    out = x[sy, sx]
     v = val(p.get("vignette"), c, 0.5)
-    return out * (1 - v + v * fall[..., None])
+    out = np.empty_like(x)
+
+    def rows(a, b):
+        out[a:b] = x[sy[a:b], sx[a:b]] * (1 - v + v * fall[a:b, :, None])
+    tiles.strips(h, rows)
+    return out
 
 
 @fx("light_leak", "amount", "speed", "color")
@@ -550,11 +605,33 @@ COLOR_ONLY = {"grade", "hue_curves", "grade_lgg", "grade_curves", "grade_hsl", "
 COMMON = {"id", "type", "from_frame", "to_frame", "within"}
 
 
+# Effects whose own function gives the same pixels on a band of rows as on the whole frame.
+PIXEL = {name: FX[name] for name in ("grade", "grade_lgg", "grade_curves", "grade_hsl", "hue_curves", "bw", "tint", "invert", "flash", "lut")}
+
+
+def _rows(p, x, lc, state):
+    """This effect as rows(strip, y0, y1), or None when it needs the whole frame (or was replaced)."""
+    name = p["type"]
+    if name in ROWS and FX[name] is ROWS[name][1]:
+        return ROWS[name][0](x, p, lc, state)
+    if name in PIXEL and FX[name] is PIXEL[name]:
+        return lambda s, y0, y1: PIXEL[name](s, p, lc, state)
+
+
 def apply(effects, x, c, st, subject=None):
+    """Neighbouring effects that work row by row share one trip through the frame."""
+    waiting = []
+    split = x.dtype == np.float32 and x.shape[0] >= 3 * tiles.ROWS
     for k, p in enumerate(effects or []):
         if c.i < p.get("from_frame", 0) or c.i >= p.get("to_frame", 10 ** 9):
             continue
         lc = c.local(c.i - p.get("from_frame", 0), min(c.n, p.get("to_frame", c.n)) - p.get("from_frame", 0))
+        rows = _rows(p, x, lc, st.setdefault(k, {})) if split and not p.get("within") else None
+        if rows:
+            waiting.append(rows)
+            continue
+        if waiting:
+            x, waiting = _run_rows(waiting, x), []
         if p.get("within"):
             # Only inside a shape (which may follow a face or an object): the rest of the frame stays as it was.
             from . import layerfx
@@ -564,7 +641,7 @@ def apply(effects, x, c, st, subject=None):
                 x = x + (done - x) * a
             continue
         x = FX[p["type"]](x, p, lc, st.setdefault(k, {}))
-    return x
+    return _run_rows(waiting, x) if waiting else x
 
 
 # Registered here so all consumers see the same effect registry.

@@ -1,11 +1,19 @@
 # Changelog
+- Release: PyPI uploads skip Sigstore attestations for now, because its transparency log was returning server errors.
 
 ## Unreleased
 
+- **Rendering is two to three times faster, with the same frames.** 1080x1920 on an 8 GB M3: the demo went from 2.6 to 7.3 frames a second and a talking clip with captions from 12.5 to 23. Colour and film effects run in bands on several cores, footage is decoded ahead, and the final encode uses a faster preset at a higher quality setting (files are about a third larger).
+- **Ten commands to learn instead of 77.** `cutctl --help` shows the everyday ones, `cutctl help WORDS` finds one by what it does, `cutctl help all` lists everything with the experimental ones apart. Every old command still works. A mistyped command suggests the right one. `AGENTS.md` is 23% shorter; the full table is `guides/commands.md`. `assist` is now stable.
+- **Sounds for anything you can describe.** `cutctl sounds "a door closing" --find`, `--make` (Earshot, offline), `--online` (Openverse, licence checked, credits kept), and an `add_sound` plain step. `deliver` writes `credits.txt` when a sound needs one.
+- **Steadier cutouts:** `"matte": {"steady": true}` takes out patches and edges that flash on for a frame.
+- **Cutouts on Linux (tested only on a Mac so far):** `cutctl matte --setup` adds MODNet (Apache-2.0) once; edits stay the same.
+- **Cleaner slow motion:** the plain steps use motion flow when a clip lacks real frames, and `check` recommends it over blending, which leaves double images.
+- `new_video` plain step: a whole first cut from the footage (chosen lines, other clips, title, zooms, ending) that is then changed as asked.
 - **Any model can edit.** `cutctl assist` gives a model plain editing steps instead of the edit format, puts its cuts on whole words and beats, and doesn't accept "done" while a fault can be measured. It works with a model on this Mac (llama.cpp), any OpenAI-compatible address, or any MCP client (`mcp --pack plain`). See `guides/any-model.md`.
 - The page's Chat uses the same steps, lists a local model or your own server, and sends measured faults back to the agent once after each reply.
 - The plain steps can finish a video, not only change it: `cover_speech` shows other footage while somebody talks and `polish` adds punch-ins, slow pushes and a music fade. `finish` and `check` point out footage used twice; `finish` also mentions pictures held too long and jump cuts. `audio.music` gains `fade_in_s` and `fade_out_s`.
-- `cutctl bench-people` scores agents and models on 22 plain requests, by the finished edit.
+- `cutctl bench-people` scores agents and models on 25 plain requests, by the finished edit.
 - Green and blue screens: `chroma_key` on a shot, with soft hair and the screen's colour taken off the person.
 - `hue_curves` effect; `within` limits any effect to a shape, a tracked box or the person; `grade.temperature`; `adjust` puts one look on several shots.
 - `repair` gains `denoise`, `deflicker` and `lens`. `audio.dialogue` removes hum and levels voices.
@@ -43,7 +51,6 @@
 
 ## 0.2.2
 
-- Release: PyPI uploads skip Sigstore attestations for now, because its transparency log was returning server errors.
 - Windows: the workspace guard no longer mistakes drive paths such as `C:\...` for URLs, which blocked Python's own imports and broke `cutctl mcp` there.
 - Windows: a blocking file lock now waits for the holder, as it does on macOS and Linux, instead of failing after 10 seconds.
 

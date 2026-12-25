@@ -153,7 +153,10 @@ def loudness(path):
 
 
 def seg_exe():
-    """Path to the compiled Apple Vision person-matte tool, building it on first use."""
+    """Path to the person-matte tool: Apple Vision on a Mac (built on first use), else the optional add-on."""
+    from . import cutout
+    if not cutout.vision():
+        return cutout.tool()
     return swift_tool("seg")
 
 

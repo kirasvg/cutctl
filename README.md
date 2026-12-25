@@ -45,13 +45,13 @@ reference videos you admire (`teardown --profile`).
 
 ## Built for any agent
 
-- **A harness, so the model matters less.** `mcp --pack plain` gives a model 15 editing steps in seconds and names
+- **A harness, so the model matters less.** `mcp --pack plain` gives a model 18 editing steps in seconds and names
   instead of the edit format. cutctl puts the cuts on whole words and beats, and a request isn't finished while a
   fault can still be measured. `cutctl assist` runs the same steps with a model on your own computer or any
   OpenAI-compatible server. See [editing with any model](guides/any-model.md) and the results below.
 
 - **A small default tool list.** `cutctl mcp` lists 14 core tools, about 7 KB of schema.
-  Add `--pack footage,shorts,multicam,resolve,…` or `--full` (85 tools) when you need more.
+  Add `--pack footage,shorts,multicam,resolve,…` or `--full` (87 tools) when you need more.
 - **Errors that say how to fix themselves.** A refused edit returns the failing path, the
   allowed values, a "did you mean" and a corrected operation.
 - **Guarded edits.** Every change checks the revision it was based on and journals the
@@ -61,7 +61,7 @@ reference videos you admire (`teardown --profile`).
 
 ### Small models against large ones
 
-`cutctl bench-people` gives an agent 22 plain requests, such as "the street shot is too dark, brighten it" or "make a
+`cutctl bench-people` gives an agent 25 plain requests, such as "the street shot is too dark, brighten it" or "make a
 12 second video that introduces the cafe", and checks the finished edit.
 
 | Edits with every check right | 18 single changes | 4 whole videos |
@@ -79,9 +79,9 @@ took four to seven.
 
 ## Requirements
 
-Python 3.9+, NumPy, Pillow, FFmpeg and ffprobe. Person mattes, Apple speech recognition and
-some probes need macOS (Swift and Apple Vision). On Linux and Windows those features report
-themselves unavailable and everything else runs. `cutctl doctor` shows what is ready.
+Python 3.9+, NumPy, Pillow, FFmpeg and ffprobe. Apple speech recognition and some probes need
+macOS (Swift and Apple Vision). Cutting out a person uses Apple Vision on a Mac and a small model from
+`cutctl matte --setup` on Linux. What a system lacks is reported as unavailable and everything else runs. `cutctl doctor` shows what is ready.
 
 ## Documentation
 

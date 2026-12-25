@@ -31,12 +31,50 @@ WORKFLOWS = {
 }
 
 EXPERIMENTAL = set((
-    "assist bench-people bench-hard bench-evidence bench-horizon capabilities execute flow-probe import-otio "
+    "bench-people bench-hard bench-evidence bench-horizon capabilities execute flow-probe import-otio "
     "follow interchange match-grade multicam observation-index proxy prune scopes find search shorts sound-events "
     "sound-events-score speech-cleanup-audition talk-cleanup talk-edit track-plane translate-captions upscale "
     "verdict-evidence visual-observe"
 ).split())
 PROBE_ONLY = {"bench-apple", "probe", "translation-probe", "upscale-probe"}
+
+# What `cutctl --help` shows: enough to go from raw clips to a finished video.
+EVERYDAY = {
+    "Start": {"init": "set up a project folder and connect your agent", "demo": "make and check an example video in about a minute"},
+    "Look": {"perceive": "measure your clips and make contact sheets of them"},
+    "Edit": {"assist": "change an edit in plain words, with a model on this computer or a server you name",
+             "review": "open the edit in your browser: watch it, comment on frames, chat",
+             "check": "find mistakes in an edit before rendering"},
+    "Finish": {"render": "make the video", "critic": "measure the result and list what to fix",
+               "deliver": "export for Reels, TikTok, Shorts, YouTube, WhatsApp", "resolve": "carry on in DaVinci Resolve"},
+}
+
+
+def tier(name):
+    return "probe-only" if name in PROBE_ONLY else "experimental" if name in EXPERIMENTAL else "stable"
+
+
+def everyday_help():
+    rows = ["cutctl: tools that let any coding agent see, hear and judge video.", "", "usage: cutctl COMMAND [options]", ""]
+    for group, names in EVERYDAY.items():
+        rows += [group] + ["  %-10s %s" % row for row in names.items()] + [""]
+    return "\n".join(rows + ["cutctl help WORDS     find a command by what it does, such as: cutctl help captions",
+                             "cutctl help all       every command", "cutctl COMMAND -h     options of one command"])
+
+
+def full_help(words=()):
+    """Every command by job, or the ones whose name or description has all the words. Experimental ones come last."""
+    about = command_help()
+    hit = lambda n: all(w.lower().rstrip("s") in (n + " " + about[n] + " " + " ".join(v.get(n, "") for v in EVERYDAY.values())).lower() for w in words)
+    rows, lab = [], [n for g in WORKFLOWS.values() for n in g.split() if tier(n) != "stable" and hit(n)]
+    for group, names in WORKFLOWS.items():
+        keep = [n for n in names.split() if tier(n) == "stable" and hit(n)]
+        if keep:
+            rows += [group] + ["  %-12s %s" % (n, about[n]) for n in keep] + [""]
+    if lab:
+        rows += ["Experimental: these work and are tested, but may change in any release"] + ["  %-24s %s" % (n, about[n]) for n in lab] + [""]
+    return "\n".join(rows).rstrip()
+
 
 # Most MCP tool names correspond to their CLI spelling with underscores.
 TOOL_COMMANDS = {
@@ -113,10 +151,25 @@ def command_map(commands, unrestricted, confined):
             "|---|---|---|---|---|"]
     for workflow, group in WORKFLOWS.items():
         for name in group.split():
-            status = ("probe-only" if name in PROBE_ONLY else
-                      "experimental" if name in EXPERIMENTAL else "stable")
+            status = tier(name)
             tools = ", ".join(f"`{tool}`" for tool in sorted(tools_by_command[name])) or "—"
             rows.append(f"| {workflow} | `{name}` | {status} | {cell(commands[name])} | {tools} |")
+    return "\n".join(rows)
+
+
+def short_map(commands, unrestricted, confined):
+    """For AGENTS.md, which every session reads: the everyday commands, then names only."""
+    command_map(commands, unrestricted, confined)
+    everyday = [n for g in EVERYDAY.values() for n in g]
+    rows = [inventory_summary(commands, unrestricted, confined), "", "| Everyday | What it does |", "|---|---|"]
+    rows += [f"| `{n}` | {cell(d)} |" for g in EVERYDAY.values() for n, d in g.items()] + [""]
+    for workflow, group in WORKFLOWS.items():
+        names = [n for n in group.split() if n not in everyday and tier(n) == "stable"]
+        if names:
+            rows.append(f"- **{workflow}:** " + ", ".join(f"`{n}`" for n in names))
+    lab = [n for g in WORKFLOWS.values() for n in g.split() if tier(n) != "stable" and n not in everyday]
+    rows += [f"- **Experimental:** " + ", ".join(f"`{n}`" for n in lab), "",
+             "`cutctl help WORDS` finds a command by what it does. `guides/commands.md` has every command with its status and MCP tools."]
     return "\n".join(rows)
 
 
@@ -149,7 +202,8 @@ def blocks(root):
     command_rows = command_map(commands, unrestricted, confined)
     guides = [(p.relative_to(root).as_posix(), p) for p in (root / "guides").glob("*.md")]
     result = {
-        "AGENTS.md": {"command-and-tool-map": command_rows, "topic-guide-table": guide_table(guides)},
+        "AGENTS.md": {"command-and-tool-map": short_map(commands, unrestricted, confined), "topic-guide-table": guide_table(guides)},
+        "guides/commands.md": {"command-and-tool-map": command_rows},
         QUICKSTART: {"discovery-counts": inventory_summary(commands, unrestricted, confined)},
     }
     if (root / "STABILITY.md").is_file():

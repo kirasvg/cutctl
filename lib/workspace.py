@@ -51,6 +51,8 @@ class Policy:
         except (OSError,ValueError,AttributeError,TypeError):pass
         self.system=[Path(sys.base_prefix),Path(sys.prefix)]+[Path(p) for p in site.getsitepackages()]+[Path(site.getusersitepackages())]
         self.system += [Path('/System/Library'),Path('/Library/Developer'),Path('/usr/lib'),Path('/usr/share/zoneinfo'),Path('/private/etc/localtime')]
+        from . import cutout, soundfind
+        self.system += [cutout.HOME,soundfind.HOME/'commit']    # read only: which add-ons are there
     @staticmethod
     def beneath(path,root):return path==root or root in path.parents
     def path(self,value,write=False,base=None):
@@ -136,6 +138,11 @@ class Policy:
             from . import find
             if Path(argv[0])==find.python():
                 self.asset(argv[3]);return argv
+        if argv[1:5]==['-I','-m','earshot','make'] and len(argv)>7:
+            # The sound add-on's own Python: words in, one sound file inside the workspace out.
+            from . import soundfind
+            if Path(argv[0])==soundfind.python() and argv.count('-o')==1 and argv[6]=='-o':
+                self.asset(argv[7],write=True);return argv
         if python:
             if len(argv)<2 or Path(argv[1]).resolve()!=runtime.ROOT/'studio':raise Denied('Only the Studio launcher may run Python in workspace mode')
             # A connected tool's argv is data, not authorization to widen its root.
@@ -147,6 +154,9 @@ class Policy:
                     raise Denied('A child tool cannot change its inherited workspace')
             return argv
         helper=name in ('seg','look','track','upscale','ocr','sound_events','speech_native','foreground','visual_native','vt_flow','vt_upscale','translation_native') and (self.beneath(exe.resolve(),runtime.cache_dir()) or self.beneath(exe.resolve(),runtime.ROOT/'tools/.build'))
+        if name=='seg' and not helper:
+            from . import cutout
+            helper=exe==cutout.HOME/'seg'
         if name not in ('ffmpeg','ffprobe','swiftc','whisper-cli') and not helper:raise Denied('Unsupported child executable: '+name)
         if name in ('ffmpeg','ffprobe'):
             if any(flag in argv for flag in ('-version','-filters','-encoders','-formats','-hwaccels')):return argv

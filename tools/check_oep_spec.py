@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -13,8 +14,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def check(path=None):
     path=Path(path or ROOT/'protocol/OEP.md').resolve()
     errors=[];requirements=[]
-    help_=subprocess.run([str(ROOT/'studio'),'--help'],capture_output=True,text=True,check=True).stdout
-    choices=set(re.search(r'\{([^}]+)\}',help_)[1].split(','))
+    names=subprocess.run([sys.executable,'-c','from lib import agent_docs;print("\\n".join(agent_docs.command_help()))'],capture_output=True,text=True,check=True,cwd=ROOT).stdout
+    choices=set(names.split())
     for line in path.read_text().splitlines():
         if not re.search(r'\b(?:MUST|SHOULD)(?: NOT)?\b',line):continue
         if not re.match(r'^\| N\d+ \|',line):

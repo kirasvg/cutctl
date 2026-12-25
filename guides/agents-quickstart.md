@@ -51,7 +51,7 @@ results do not establish visual quality, readable type, pacing or audible mix.
 ## Connect an agent
 
 <!-- BEGIN GENERATED: discovery-counts -->
-cutctl has **77 top-level CLI commands** and **85 primary MCP tools** (**84** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
+cutctl has **77 top-level CLI commands** and **87 primary MCP tools** (**86** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
 <!-- END GENERATED: discovery-counts -->
 
 Create an existing project directory. Replace `/absolute/project` and the command

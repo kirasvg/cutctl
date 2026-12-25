@@ -202,6 +202,20 @@ def _s(x):
 STEPS = {}
 
 
+NEW = re.compile(r"\b(make|cut|create|build|edit|produce|put together|give me|i (?:want|need))\b(?: me| us)? (?:a|an|another|some)\b[^.,!?]{0,40}?\b(?:videos?|reels?|teasers?|intro|trailers?|promos?|ad|advert|film|"
+                 r"shorts?(?= (?:from|out|of|with|where|about|for|that)\b|[.,!?]|$))\b|\b(?:start (?:it )?over|from scratch|new video)\b", re.I)
+
+
+MORE = re.compile(r"\b(captions?|subtitles?|sounds?|effects?|whoosh|music|song|beat|slow(?:er|ly)?|slow motion|speed|fast(?:er)?|bright(?:er)?|dark(?:er)?|warm(?:er)?|cold(?:er)?|colou?rs?|black and white|"
+                  r"zooms?|louder|quieter|volume|background|green screen|fade)\b", re.I)       # wishes new_video doesn't cover
+NOTEXT = re.compile(r"\b(?:no|without(?: any)?|don't (?:want|put|add)(?: any)?) (?:on-?screen )?(?:text|titles?|words|writing)\b", re.I)
+_MANY = r"(\d+(?:\.\d+)?|half a|an?|one|two|three|four|five|ten)[ -]?(?:s|secs?|seconds?)"
+BY = re.compile(r"\b%s\s+(shorter|longer)\b|\b(shorter|longer|shorten|lengthen|trim|extend)\b(?: \w+){0,4}? by\s+%s\b" % (_MANY, _MANY), re.I)
+SAME = re.compile(r"\b(?:as long as (?:it is|it was|now|before)|same length|same duration|(?:keep|don't change|without changing) (?:the|its) (?:length|duration))\b", re.I)
+COUNT = {"half a": .5, "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10}
+UNDER = re.compile(r"\b(?:under|below|less than|shorter than|no (?:more|longer) than|at most|max(?:imum)?(?: of)?|up to|within)\s+(\d+(?:\.\d+)?)[ -]?(?:s|secs?|seconds?)\b", re.I)
+
+
 def step(**about):
     """Register one plain step. `about` describes each argument: (type, sentence[, choices])."""
     def wrap(f):
@@ -234,6 +248,8 @@ class Desk:
         self.failed = {}        # the same call failing again and again is stopped, not repeated
         self.asked_twice = False
         self.advised = False
+        self.titled = ""
+        self.draft = None       # the shots as new_video left them
         self.done = None
 
     # ---- the file
@@ -379,7 +395,7 @@ class Desk:
         return next(s for s in self.E["shots"] if s["name"] == _pick(given, [s["name"] for s in self.E["shots"]], "shot"))
 
     def _music(self):
-        music = self.E["audio"].get("music")
+        music = (self.E.get("audio") or {}).get("music")
         if not music:
             return None
         path = str(self.path.parent / os.path.expanduser(music["file"]))
@@ -423,6 +439,9 @@ class Desk:
                                                                       _s((at + L.get("start", 0)) / self.fps), _s((at + min(n, L.get("end", n))) / self.fps))
             if s["name"] in self._captioned():
                 row += ", captions of what is said"
+            heard = ["%s at %s s" % (e.get("id") or e.get("type") or "a sound", _s((at + e.get("frame", 0)) / self.fps)) for e in (self.E.get("audio") or {}).get("sfx", []) if e.get("shot") == s["name"]]
+            if heard:
+                row += ", sound effects: " + ", ".join(heard)
             rows.append(row)
             at += n
         return "The edit now (%s s):\n%s" % (_s(at / self.fps), "\n".join(rows) or "No shots yet.")
@@ -478,6 +497,8 @@ class Desk:
                 out.append("All cuts are on the beat." if not late else "Cuts that miss the beat: into %s." % ", ".join(late))
         else:
             out.append("\nMusic: none")
+        if NEW.search(self.asked):          # small models start rebuilding by hand, one shot at a time
+            out.append("\nThe request is for a whole new video. Call new_video first, with the lines, clips, title and seconds that fit it. Then check it against the request and change what is different.")
         return "\n".join(out)
 
     def _late(self, grid):
@@ -596,13 +617,20 @@ class Desk:
         return "Added %s, saying: %s%s" % (" and ".join(names), " ".join(have[i]["text"] for i in picks),
                                           ' Careful: "%s" is marked as a mistake.' % odd[0] if odd else "")
 
-    @step(shot=("string", "Name of the shot."), start=("number", "New start second in its clip."), seconds=("number", "New length in seconds."),
+    @step(shot=("string", "Name of the shot."), start=("number", "New start second in its clip."), seconds=("number", "The whole new length in seconds, not the difference."),
           speed=("number", "Playback speed: 1 is normal, 0.5 is half speed, 2 is double."), sound=("boolean", "Play the clip's own sound."),
           after=("string", "Move it after this shot, or to \"start\" or \"end\"."), name=("string", "New name."))
     def change_shot(self, shot, start=None, seconds=None, speed=None, sound=None, after=None, name=None):
         """Change a shot's length, start, speed, sound or position. Give only what changes."""
         s = self._shot(shot)
         was, said, note = s["name"], [x[0]["text"] for x in self._spoken(s) if x[1] > .9], ""
+        by, long = BY.search(self.asked), s["frames"] / self.fps
+        if by and seconds is not None and speed is None:        # "one second shorter" is not "one second long"
+            many, way = (by.group(1), by.group(2)) if by.group(1) else (by.group(4), by.group(3))
+            many = COUNT.get(many.lower()) or float(many)
+            new = long - many if way.lower() in ("shorter", "shorten", "trim") else long + many
+            if abs(_num(seconds, "seconds", .1, 600) - many) < .01 < abs(new - many) and new >= .1:
+                raise Wrong("They want %s changed by %s s, not to %s s. It is %s s long now, so give seconds=%s." % (was, _s(many), _s(many), _s(long), _s(new)))
         if (start is not None or speed is not None) and not s.get("source"):
             raise Wrong("%s has no clip, only a background." % was)
         for k in ("_source_frames",):
@@ -612,7 +640,12 @@ class Desk:
         if speed is not None:
             v, old = _num(speed, "speed", .1, 8), s.get("speed", 1)
             s["speed"] = v
-            if seconds is None and isinstance(old, (int, float)):
+            s.pop("interpolation", None)
+            if v < 1 and self._smooth(s, v):
+                s["interpolation"] = "flow"
+            if seconds is None and SAME.search(self.asked):
+                note += " It stays as long as it was, as they asked."
+            elif seconds is None and isinstance(old, (int, float)):
                 s["frames"] = max(2, int(round(s["frames"] * old / v)))
             if v == 1:
                 s.pop("speed")
@@ -645,7 +678,7 @@ class Desk:
         lost = [t for t in said if t not in [x[0]["text"] for x in self._spoken(s) if x[1] > .9]]
         if lost and s.get("keep_audio"):
             note += ' Now "%s" is cut off.' % lost[0]
-        return "Changed %s.%s" % (s["name"], note)
+        return "Changed %s%s.%s" % (s["name"], ": it was %s s long and is now %s s" % (_s(long), _s(s["frames"] / self.fps)) if abs(s["frames"] / self.fps - long) > .01 else "", note)
 
     @step(shot=("string", "Name of the shot."))
     def remove_shot(self, shot):
@@ -952,6 +985,56 @@ class Desk:
             A["music"]["gain_db"] = level
         return "Music: %s." % Path(A["music"]["file"]).name
 
+    @step(sound=("string", "What it is, in a few words, such as: a wooden door closing, whoosh, crowd cheering."), shot=("string", "Shot it belongs to."),
+          start=("number", "Seconds after the shot begins at which the sound should hit. Default 0."), volume=("string", "How loud. off takes this sound out again.", ("quiet", "normal", "loud", "off")),
+          when_seen=("string", "Instead of start: play it when this is seen, such as: the door closes."))
+    def add_sound(self, sound, shot=None, start=0, volume="normal", when_seen=None):
+        """Add a sound effect at a moment. For a song, use set_music."""
+        from . import soundfind
+        words, moved, cues = str(sound).strip(), "", self.E.setdefault("audio", {}).setdefault("sfx", [])
+        level = {"quiet": -8., "normal": 0., "loud": 5., "off": None}.get(str(volume).lower(), "?")
+        if level == "?":
+            raise Wrong("volume must be quiet, normal, loud or off.")
+        named = lambda e: str(e.get("id") or e.get("type") or e.get("sample") or Path(str(e.get("file"))).stem)
+        mine = lambda e: named(e).lower().replace("-", " ").startswith(words.lower().replace("-", " ")) and (not shot or e.get("shot") == s["name"])
+        s = self._shot(shot) if shot else None
+        if level is None:
+            gone = [e for e in cues if mine(e)]
+            if not gone:
+                raise Wrong("There is no sound called %s%s. The sounds are: %s." % (words, " in " + s["name"] if s else "", ", ".join(map(named, cues)) or "none"))
+            cues[:] = [e for e in cues if e not in gone]
+            return "Took out %s." % words
+        if when_seen:
+            s, start, moved = self._meet(when_seen, shot)
+        elif not s:
+            raise Wrong("add_sound needs the name of a shot, or when_seen.")
+        at = _num(start, "start", 0, 36000)
+        if at >= s["frames"] / self.fps:
+            raise Wrong(self._too_late(s, start))
+        try:
+            found = soundfind.best(words, self.path.parent / "sounds")
+        except ValueError as exc:
+            raise Wrong(str(exc))
+        frame = int(round(at * self.fps))
+        cue = dict(found["use"], id=self._sound_id(soundfind.slug(words), cues, s, frame), shot=s["name"], frame=frame, align="start" if found.get("seconds", 0) > 3 else "peak")
+        if "file" in cue:
+            cue["file"] = str(Path(cue["file"]).relative_to(self.path.parent))
+        cue["gain_db"] = level + (0 if "sfx_vs_voice_db" in self.E["audio"] else -4)
+        same = [e for e in cues if e.get("shot") == s["name"] and abs(e.get("frame", 0) - frame) <= .1 * self.fps]
+        cues[:] = [e for e in cues if e not in same] + [cue]        # one moment, one sound: two at once turn to mush
+        return "Added %s to %s: it hits %s s after the shot begins.%s%s%s" % (words, s["name"], _s(at), " It replaces the sound that was there." if same else "",
+                                                                          " Nothing here is exactly that, so this is the nearest: %s." % found["nearest"] if found.get("nearest") else "", moved)
+
+    def _smooth(self, s, speed):
+        """Slow motion this shot can draw in-between frames for, and needs to."""
+        from . import footage
+        return not (s.get("hold") or s.get("reverse") or "step" in s) and footage.repeats(self._file(s["source"]), speed, self.fps)
+
+    @staticmethod
+    def _sound_id(name, cues, s, frame):
+        taken = {e.get("id") for e in cues if not (e.get("shot") == s["name"] and abs(e.get("frame", 0) - frame) <= 2)}
+        return next(x for x in [name] + ["%s-%d" % (name, k) for k in range(2, 999)] if x not in taken)
+
     def _seen(self, what, names, top=4):
         """[(clip, start, end, best second)], best first; None when pictures can't be searched here."""
         from . import find
@@ -1072,6 +1155,130 @@ class Desk:
         s["layers"].insert(k, {"type": "panel", "source": c, "box": [0, 0, 1, 1], "in_s": round(start, 3), "start": at, "end": end})
         heard = " ".join(t for a, t in said if at - 1 <= a < end)
         return 'While they say "%s", %s is shown for %s s.' % (heard, c, _s((end - at) / self.fps))
+
+    @step(lines=("array", "Line numbers to use, in order, from the list of lines. Default every good line. An empty list makes a video without talking."), clip=("string", "Clip in which they are said. Default the one with most to say."),
+          show=("array", "Names of the other clips to show before, over and after the talking; the first one opens the video. Default all that fit."), title=("string", "Words to write on screen, such as a name."),
+          seconds=("number", "How long the whole video should be. Default as long as it needs."), talking=("string", "Where the talking comes. Default early.", ("early", "end")))
+    def new_video(self, lines=None, clip=None, show=None, title=None, seconds=None, talking="early"):
+        """Make a whole new video from the footage in one go: what somebody says, other clips before, over and after it, a title, zooms and an ending. It replaces every shot there is now. Use it when they ask for a new video, reel, intro or teaser, then change what they want different."""
+        limit = rhythm.LIMIT.get(self.E.get("profile"), 4.)
+        good = lambda n: [i for i, ln in enumerate(self._facts(n)["lines"]) if not ln["why"]]
+        names = self.clips()
+        who = self._clip(clip) if clip else None
+        opener = None
+        if not who or lines and not self._facts(who)["lines"]:      # they named a clip where nobody speaks, but want these lines
+            opener, who = who, max(names, key=lambda n: len(good(n)), default=None)
+        silent = lines is not None and not lines or not who or not self._facts(who)["lines"]
+        have = [] if silent else self._facts(who)["lines"]
+        who = None if silent else who       # then every clip is a picture, also the one they named
+        picks = [int(_num(x, "line", 1, len(have))) - 1 for x in (re.findall(r"\d+", lines) if isinstance(lines, str) else lines if isinstance(lines, (list, tuple)) else [lines])] if lines and have else good(who) if have else []
+        slips = [i for i in picks if have[i]["why"]]
+        picks = [i for i in dict.fromkeys(picks) if i not in slips]
+        if have and not picks:
+            raise Wrong("Every line you gave is a mistake or cut short. The good ones are: %s." % ", ".join("%d" % (i + 1) for i in good(who)))
+        usable = [n for n in names if n != who and self._facts(n)["kind"] in ("video", "photo") and not self._facts(n).get("screen")]
+        if show:
+            show = [self._clip(x) for x in (re.split(r"\s*,\s*", show) if isinstance(show, str) else show)]
+            bad = [n for n in show if n not in usable and n != who]
+            if bad:
+                raise Wrong("%s can't be shown there. These can: %s." % (bad[0], ", ".join(usable) or "none"))
+            show = [n for n in dict.fromkeys(([opener] if opener in usable else []) + show) if n != who]
+        else:
+            show = usable
+        if silent and not show:
+            raise Wrong("There are no clips to make it from.")
+        want = _num(seconds, "seconds", 1, 600) if seconds else None
+        most = UNDER.search(self.asked)
+        if want and most and want >= float(most.group(1)):
+            want = max(1., float(most.group(1)) - .2)       # "under 9 seconds" is not 9
+        span = lambda rows: sum(have[i]["to"] - have[i]["from"] for i in rows)
+        left = []
+        while want and len(picks) > 1 and span(picks) > want + .3:
+            left.insert(0, picks.pop())
+
+        old = [s["name"] for s in self.E["shots"]]
+        self.E["shots"] = []
+        self.E.get("audio", {}).pop("sfx", None)
+        if (self.E.get("captions") or {}).get("shots"):
+            self.E["captions"].pop("shots")
+        if picks:
+            self.add_speech(who, [i + 1 for i in picks])
+        spoken = [s["name"] for s in self.E["shots"]]
+        used, extra = {}, []
+        if want and show:                   # rather another clip than a video that ends too soon
+            has = lambda rows: sum(9e9 if self._facts(n)["kind"] == "photo" else self._facts(n)["length"] - .5 for n in rows)
+            lack = want - sum(s["frames"] for s in self.E["shots"]) / self.fps
+            for n in usable:
+                if n not in show and has(show) < lack:
+                    extra.append(n)
+                    show = show + [n]
+
+        def around(n, long, after):         # a part of the clip that hasn't been seen yet
+            f, a = self._facts(n), used.get(n, 0.)
+            if f["kind"] != "photo":
+                long = min(long, f["length"] - a)
+            if long < .8:
+                return 0.
+            self.add_shot(n, long, a, after)
+            used[n] = a + long
+            return long
+        spare = want - sum(s["frames"] for s in self.E["shots"]) / self.fps if want else 2. if picks and show else 2.5 * len(show)
+        turn = [n for n in show for _ in (0, 1)] if len(show) == 1 else show + show
+        if silent:
+            each = min(limit - .5, max(1.2, spare / max(len(show), round(spare / 2.5))))
+            for n in show * 4:
+                if spare > .1:
+                    spare -= around(n, spare if spare < each + .8 else each, "end")
+            turn = []
+        if spare >= .8 and turn:
+            late = str(talking).lower() == "end"
+            opening = around(turn[0], min(limit - .5, spare if spare < 2 else max(1.5, spare / (len(show) if late and len(show) > 1 else 2))), "start")
+            spare -= opening
+            for n in turn[1:]:
+                if spare < .8:
+                    break
+                spare -= around(n, min(limit - .5, spare), next(s["name"] for s in reversed(self.E["shots"]) if s["name"] not in spoken) if late else "end")
+        if self._music():       # or the last check finds these cuts off the beat, and the model moves them by hand
+            loose = copy.deepcopy(self.E["shots"])
+            self.cut_to_beat()
+            if rhythm.repeats(self.E):
+                self.E["shots"] = loose
+            end = self.E["shots"][-1]
+            room = int(round((want or 0) * self.fps)) - sum(s["frames"] for s in self.E["shots"][:-1])
+            if want and end["name"] not in spoken and room < .8 * self.fps and len(self.E["shots"]) > 1:
+                self.E["shots"].pop()           # a scrap at the end would only make it too long
+            elif want and end["name"] not in spoken:
+                end["frames"] = room
+                self._fit(end)
+        for n in used:          # the beat may have made a shot longer, so look again at what has been shown
+            used[n] = max([s.get("in_s", 0) + s["frames"] / self.fps for s in self.E["shots"] if s.get("source") == n] or [0.])
+        for n in [n for n in show if n not in used] + [n for n in show if n in used]:      # what hasn't been seen goes over the talking
+            slow = [x for _, x, _ in rhythm.holds(self.E, limit) if x in spoken]
+            if n in used and (not slow or self._facts(n)["kind"] != "photo" and self._facts(n)["length"] - used[n] < 2.2):
+                continue
+            for name in slow + [x for x in spoken if x not in slow]:
+                try:
+                    self.cover_speech(n, name, seconds=2.2)
+                    used[n] = used.get(n, 0.) + 2.2
+                    break
+                except Wrong:
+                    continue
+        if title and NOTEXT.search(self.asked):
+            title = None
+        if title:
+            self.titled = str(title).strip()
+            first = self.E["shots"][-1 if silent else 0]
+            self.add_text(title, first["name"], 0, None if first["name"] not in spoken else min(3., first["frames"] / self.fps), "large", "top")
+        self.polish()
+        self.draft = copy.deepcopy(self.E["shots"])
+        total = sum(s["frames"] for s in self.E["shots"]) / self.fps
+        return "Made a new video of %s s in place of %s. %s%s%s%s%s%s%s" % (
+            _s(total), ", ".join(old) or "nothing", "%s says: %s" % (who, " ".join(have[i]["text"] for i in picks)) if picks else "Nobody talks in it.",
+            " Also shown: %s." % ", ".join(used) if used else "", " It is titled %s." % title if title else "",
+            " Left out to fit the time: %s." % " ".join('%d "%s"' % (i + 1, have[i]["text"]) for i in left) if left else "",
+            " Left out as mistakes: %s." % " ".join('"%s"' % have[i]["text"] for i in slips) if slips else "",
+            " %s was needed to reach %s s." % (" and ".join(extra), _s(want)) if extra else "",
+            " This is all the footage there is without showing anything twice, so leave it at this length and tell the person." if want and total < want - max(.5, .05 * want) and not left else "")
 
     @step()
     def polish(self):
@@ -1200,6 +1407,15 @@ class Desk:
         want = re.search(r"\b(\d+(?:\.\d+)?)[ -]?(?:s|sec|secs|second|seconds)\b[ -]?(?:long )?(?:video|reel|edit|clip|film|teaser|ad|story|short|version|cut)\b", self.asked, re.I)
         if want and abs(at / self.fps - float(want.group(1))) > max(.5, .05 * float(want.group(1))):
             out["length"] = "They asked for %s s and the edit is %s s long. Add, remove or resize shots." % (want.group(1), _s(at / self.fps))
+        most = UNDER.search(self.asked)
+        if most and at / self.fps > float(most.group(1)) and re.search(r"\b(video|reel|edit|clip|film|teaser|ad|intro|whole|start over|from scratch)\b", self.asked, re.I):
+            out["length"] = "They asked for no more than %s s and the edit is %s s long. Shorten or remove a shot, but keep every line whole." % (most.group(1), _s(at / self.fps))
+        if NOTEXT.search(self.asked):
+            seen = [L.get("text", "") for s in shots for L in s.get("layers", []) if L.get("type") == "text"]
+            if seen:
+                out["notext"] = 'They want no text, and "%s" is on screen. Use change_text with remove.' % seen[0]
+        elif self.titled and self.titled.lower() in self.asked.lower() and not any(self.titled.lower() in str(L.get("text", "")).lower() for s in shots for L in s.get("layers", [])):
+            out["title"] = 'The words "%s" were asked for and are no longer on screen. Use add_text.' % self.titled
         return out
 
     def _changes(self):
@@ -1219,8 +1435,11 @@ class Desk:
                                        ("chroma_key", "its background")) if a.get(k) != b.get(k)]
                 if rest:
                     out.append("%s: %s changed" % (n, " and ".join(rest)))
-        for k, w in (("captions", "the captions"), ("audio", "the music")):
-            if self.first.get(k) != self.E.get(k) and (self.first.get(k) or self.E.get(k)):
+        if [n for n in old if n in new] != [n for n in new if n in old]:
+            out.append("the order is now " + ", ".join(new))
+        part = lambda E, sfx: E.get("captions") if sfx is None else [v for k, v in sorted((E.get("audio") or {}).items()) if (k == "sfx") == sfx and v]
+        for k, w in ((None, "the captions"), (False, "the music"), (True, "the sound effects")):
+            if part(self.first, k) != part(self.E, k) and (part(self.first, k) or part(self.E, k)):
                 out.append(w + " changed")
         return out
 
@@ -1236,6 +1455,9 @@ class Desk:
             self.advised = True
             return "Not finished yet. " + also + "Do this now, then call finish again. Don't leave it for the person to do."
         changed = self._changes()
+        # A clean first cut that covers the request: asking for a second look made small models take it apart again.
+        if self.draft and self.draft == self.E["shots"] and not bad and not also and not MORE.search(self.asked):
+            self.asked_twice = True
         if not self.asked_twice and self.asked:
             self.asked_twice = True
             return "Check before you hand it over. They asked: \"%s\"\nWhat changed: %s.\n%s\nIf a part of the request is missing or something changed that they didn't ask for, fix it now. If all of it is done, call finish again." % (
@@ -1269,6 +1491,7 @@ class Desk:
             before = json.loads(saved)
             self._write()
             if json.loads(self.path.read_bytes()) == before:
+                self.failed.setdefault(key, "it changes nothing, the edit is already like that.")
                 return text + " Nothing is different from before.\n" + self.timeline(), False
             self.failed.clear()         # the edit is different now, so a step that was refused may work
             if self.asked_twice is True:

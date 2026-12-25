@@ -95,11 +95,15 @@ def run(video, out, presets, whatsapp_mb=16, cover_frame=None):
         rgb = media.grab(video, v["fps_str"], [frame], sheets.thumb_size(v, min(v["width"], 1080)))[frame]
         Image.fromarray(rgb).save(tmp / "cover.jpg", quality=95)
         (tmp / "captions.srt").write_text(_srt(checks.get("captions", [])), encoding="utf-8")
-        for name in [*(Path(v["file"]).name for v in made.values()), "cover.jpg", "captions.srt"]:
+        owed = checks.get("credits") or []
+        if owed:
+            (tmp / "credits.txt").write_text("\n".join(owed) + "\n", encoding="utf-8")
+        for name in [*(Path(v["file"]).name for v in made.values()), "cover.jpg", "captions.srt", *(["credits.txt"] if owed else [])]:
             os.replace(tmp / name, out / name)
     if checks.get("revision"):
         from .revisions import record_status
         record_status(checks["revision"], video, delivery=str(out.resolve()))
     return {"presets": made, "cover": str(out / "cover.jpg"), "cover_frame": frame,
             "captions": str(out / "captions.srt"), "caption_count": len(checks.get("captions", [])),
-            "whatsapp_limit_bytes": whatsapp_mb * 1024 * 1024}
+            "whatsapp_limit_bytes": whatsapp_mb * 1024 * 1024,
+            **({"credits": str(out / "credits.txt"), "credit_these": owed} if owed else {})}

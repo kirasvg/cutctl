@@ -9,7 +9,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from lib import assist, helper, mcp, spec
+from lib import assist, helper, mcp, rhythm, spec
 
 LINES = [{"text": t, "start": a, "end": b, "from": a - .1, "to": b + .2, "why": why, "words": [[a, b, t]]} for t, a, b, why in (
     ("Hi I'm Maya.", .4, 1.6, "abandoned"), ("Sorry, let me start again.", 2.2, 4.1, "the speaker stumbles here and starts again"),
@@ -195,6 +195,99 @@ class Steps(Base):
         E["shots"].append(shot("d", 6.5, 60))
         self.assertEqual([r[3:] for r in rhythm.repeats(E)], [("c", "d")])
 
+    def test_a_whole_video_in_one_step(self):
+        d = self.desk("make a 10 second video about the cafe")
+        said = self.ok(d, "new_video", title="Our Cafe", seconds=10)
+        self.assertIn("mistake", d.call("new_video", {"lines": [1, 2]})[0])
+        E = self.edit()
+        self.assertLessEqual(abs(sum(s["frames"] for s in E["shots"]) / 25 - 10), .6)
+        self.assertIn("our cafe", said)
+        self.assertNotIn("green", [s.get("source") for s in E["shots"]])
+        self.assertEqual([L["text"] for s in E["shots"] for L in s.get("layers", []) if L.get("type") == "text"], ["Our Cafe"])
+        self.assertEqual(d.problems(), [])
+        self.assertEqual(helper.rhythm.repeats(E), [])
+        self.ok(d, "new_video", lines=[4], show=["sea"], seconds=6, talking="end")
+        self.assertEqual([s["source"] for s in self.edit()["shots"]], ["sea", "sea", "talk"] if len(self.edit()["shots"]) == 3 else ["sea", "talk"])
+        self.ok(d, "new_video", lines=[], clip="sea", show=["sea"], seconds=5, title="Friday")
+        self.assertNotIn("talk", [s["source"] for s in self.edit()["shots"]])
+        short = self.ok(d, "new_video", seconds=4)
+        self.assertIn("Left out to fit", short)
+
+    def test_a_change_that_does_nothing_is_not_repeated(self):
+        d = helper.Desk(self.path, "slower")
+        name = self.edit()["shots"][0]["name"]
+        self.ok(d, "change_shot", shot=name, seconds=1.4)
+        self.assertIn("Nothing is different", self.ok(d, "change_shot", shot=name, seconds=1.4))
+        text, wrong = d.call("change_shot", {"shot": name, "seconds": 1.4})
+        self.assertTrue(wrong)
+        self.assertIn("already tried", text)
+
+    def test_shorter_by_a_second_is_not_a_second_long(self):
+        fps, s = self.edit()["canvas"]["fps"], next(s for s in self.edit()["shots"] if s["frames"] / self.edit()["canvas"]["fps"] not in (1, 2))
+        name, long = s["name"], s["frames"] / fps
+        for asked in ("make it one second shorter", "trim the shot by 1 second"):
+            d = helper.Desk(self.path, asked)
+            text, wrong = d.call("change_shot", {"shot": name, "seconds": 1})
+            self.assertTrue(wrong, asked)
+            self.assertIn("seconds=%g" % (long - 1), text)
+        self.ok(helper.Desk(self.path, "make it one second long"), "change_shot", shot=name, seconds=1)
+
+    def test_a_clean_first_cut_is_accepted_at_once(self):
+        d = helper.Desk(self.path, "make a new video, no text")
+        self.ok(d, "new_video", title="Hello")
+        self.assertEqual([L for s in self.edit()["shots"] for L in s.get("layers", []) if L.get("type") == "text"], [])
+        self.assertEqual(self.ok(d, "finish", message="Made it."), "Finished.")
+        d = helper.Desk(self.path, "make a new video with captions")
+        self.ok(d, "new_video")
+        self.assertIn("They asked", self.ok(d, "finish", message="Made it."))
+
+    def test_a_new_order_counts_as_a_change(self):
+        names = [s["name"] for s in self.edit()["shots"]]
+        d = helper.Desk(self.path, "put the last shot first")
+        self.ok(d, "change_shot", shot=names[-1], after="start")
+        self.assertIn("the order is now " + names[-1], self.ok(d, "finish", message="Moved it."))
+
+    def test_slower_but_as_long_as_before(self):
+        s = self.edit()["shots"][0]
+        self.ok(helper.Desk(self.path, "play it at half speed, but keep it as long as it is now"), "change_shot", shot=s["name"], speed=.5)
+        self.assertEqual(self.edit()["shots"][0]["frames"], s["frames"])
+        self.ok(helper.Desk(self.path, "back to normal"), "change_shot", shot=s["name"], speed=1, seconds=s["frames"] / self.edit()["canvas"]["fps"])
+        self.ok(helper.Desk(self.path, "play it at half speed"), "change_shot", shot=s["name"], speed=.5)
+        self.assertGreater(self.edit()["shots"][0]["frames"], s["frames"])
+
+    def test_no_more_than_the_seconds_they_named(self):
+        d = helper.Desk(self.path, "start over: only the good lines, under 7 seconds, no text")
+        self.ok(d, "new_video", seconds=7, show=["sea"])
+        self.assertLess(sum(s["frames"] for s in self.edit()["shots"]) / self.edit()["canvas"]["fps"], 7)
+        self.assertEqual([p for p in d.problems() if "no more than" in p], [])
+
+    def test_a_new_video_never_shows_footage_twice(self):
+        for seconds in (8, 9, 10, 11, 12):
+            d = helper.Desk(self.path, "a new video")
+            self.ok(d, "new_video", seconds=seconds)
+            self.assertEqual(rhythm.repeats(self.edit()), [], seconds)
+
+    def test_requests_for_a_new_video_are_recognised(self):
+        for yes in ("cut a 15 second reel out of this", "make me a short video about the cafe", "start over: just Maya", "I need an ad for friday", "make a short from this", "create another teaser with music"):
+            self.assertTrue(helper.NEW.search(yes), yes)
+        for no in ("make the video livelier", "make a short title", "cut the street out", "make the reel shorter", "this video is too dark", "add a whoosh", "make it louder"):
+            self.assertFalse(helper.NEW.search(no), no)
+        self.assertIn("Call new_video first", helper.Desk(self.path, "cut a reel from this").brief())
+
+    def test_a_sound_lands_where_it_was_asked_for(self):
+        from lib import soundfind
+        d = self.desk("add a whoosh")
+        with patch.object(soundfind, "ready", return_value=False):
+            self.ok(d, "add_sound", sound="whoosh", shot="maya", start=1)
+            self.ok(d, "add_sound", sound="camera shutter", shot="maya", start=1.04)
+            cue, = self.edit()["audio"]["sfx"]          # one moment, one sound
+            self.assertEqual((cue["shot"], cue["frame"], cue["align"]), ("maya", 26, "peak"))
+            self.assertIn("sound effects: camera-shutter at 3.04 s", d.timeline())
+            text, wrong = d.call("add_sound", {"sound": "zxqv blorp", "shot": "maya"})
+            self.assertTrue(wrong, text)
+            self.ok(d, "add_sound", sound="camera shutter", volume="off")
+        self.assertFalse((self.edit().get("audio") or {}).get("sfx"))
+
     def test_repeats_stop_and_a_refused_step_changes_nothing(self):
         d, before = self.desk(), self.path.read_bytes()
         bad = {"words": "Hi", "shot": "opening", "size": "gigantic"}
@@ -278,7 +371,7 @@ class OverMcp(Base):
         names = mcp.selection(packs=("plain",))
         self.assertIn("add_speech", names)
         self.assertNotIn("apply_batch", names)
-        self.assertLessEqual(len(names), 20)
+        self.assertLessEqual(len(names), 22)
         self.assertNotIn("open_edit", mcp.selection())
         mcp._desk = None
         self.assertTrue(mcp.call("cutctl_remove_shot", {"shot": "maya"})[1])

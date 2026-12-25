@@ -15,6 +15,18 @@ progressive video and speed within (0,1]; exact frame lists, image sequences, ho
 and step should use the other interpolation modes. Review occlusions, fingers, fast limbs
 and source cuts: classical interpolation can warp those. Failed flow decoding reports an
 error instead of silently delivering black frames. Source-cut detection is a heuristic.
+Prefer it to `"blend"` when a clip lacks real frames: on two real clips with every second frame removed and rebuilt,
+flow came 1.5 and 4.6 dB closer to the real frames, and blending showed doubled faces and arms.
+
+**Cutouts that flicker, and cutouts without a Mac.** Each frame is cut out alone, so an edge or a patch of
+background can switch on for one frame. `"matte": {"steady": true}` compares each mask with two frames on either side
+and keeps what they agree on wherever the picture itself hasn't changed. In a test with a known mask, flicker in still
+parts fell by more than half and the outline stayed as accurate. A fast-moving limb is still judged frame by frame.
+
+On a Mac the person comes from Apple Vision. On Linux run `cutctl matte --setup` once: it adds MODNet (Apache-2.0) and
+its runtime, about 290 MB. The edit file stays the same. MODNet kept hair better on the clip we looked at, but let
+bits of a busy wall through beside fast hands, and takes about 0.3 s a frame. It has only been run on a Mac so far
+(`STUDIO_CUTOUT=modnet` forces it there), so check the first result on Linux. On Windows use it inside WSL.
 
 **Morph cut.** Put `{"type":"morph","frames":6}` in the incoming shot's `transition`.
 It holds the outgoing **last visible frame** and incoming **first frame** as endpoints;

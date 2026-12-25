@@ -39,7 +39,7 @@ DOING = {"apply_batch": "Changing the edit", "undo": "Undoing a change", "check"
          "operation_schema": "Reading how to do it", "job_start": "Starting a longer job", "job_status": "Waiting for a longer job",
          "open_edit": "Looking at the edit and the footage", "add_shot": "Adding a shot", "add_speech": "Choosing what is said", "change_shot": "Changing a shot",
          "remove_shot": "Removing a shot", "set_look": "Changing the look", "replace_background": "Replacing the green screen", "add_text": "Adding words",
-         "change_text": "Changing words", "add_captions": "Adding captions", "cut_to_beat": "Moving cuts to the beat", "set_music": "Changing the music",
+         "change_text": "Changing words", "add_captions": "Adding captions", "cut_to_beat": "Moving cuts to the beat", "set_music": "Changing the music", "add_sound": "Adding a sound", "new_video": "Putting a new video together",
          "cover_speech": "Showing something over the talking", "polish": "Finishing touches", "find_moment": "Looking for a moment", "undo_change": "Taking back a change", "finish": "Checking the result", "loading": "Loading the model", "loading_again": "Loading the model again"}
 
 

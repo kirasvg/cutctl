@@ -57,6 +57,20 @@ def is_photo(path):
     return os.path.splitext(path)[1].lower() in PHOTO_EXTENSIONS
 
 
+def repeats(path, speed, fps):
+    """True when this constant slow motion has fewer source frames than the edit needs. 60 fps at half speed in a
+    25 fps edit has enough real ones, and those always beat invented frames."""
+    if not isinstance(speed, (int, float)) or not 0 < speed < 1 or not path or is_sequence(path) or is_photo(path):
+        return False
+    import subprocess
+    from . import media
+    try:
+        have = ((media.probe(path) or {}).get("video") or {}).get("fps") or 0
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        return True
+    return have * speed < fps * .95
+
+
 def selection(shot, fps, start, beat, audio=None, seed=0):
     """Output indices on a source sampled at the edit rate, relative to in_s."""
     if "step" in shot and shot.get("hold"):

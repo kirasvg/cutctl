@@ -17,7 +17,10 @@
   models or tools. Those binaries and model weights are outside this tree.
 - Downloaded only when asked for, never shipped: SigLIP 2 base (Google, Apache-2.0;
   ONNX files by onnx-community), ONNX Runtime (MIT) and tokenizers (Apache-2.0) with
-  `find --setup`; lottie-web 5.13.0 (Airbnb, MIT) with `gfx --setup-lottie`. Models for
+  `find --setup`; lottie-web 5.13.0 (Airbnb, MIT) with `gfx --setup-lottie`; MODNet (Zhanghan Ke and
+  others, Apache-2.0, code and model) and Pillow with `matte --setup`; Earshot (MIT) with `sounds --setup earshot`;
+  the uisfx sounds (CC0, code MIT) with `sounds --setup uisfx`. Sound placement rules follow measurements published
+  with the real-sfx skill (Clipwing, MIT); none of its code or sounds are copied. Models for
   `assist` are files you choose; Qwen3.5-4B, used for the measurements, is Apache-2.0.
 - The optional raea adapter uses a separately installed FSL-1.1-ALv2 engine.
   The default transparent overlay workflow uses numbered PNGs and FFmpeg.

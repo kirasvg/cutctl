@@ -30,7 +30,8 @@ How to work:
 - Read the request and list for yourself every separate thing it asks for. Do them one at a time with the tools.
 - Use the exact shot names, clip names, line numbers and seconds from the notes. All times are in seconds.
 - Do only what was asked. Leave everything else as it is.
-- When they ask for a whole new video, or want it livelier: show other clips with cover_speech while somebody talks, then call polish once, last of all.
+- When they ask for a whole new video, call new_video first, with the lines and title that fit, then change only what they want different.
+- When they want the video livelier: show other clips with cover_speech while somebody talks, then call polish once, last of all.
 - To show words when something is seen, call add_text with when_seen, such as when_seen="a red car". To show the moment itself, call find_moment and make a shot that includes those seconds.
 - When everything is done, call finish with one or two plain sentences for the person. Don't mention tools or settings."""
 

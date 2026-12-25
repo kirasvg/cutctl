@@ -4,7 +4,7 @@ import math
 import os
 import sys
 
-from . import curves, footage, reactive
+from . import curves, cutout, footage, reactive
 from .ease import Ctx, EASE, VALUE_KEYS, val
 
 
@@ -73,8 +73,13 @@ def _check_subject(s, where, err):
     if "source" not in s:
         err("%s: a subject matte needs a shot source" % where)
     pack = s.get("matte")
-    if sys.platform != "darwin" and not s.get("chroma_key") and not (isinstance(pack, dict) and pack.get("file")):
-        err("%s: subject mattes need macOS Vision or a supplied matte sequence" % where)
+    if not s.get("chroma_key") and not (isinstance(pack, dict) and pack.get("file")):
+        if isinstance(s.get("cutout"), dict):
+            if sys.platform != "darwin":
+                err("%s: cutting out any subject needs macOS; cutout: true cuts out people everywhere" % where)
+        elif not cutout.available():
+            err("%s: %s, or supply a matte sequence" % (where, cutout.HOW))
+        return not isinstance(s.get("cutout"), dict) and "steady" not in (pack or {})
 
 
 def _check_step(s,c,where,err):

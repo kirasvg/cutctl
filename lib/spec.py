@@ -254,8 +254,8 @@ def check(E):
                 if need > dur + 0.05:
                     warn("%s: needs source up to %.2f s but the clip ends at %.2f s; the last frame will freeze."
                          % (w, need, dur))
-            if _number(speed, 0) and speed < 1.0 and not s.get("hold") and interpolation == "nearest":
-                warn("%s: slow motion uses nearest frames; try interpolation 'blend' and review the motion." % w)
+            if _number(speed, 0) and speed < 1.0 and not s.get("hold") and interpolation == "nearest" and footage.repeats(E["sources"].get(s["source"]), speed, fps):
+                warn("%s: this slow motion repeats frames; interpolation 'flow' draws the frames in between ('blend' leaves double images)." % w)
             if s.get("keep_audio") and (speed != 1.0 or s.get("reverse") or "_source_frames" in s):
                 warn("%s: keep_audio is ignored for retimed shots. Place original sound with audio.clips." % w)
         elif "background" not in s:
@@ -264,16 +264,17 @@ def check(E):
             err("%s: retiming needs a source" % w)
         pack = s.get("matte")
         if pack is not None:
-            if not isinstance(pack, dict) or set(pack) - {"file", "start", "cleanup", "source_aligned"}:
-                err("%s: matte expects file, start, cleanup and source_aligned" % w)
+            if not isinstance(pack, dict) or set(pack) - {"file", "start", "cleanup", "source_aligned", "steady"}:
+                err("%s: matte expects file, start, cleanup, steady and source_aligned" % w)
             else:
                 if "source_aligned" in pack and (type(pack["source_aligned"]) is not bool or
                         (pack["source_aligned"] and (not pack.get("file") or not s.get("source") or
                          (footage.is_photo(E["sources"].get(s["source"], "")) and
                           not footage.is_sequence(E["sources"].get(s["source"], "")))))):
                     err("%s: source-aligned mattes need a mask sequence and a video or image-sequence source" % w)
-                if "cleanup" in pack and type(pack["cleanup"]) is not bool:
-                    err("%s: matte.cleanup must be true or false" % w)
+                for k in ("cleanup", "steady"):
+                    if k in pack and type(pack[k]) is not bool:
+                        err("%s: matte.%s must be true or false" % (w, k))
                 if "file" in pack:
                     try:
                         if type(pack.get("start", 1)) is not int or not isinstance(pack["file"], str):
@@ -304,7 +305,8 @@ def check(E):
         if matte.any_subject(s) and not (s.get('matte') or {}).get('file'):
             if n>300 or (W//2)*(H//2)>2_073_600:err('%s: generated foreground profile requires <=300 frames and <=2,073,600 mask-input pixels; supply masks or split/reduce' % w)
         if s.get("cutout"):
-            _check_subject(s, w, err)
+            if _check_subject(s, w, err) and n > 2 and not s.get("hold"):
+                warn('%s: cutout edges can flicker, since each frame is cut out alone; "matte": {"steady": true} steadies them.' % w)
         for key in ("audio_lead_s", "audio_tail_s"):
             if key in s:
                 if not _number(s[key], 0):

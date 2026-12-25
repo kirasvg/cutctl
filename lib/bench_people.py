@@ -457,6 +457,29 @@ def _story(v):
                               "the name is written": any("corner cafe" in " ".join(w[0].lower().split()) for w in v.words()), "the green screen isn't visible": all(v.clip(s) != "green.mp4" or s.get("chroma_key") for s in v.shots)})
 
 
+def _reel(v):
+    last = next((v.starts[i] for i, s in reversed(list(enumerate(v.shots))) if v.clip(s) == "talk.mp4"), 0)
+    return dict(_craft(v), **{"it is about 15 seconds": abs(v.frames / v.fps - 15) <= .8, "it starts with the street": v.clip(v.shots[0]) == "street.mp4", "she says come and say hello": v.heard(4) > .97,
+                              "she speaks near the end": last >= .4 * v.frames})
+
+
+def _silent(v):
+    return dict(_craft(v), **{"it is about 8 seconds": abs(v.frames / v.fps - 8) <= .5, "nobody talks": max(v.heard(i) for i in range(len(v.truth))) < .05, "both places are seen": min(_seen(v, "beach.mp4"), _seen(v, "street.mp4")) >= 1.,
+                              "the words are written": any("opening friday" in " ".join(w[0].lower().split()) for w in v.words()), "the old title is gone": not any("morning" in w[0].lower() for w in v.words()),
+                              "the green screen isn't visible": all(v.clip(s) != "green.mp4" or s.get("chroma_key") for s in v.shots)})
+
+
+def _under(v):
+    return dict(_craft(v), **{"it is under 9 seconds": v.frames / v.fps < 9, "every good line is heard": min(v.heard(2), v.heard(3), v.heard(4)) > .97, "nothing is written on it": not v.words(),
+                              "she is on screen most of the time": _seen(v, "beach.mp4") + _seen(v, "street.mp4") <= .6 * v.frames / v.fps})
+
+
+# Whole videos nobody tuned the steps against: written after `new_video` was built, run once, reported as they came out.
+FRESH = {
+    "reel": ("cut a 15 second reel out of this. start on the street at night and have Maya say come and say hello at the end", _reel),
+    "silent": ("make an 8 second teaser with just the pictures of the beach and the street, no talking, with the words Opening Friday", _silent),
+    "under": ("start over: just Maya saying everything good she says, with a bit of the beach, under 9 seconds, and no text on it", _under),
+}
 # Whole videos rather than single changes, scored on craft as well as on the request.
 WHOLE = {
     "over": ("show the beach while Maya is talking, but keep her voice", _over),
@@ -464,8 +487,8 @@ WHOLE = {
     "lively": ("this feels boring, make it more lively without losing what Maya says", _lively),
     "story": ("make me a short video from this footage where Maya invites people to the cafe, use everything good she says, and put the name Corner Cafe on it", _story),
 }
-SETS = {"first": TASKS, "second": SECOND, "whole": WHOLE}
-ALL = {**TASKS, **SECOND, **WHOLE}
+SETS = {"first": TASKS, "second": SECOND, "whole": WHOLE, "fresh": FRESH}
+ALL = {**TASKS, **SECOND, **WHOLE, **FRESH}
 
 
 def score(folder, key, truth):
