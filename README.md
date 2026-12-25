@@ -20,6 +20,9 @@ cutctl init my-project      # a folder, and the line that connects your agent
 claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project
 ```
 
+If `pip` is missing or refuses, which is common on a Mac, use `pipx install cutctl`
+(`brew install pipx`).
+
 `cutctl init` prints the same line for Claude Code, Codex and Gemini CLI, and the JSON to paste for
 Claude Desktop, Cursor and Windsurf.
 
