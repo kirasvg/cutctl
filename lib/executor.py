@@ -9,6 +9,7 @@ from pathlib import Path
 import tempfile
 import time
 
+from . import media
 from . import diagnostics as D, interchange as I
 
 
@@ -70,7 +71,7 @@ def execute(path,out):
         if independent:
             with tempfile.NamedTemporaryFile(dir=out.parent,suffix='.wav',delete=False) as f:proof_stage=f.name
             extra=['-map','[a_pre]','-c:a','pcm_f32le','-ar','48000','-ac','2',proof_stage]
-        I.command(['ffmpeg','-v','error','-nostdin','-y','-filter_complex_threads','1']+inputs+['-filter_complex',';'.join(filters),'-map','[v]','-map','[a]','-r',str(fps),'-frames:v',str(at),'-c:v','libx264','-preset','fast','-crf','16','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',stage]+extra)
+        I.command(['ffmpeg','-v','error','-nostdin','-y','-filter_complex_threads','1']+inputs+['-filter_complex',';'.join(filters),'-map','[v]','-map','[a]','-r',str(fps),'-frames:v',str(at),'-c:v','libx264','-preset','fast','-crf','16','-pix_fmt','yuv420p',*media.aac(),'-b:a','192k','-movflags','+faststart',stage]+extra)
         probe=I.source_info(stage);I.require(probe['frames']==at and probe['width']==w and probe['height']==h,'Executor output geometry/frame count mismatch')
         os.replace(stage,out)
         if proof_stage:os.replace(proof_stage,proof)

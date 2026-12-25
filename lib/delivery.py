@@ -59,7 +59,7 @@ def run(video, out, presets, whatsapp_mb=16, cover_frame=None):
                 w, h = h, w
             filters = "scale=%d:%d:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" % (w, h, w, h)
             args = ["-i", video, "-map", "0:v:0", "-map", "0:a:0?", "-vf", filters]
-            audio = ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
+            audio = [*media.aac(), "-b:a", "192k", "-movflags", "+faststart"]
             enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast", "-threads", "4"]
             target = tmp / (preset + (".mov" if preset == "master" else ".mp4"))
             if preset == "master":
@@ -76,7 +76,7 @@ def run(video, out, presets, whatsapp_mb=16, cover_frame=None):
                 for _ in range(3):
                     controls = ["-b:v", str(bitrate), "-passlogfile", stem]
                     _run(args + enc + controls + ["-pass", "1", "-an", "-f", "null", os.devnull])
-                    _run(["-y"] + args + enc + controls + ["-pass", "2", "-c:a", "aac", "-b:a", "64k", str(target)])
+                    _run(["-y"] + args + enc + controls + ["-pass", "2", *media.aac(), "-b:a", "64k", str(target)])
                     if target.stat().st_size <= limit:
                         break
                     bitrate = int(bitrate * 0.90 * limit / target.stat().st_size)

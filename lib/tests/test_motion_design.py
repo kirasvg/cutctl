@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+from .. import media
 from .. import blocks, gfx, layers, runtime, scratch, spec, styles, transitions, type3d
 from ..ease import Ctx
 from .test_conform import picture, write_raw
@@ -76,7 +77,7 @@ class MotionDesignTests(scratch.TestCase):
     def test_every_style_makes_a_clean_edit(self):
         clip = self.root / "talk.mp4"
         write_raw(clip, [np.asarray(picture(270, 480))] * 200)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(clip), "-f", "lavfi", "-i", "sine=200:d=8", "-c:v", "copy", "-c:a", "aac",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(clip), "-f", "lavfi", "-i", "sine=200:d=8", "-c:v", "copy", *media.aac(),
                         "-shortest", str(self.root / "t2.mp4")], check=True)
         plain = {"canvas": {"width": 1080, "height": 1920, "fps": 25}, "platform": "reels", "profile": "talk", "sources": {"a": str(self.root / "t2.mp4")},
                  "shots": [{"name": "s%d" % k, "source": "a", "in_s": k * 1.5, "frames": 37, "keep_audio": True} for k in range(5)]}

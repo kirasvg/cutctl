@@ -30,7 +30,7 @@ def recording(path, script, gap=.09, pause=.5):
     wav = Path(path).with_suffix(".wav")
     _wav(wav, x)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=96x160:rate=25:duration=%.3f" % total, "-i", str(wav),
-                    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", str(path)],
+                    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", *media.aac(), "-b:a", "192k", "-shortest", str(path)],
                    check=True, timeout=60)
     starts = [b[0] for b in bursts]
     ends = starts[1:] + [bursts[-1][1]]

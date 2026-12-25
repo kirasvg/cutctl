@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import unittest
 
+from .. import media
 from .. import fsutil, runtime, scratch
 
 
@@ -15,7 +16,7 @@ class ShortsTests(scratch.TestCase):
             source, transcript, report = (root/name for name in ('source.mp4','transcript.json','shortlist.json'))
             subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=160x96:rate=25:duration=8',
                             '-f','lavfi','-i','sine=frequency=600:sample_rate=48000:duration=8',
-                            '-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-shortest',str(source)],
+                            '-c:v','libx264','-pix_fmt','yuv420p',*media.aac(),'-shortest',str(source)],
                            timeout=30,check=True)
             source_hash = fsutil.sha256_file(source)
             transcript_doc = {'time_base':'decoded_audio_local','source':{'sha256':source_hash,'audio_start_s':None},

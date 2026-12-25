@@ -2,10 +2,14 @@
 import contextlib
 import io
 from pathlib import Path
+import re
+import subprocess
 import tempfile
 import unittest
 
-from lib import cli, cutout, soundfind, workspace
+import numpy as np
+
+from lib import cli, cutout, media, soundfind, workspace
 
 
 def said(argv):
@@ -24,6 +28,32 @@ class Front(unittest.TestCase):
         self.assertIn("fit-music", said(["help", "shorten"])[1])
         self.assertGreater(len(said(["help", "all"])[1]), len(out))
         self.assertEqual(said(["help", "zzqqx"])[0], 1)
+
+    def test_sound_encoding_never_hangs_and_goes_through_one_place(self):
+        old = {"aac": media._aac_can_average}
+        try:
+            media._aac_can_average = lambda f: False
+            self.assertEqual(media.aac(), ["-c:a", "aac"])
+            media._aac_can_average = lambda f: True
+            self.assertEqual(media.aac(), ["-c:a", "aac", "-aac_rc", "abr"])
+        finally:
+            media._aac_can_average = old["aac"]
+        lib = Path(media.__file__).parent
+        named = [p.name for p in lib.rglob("*.py") if p.name not in ("media.py", "test_front.py")
+                 and re.search(r"-c:a.{1,6}aac\b", p.read_text(encoding="utf-8"))]
+        self.assertEqual(named, [], "use media.aac(): naming the encoder directly can hang on FFmpeg 9.1")
+        with tempfile.TemporaryDirectory() as home:         # tones between silences: this one hung for good
+            t = np.arange(int(24.15 * 48000)) / 48000
+            x = np.zeros(len(t))
+            r = np.random.RandomState(2)
+            for _ in range(20):
+                a = r.randint(0, len(x) - 4800)
+                b = min(len(x), a + r.randint(4800, 60000))
+                x[a:b] = r.uniform(.05, .6) * np.sin(np.arange(b - a) * 2 * np.pi * r.uniform(60, 4000) / 48000)
+            out = Path(home) / "a.m4a"
+            for rate in ("64k", "128k", "192k", "256k"):
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "48000", "-ac", "1", "-i", "-", *media.aac(), "-b:a", rate, str(out)],
+                               input=(x * 32767).astype("<i2").tobytes(), check=True, timeout=30)
 
     def test_a_mistyped_command_is_answered(self):
         code, _, err = said(["rendr"])

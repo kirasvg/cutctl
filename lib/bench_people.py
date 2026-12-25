@@ -19,6 +19,7 @@ import time
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from . import media
 from . import runtime, spec
 
 W, H, FPS = 540, 960, 25
@@ -30,7 +31,7 @@ LINES = [("Hi, I'm Maya.", .3), ("Sorry, let me start that again.", .5), ("Hi, I
 def _write(path, seconds, draw, audio=None):
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-"]
     cmd += ["-i", str(audio)] if audio else ["-f", "lavfi", "-i", "anoisesrc=a=0.002:r=48000:d=%g:seed=1" % seconds]
-    p = subprocess.Popen(cmd + ["-t", "%g" % seconds, "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", str(path)], stdin=subprocess.PIPE)
+    p = subprocess.Popen(cmd + ["-t", "%g" % seconds, "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", *media.aac(), str(path)], stdin=subprocess.PIPE)
     for i in range(int(seconds * FPS)):
         im = Image.new("RGB", (W, H))
         draw(ImageDraw.Draw(im), i / FPS)

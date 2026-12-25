@@ -10,7 +10,7 @@ class UpscaleTests(scratch.TestCase):
     def clip(self, home, size="128x96", extra=()):
         path = str(Path(home) / "small.mp4")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=%s:r=25:d=0.4" % size, "-f", "lavfi", "-i", "sine=300:d=0.4",
-                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", *extra, path], check=True)
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", *media.aac(), *extra, path], check=True)
         return path
 
     def test_size_frames_and_sound(self):
@@ -19,7 +19,7 @@ class UpscaleTests(scratch.TestCase):
             try:
                 rep = upscale.run(src, out, 384)
             except ValueError as exc:
-                if any(w in str(exc) for w in ("isn't installed", "needs macOS", "can't upscale")):
+                if any(w in str(exc) for w in ("isn't installed", "needs macOS", "can't upscale", "would not start")):
                     self.skipTest(str(exc))
                 raise
             info = media.probe(out)

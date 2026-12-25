@@ -19,6 +19,7 @@ import time
 
 import numpy as np
 
+from . import media
 from . import fsutil, reactive
 
 VERSION = 1
@@ -187,7 +188,7 @@ def _join(parts, wav, out):
     listing.write_text("".join("file '%s'\n" % str(p).replace("'", "'\\''") for p in parts))
     part = out.with_name(out.stem + ".%d.part.mp4" % os.getpid())
     try:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-i", str(wav), "-c:v", "copy", "-c:a", "aac",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-i", str(wav), "-c:v", "copy", *media.aac(),
                         "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(part)], check=True, capture_output=True, timeout=120)
         os.replace(part, out)
     finally:

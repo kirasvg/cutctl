@@ -1,4 +1,5 @@
 """ffmpeg/ffprobe plumbing. Everything else in studio works on numpy arrays."""
+import functools
 import json
 import re
 import shutil
@@ -16,6 +17,21 @@ HW = ["-hwaccel", "videotoolbox"] if sys.platform == "darwin" else []
 def _conform(path, scale):
     from . import conform
     return conform.resize(path, scale)
+
+
+@functools.lru_cache(maxsize=None)
+def _aac_can_average(ffmpeg):
+    try:
+        return "-aac_rc" in subprocess.run([ffmpeg, "-hide_banner", "-h", "encoder=aac"], capture_output=True, text=True, errors="replace",
+                                           stdin=subprocess.DEVNULL, timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def aac():
+    """Arguments for AAC sound. FFmpeg 9.1's constant-bitrate control loops forever on some sound, with either of
+    its best encoders; its average-bitrate mode doesn't. Older versions lack the option and don't need it."""
+    return ["-c:a", "aac"] + (["-aac_rc", "abr"] if _aac_can_average(shutil.which("ffmpeg") or "ffmpeg") else [])
 
 
 def need(*tools):

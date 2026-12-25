@@ -10,6 +10,7 @@
 - **Steadier cutouts:** `"matte": {"steady": true}` takes out patches and edges that flash on for a frame.
 - **Cutouts on Linux (tested only on a Mac so far):** `cutctl matte --setup` adds MODNet (Apache-2.0) once; edits stay the same.
 - **Cleaner slow motion:** the plain steps use motion flow when a clip lacks real frames, and `check` recommends it over blending, which leaves double images.
+- Fixed: exports could hang with FFmpeg 9.1, whose AAC encoder loops forever on some sound. cutctl uses its average-bitrate mode there, which passed 600 test sounds; exports with older FFmpeg are unchanged.
 - `set_shape` plain step: "make it vertical for Reels" keeps every shot, sets the titles again for the new frame and switches the safe zones. "Bigger" and "smaller" now change a title from the size it really is, also when it was sized by width, and a new length or shape is carried into the brief so the edit still renders.
 - `new_video` plain step: a whole first cut from the footage (chosen lines, other clips, title, zooms, ending) that is then changed as asked.
 - **Any model can edit.** `cutctl assist` gives a model plain editing steps instead of the edit format, puts its cuts on whole words and beats, and doesn't accept "done" while a fault can be measured. It works with a model on this Mac (llama.cpp), any OpenAI-compatible address, or any MCP client (`mcp --pack plain`). See `guides/any-model.md`.

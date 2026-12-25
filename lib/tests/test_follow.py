@@ -172,7 +172,7 @@ class FollowTests(scratch.TestCase):
         flat = self.root / "flat.mp4"
         clip = self.root / "phone.mov"
         ff("-f", "lavfi", "-i", "testsrc2=size=320x240:rate=30000/1001:duration=6", "-f", "lavfi", "-i",
-           "sine=frequency=500:sample_rate=48000:duration=6", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", flat)
+           "sine=frequency=500:sample_rate=48000:duration=6", "-c:v", "libx264", "-pix_fmt", "yuv420p", *media.aac(), "-shortest", flat)
         ff("-display_rotation", "90", "-i", flat, "-c", "copy", clip)
         self.assertEqual((media.probe(str(clip))["video"]["width"], media.probe(str(clip))["video"]["height"]), (240, 320))
         transcript = self.root / "t.json"

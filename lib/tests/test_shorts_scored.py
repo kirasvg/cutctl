@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import unittest
 
+from .. import media
 from .. import fsutil, runtime, scratch, shorts
 
 # Speech-like tone bursts with known silences between them (seconds).
@@ -57,7 +58,7 @@ class ScoredShortsTests(scratch.TestCase):
             expr = '+'.join('0.4*sin(2*PI*220*t)*between(t,%g,%g)' % b for b in BURSTS)
             subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x96:rate=25:duration=24',
                             '-f', 'lavfi', '-i', "aevalsrc='%s':s=48000:d=24" % expr, '-c:v', 'libx264',
-                            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', str(source)],
+                            '-pix_fmt', 'yuv420p', *media.aac(), '-b:a', '192k', '-shortest', str(source)],
                            timeout=60, check=True)
             # Transcript times are deliberately sloppy (whisper's contiguous boundaries).
             segs = [{'start_s': max(0, a - .2), 'end_s': b + .25, 'text': t, 'confidence': .9}

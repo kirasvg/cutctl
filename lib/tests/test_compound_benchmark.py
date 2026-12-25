@@ -2,6 +2,7 @@
 import copy,json,os,shlex,subprocess,sys,unittest
 from pathlib import Path
 from unittest.mock import patch
+from .. import media
 from .. import bench_hard as H, bench_apple as A, fsutil, ops, runtime, scratch
 
 class CompoundTests(scratch.TestCase):
@@ -28,7 +29,7 @@ class CompoundTests(scratch.TestCase):
         d['shots'][2]['in_s']=0;H.save(work/'task.edit.json',d);self.assertEqual(H.verify(self.freeze,'roll-repair',work)['status'],'error')
     def test_unrequested_audio_cannot_pass_video_consistency(self):
         work=self.work('roll-repair');H.reference(self.freeze,'roll-repair',work)
-        args=['ffmpeg','-v','error','-nostdin','-i',str(work/'export.mp4'),'-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=3.6','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-ac','2',str(work/'audible.mp4')]
+        args=['ffmpeg','-v','error','-nostdin','-i',str(work/'export.mp4'),'-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=3.6','-map','0:v','-map','1:a','-c:v','copy',*media.aac(),'-ac','2',str(work/'audible.mp4')]
         subprocess.run(args,capture_output=True,check=True,timeout=20);(work/'export.mp4').unlink();(work/'audible.mp4').rename(work/'export.mp4')
         r=H.verify(self.freeze,'roll-repair',work);self.assertEqual(r['status'],'error');self.assertTrue(any(c['id']=='decoded-export' and c['status']=='FAIL' for c in r['checks']))
 

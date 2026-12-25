@@ -33,7 +33,7 @@ def _make(path, cut_frames, seed):
     p = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H),
          "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
-         "-c:a", "aac", "-shortest", path], stdin=subprocess.PIPE)
+         *media.aac(), "-shortest", path], stdin=subprocess.PIPE)
     cuts = set(cut_frames)
     yy, xx = np.mgrid[0:H, 0:W]
     base = None

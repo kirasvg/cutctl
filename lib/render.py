@@ -977,7 +977,7 @@ def _encoder(W, H, fps, scale, out, mix=None):
            # for a third of the processor time; the file is about a third larger.
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "12" if scale >= 1 else "15",
            "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
-    cmd += ["-c:a", "aac", "-b:a", "256k"] if mix else ["-an"]
+    cmd += [*media.aac(), "-b:a", "256k"] if mix else ["-an"]
     return cmd + ["-movflags", "+faststart", out]
 
 
@@ -1107,7 +1107,7 @@ def _parallel(E, W, H, starts, chunks, tmp, report, fps, scale, out, mix, log, t
     with open(listing, "w") as f:
         f.writelines("file '%s'\n" % p.replace("'", "'\\''") for p in paths)
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-i", mix,
-           "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out]
+           "-map", "0:v", "-map", "1:a", "-c:v", "copy", *media.aac(), "-b:a", "256k", "-movflags", "+faststart", out]
     if subprocess.run(cmd).returncode:
         raise SystemExit("studio: joining the parallel encodes failed")
     return done

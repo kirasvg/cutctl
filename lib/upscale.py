@@ -55,7 +55,7 @@ def run(clip, out, long_side=1920, start=0.0, seconds=None):
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le", "-s", "%dx%d" % (4 * w, 4 * h), "-r", v["fps_str"], "-i", "-",
                             *cut, "-i", clip, "-map", "0:v:0", "-map", "1:a:0?", *trim, "-vf",
                             "scale=%d:%d:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" % (W, H),
-                            *codec, "-c:a", "aac", "-b:a", "192k", str(part)], stdin=subprocess.PIPE)
+                            *codec, *media.aac(), "-b:a", "192k", str(part)], stdin=subprocess.PIPE)
     stuck = threading.Timer(60, up.kill)        # one frame should take well under a second
     small, big, count = w * h * 6, w * h * 16 * 8, 0
     try:

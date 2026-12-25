@@ -27,7 +27,7 @@ class DeskTests(scratch.TestCase):
         cls.temp = scratch.TemporaryDirectory(prefix="studio-desk-")
         cls.clip = Path(cls.temp.name) / "clip.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=180x320:r=25:d=9", "-f", "lavfi", "-i", "sine=300:d=9",
-                        "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(cls.clip)], check=True)
+                        "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", *media.aac(), "-shortest", str(cls.clip)], check=True)
 
     @classmethod
     def tearDownClass(cls):
