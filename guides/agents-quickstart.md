@@ -1,4 +1,4 @@
-# Agent quick start (v0.2.2)
+# Agent quick start (v0.3.0)
 
 cutctl runs locally with Python 3.9+, NumPy, Pillow, FFmpeg and ffprobe. No model
 API, model download or paid service is required for the first edit. Install the private `cutctl` package to use the

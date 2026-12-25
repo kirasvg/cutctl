@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "cutctl"
-version = "0.2.2"
+version = "0.3.0"
 description = "Local video editing engine and MCP server for AI agents; renders the video itself"
 readme = "README.md"
 requires-python = ">=3.9"

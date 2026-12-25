@@ -1,7 +1,8 @@
 # Changelog
-- Release: PyPI uploads skip Sigstore attestations for now, because its transparency log was returning server errors.
 
 ## Unreleased
+
+## 0.3.0
 
 - **Rendering is two to three times faster, with the same frames.** 1080x1920 on an 8 GB M3: the demo went from 2.6 to 7.3 frames a second and a talking clip with captions from 12.5 to 23. Colour and film effects run in bands on several cores, footage is decoded ahead, and the final encode uses a faster preset at a higher quality setting (files are about a third larger).
 - **Ten commands to learn instead of 77.** `cutctl --help` shows the everyday ones, `cutctl help WORDS` finds one by what it does, `cutctl help all` lists everything with the experimental ones apart. Every old command still works. A mistyped command suggests the right one. `AGENTS.md` is 23% shorter; the full table is `guides/commands.md`. `assist` is now stable.
@@ -49,6 +50,7 @@
 - `AGENTS.md` carries the five working rules.
 - OTIO interchange carries constant-speed shots (`oep.otio/0.4`, an OTIO `LinearTimeWarp`), and `cutctl execute` plays them back showing the same source frames as `render`. Retimed shots are picture only.
 - `cutctl execute` no longer fails on an edit with no audible sound: it skips loudness normalisation, which turned digital silence into NaN.
+- Release: PyPI uploads skip Sigstore attestations for now, because its transparency log was returning server errors.
 
 ## 0.2.2
 

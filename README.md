@@ -23,9 +23,6 @@ claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project
 `cutctl init` prints the same line for Claude Code, Codex and Gemini CLI, and the JSON to paste for
 Claude Desktop, Cursor and Windsurf.
 
-> Plain steps for small models and the live review page are newer than release 0.2.2. Until the next
-> release, install them with `pip install git+https://github.com/kirasvg/cutctl`.
-
 ## Ask for a change
 
 ![Four requests and the frames before and after each: a bigger orange title, a slower liftoff shot, a vertical version, a brighter opening](https://kirasvg.github.io/cutctl/film/readme-requests.jpg)
