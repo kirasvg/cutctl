@@ -5,7 +5,7 @@
 in any release (`STABILITY.md`).
 
 <!-- BEGIN GENERATED: command-and-tool-map -->
-cutctl has **77 top-level CLI commands** and **87 primary MCP tools** (**86** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
+cutctl has **77 top-level CLI commands** and **88 primary MCP tools** (**87** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
 
 Status describes the command's primary use. See its guide or `--help` for profile-specific limits.
 
@@ -83,7 +83,7 @@ Status describes the command's primary use. See its guide or `--help` for profil
 | Agent runtime and tests | `capabilities` | experimental | experimental operation support, distinct from runtime health | `cutctl_capabilities` |
 | Agent runtime and tests | `guide` | stable | moves for turning a person's note into a change (guides/moves.md) | `cutctl_guide` |
 | Agent runtime and tests | `mcp` | stable | run as an MCP server on stdio, so any agent can call studio as tools | — |
-| Agent runtime and tests | `assist` | stable | let any model edit in plain steps: one on this Mac, or a server you name | `cutctl_add_captions`, `cutctl_add_shot`, `cutctl_add_sound`, `cutctl_add_speech`, `cutctl_add_text`, `cutctl_change_shot`, `cutctl_change_text`, `cutctl_cover_speech`, `cutctl_cut_to_beat`, `cutctl_find_moment`, `cutctl_finish`, `cutctl_new_video`, `cutctl_open_edit`, `cutctl_polish`, `cutctl_remove_shot`, `cutctl_replace_background`, `cutctl_set_look`, `cutctl_set_music`, `cutctl_undo_change` |
+| Agent runtime and tests | `assist` | stable | let any model edit in plain steps: one on this Mac, or a server you name | `cutctl_add_captions`, `cutctl_add_shot`, `cutctl_add_sound`, `cutctl_add_speech`, `cutctl_add_text`, `cutctl_change_shot`, `cutctl_change_text`, `cutctl_cover_speech`, `cutctl_cut_to_beat`, `cutctl_find_moment`, `cutctl_finish`, `cutctl_new_video`, `cutctl_open_edit`, `cutctl_polish`, `cutctl_remove_shot`, `cutctl_replace_background`, `cutctl_set_look`, `cutctl_set_music`, `cutctl_set_shape`, `cutctl_undo_change` |
 | Agent runtime and tests | `bench-people` | experimental | score an agent and model on plain editing requests, by the finished edit | — |
 | Agent runtime and tests | `eval` | stable | regression check: re-render example frames and compare fingerprints | — |
 | Agent runtime and tests | `catalog` | stable | list every effect, layer, sound and key an edit.json can use | `cutctl_catalog` |

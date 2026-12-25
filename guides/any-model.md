@@ -9,7 +9,7 @@ then only has to understand the request.
 | The model would have to | cutctl does it instead |
 |---|---|
 | read files and transcripts to learn what is there | one page of plain text: every shot, every clip, who says what and when, what moves, the beat |
-| know the edit format | 18 editing steps in seconds and names: `new_video`, `add_shot`, `add_speech`, `change_text`, `set_look`, `replace_background`, `cut_to_beat`, `cover_speech`, `polish`... |
+| know the edit format | 19 editing steps in seconds and names: `new_video`, `set_shape`, `add_shot`, `add_speech`, `change_text`, `set_look`, `replace_background`, `cut_to_beat`, `cover_speech`, `polish`... |
 | find the frame where a word ends or a beat falls | cuts land on measured word edges and beats |
 | find when something happens in the picture | `find_moment "a red car"`, or `when_seen` on a text (needs `find --setup` once) |
 | spell shot names exactly | "the Maya shot" finds `maya`; a wrong name comes back with the right ones |

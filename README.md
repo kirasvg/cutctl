@@ -1,68 +1,57 @@
-# cutctl
+<h1 align="center">cutctl</h1>
 
-cutctl is a local video editing engine and MCP server for AI agents. The agent writes the
-edit and cutctl renders the video itself, so there is no editor app to open, no account and
-no cloud. Agents can't watch video, so cutctl gives them measurements instead: shots, motion,
-loudness, transcripts and contact sheets. The edit is one JSON timeline, rendered
-deterministically with audio stems, and a critic checks the export before anyone sees it.
-Nothing is generated: the picture always comes from your footage.
+<p align="center"><a href="https://kirasvg.github.io/cutctl/"><img src="https://kirasvg.github.io/cutctl/film/readme-hero.webp" width="100%" alt="A rocket at night in front of the words Agents can't watch video. The engines light, the screen burns white, and the words become: cutctl lets them edit it anyway"></a></p>
 
-![An agent runs cutctl demo, the critic checks the render, a wrong edit comes back with its fix, and a person's note on the review page reaches the agent](docs/demo.gif)
+<p align="center"><b>A free video editing engine for AI agents, on your own computer.</b><br>
+<a href="https://kirasvg.github.io/cutctl/">Project page, with the film and its sound</a> · <a href="guides/agents-quickstart.md">Agent quick start</a> · <a href="guides/">Guides</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-<sub>Made with cutctl from a real render, the real critic report and the real review page. Source: [docs/demo](docs/demo). Project page: [kirasvg.github.io/cutctl](https://kirasvg.github.io/cutctl/)</sub>
+Your agent writes the edit. cutctl renders it, checks it, and hands you a finished video. There is
+no editor app to open, no account and no cloud. Agents can't watch video, so cutctl gives them
+measurements instead: shots, motion, loudness, transcripts and contact sheets. The picture always
+comes from your footage. No AI-generated video.
 
 ```sh
 pip install cutctl          # or: uvx cutctl demo
-cutctl demo                 # render, critique and review a bundled edit (about a minute)
-cutctl init my-project      # project folders, plus the MCP command for each agent it finds
+cutctl demo                 # makes and checks a short video, about a minute
+cutctl init my-project      # a folder, and the line that connects your agent
 ```
-
-Register it with an agent:
 
 ```sh
 claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project
 ```
 
-`cutctl init` prints the same line for Claude Code, Codex and Gemini CLI. For Claude
-Desktop, Cursor and Windsurf it prints the JSON to paste.
+`cutctl init` prints the same line for Claude Code, Codex and Gemini CLI, and the JSON to paste for
+Claude Desktop, Cursor and Windsurf.
 
-## What it does
+> Plain steps for small models and the live review page are newer than release 0.2.2. Until the next
+> release, install them with `pip install git+https://github.com/kirasvg/cutctl`.
 
-| Step | What cutctl does | Command |
-|---|---|---|
-| Understand footage | Find cuts, motion peaks, people, loudness, beat and speech; write contact sheets | `perceive` |
-| Search | Find a moment by describing it, such as "a red car" | `find` |
-| Edit | Apply guarded edits atomically, with revision checks and byte-exact undo | `apply`, `undo` |
-| Finish | Render grades, green screens, type, masks, transitions and a synthesised score from the timeline | `render` |
-| Check | Measure flashing (WCAG 2.3.1), reading time, text size, contrast, safe zones, loudness and pace | `critic` |
-| Review | Watch the edit change live in the browser, add media, talk to your own agent, mark frames, and keep the moments you love | `review`, `notes` |
-| Hand off | Send a source-linked OpenTimelineIO cut or a rendered timeline to DaVinci Resolve | `resolve` |
-| Deliver | Encode Reels, TikTok, Shorts, YouTube, WhatsApp and a ProRes master, with SRT and a cover | `deliver` |
+## Ask for a change
 
-Specialist workflows are built in: long-form to vertical shorts (`shorts`), talking-head
-cleanup by its words (`talk-edit`), two-camera podcast sync (`multicam`), and matching the pace of
-reference videos you admire (`teardown --profile`).
+![Four requests and the frames before and after each: a bigger orange title, a slower liftoff shot, a vertical version, a brighter opening](https://kirasvg.github.io/cutctl/film/readme-requests.jpg)
 
-## Built for any agent
+We cut NASA's Artemis I launch to the words of the countdown. Then Qwen3.5 4B, a small model running
+offline on a Mac with 8 GB of memory, took these four requests with `cutctl assist`. Each took under a minute,
+one run each. [Watch what it made](https://kirasvg.github.io/cutctl/#edit), or read
+[how the film was made](docs/film/README.md).
 
-- **A harness, so the model matters less.** `mcp --pack plain` gives a model 18 editing steps in seconds and names
-  instead of the edit format. cutctl puts the cuts on whole words and beats, and a request isn't finished while a
-  fault can still be measured. `cutctl assist` runs the same steps with a model on your own computer or any
-  OpenAI-compatible server. See [editing with any model](guides/any-model.md) and the results below.
+## It catches what you miss
 
-- **A small default tool list.** `cutctl mcp` lists 14 core tools, about 7 KB of schema.
-  Add `--pack footage,shorts,multicam,resolve,…` or `--full` (87 tools) when you need more.
-- **Errors that say how to fix themselves.** A refused edit returns the failing path, the
-  allowed values, a "did you mean" and a corrected operation.
-- **Guarded edits.** Every change checks the revision it was based on and journals the
-  result. Undo restores the exact bytes. A person's KEEP notes protect their shots: edits elsewhere go through, edits to kept shots wait until they say so.
-- **No hung sessions.** Long tool calls stop with a structured timeout. Long renders run as
-  background jobs.
+![Neighbouring frames of a flickering fire, crossed out, above the steady version after the fix](https://kirasvg.github.io/cutctl/film/readme-critic.jpg)
 
-### Small models against large ones
+Our own first render flickered ten times a second, which can trigger a seizure in some viewers. It
+looked fine in every still. `critic` measures each export: flashing (WCAG 2.3.1), reading time, text
+size and contrast, safe zones for Reels, TikTok and Shorts, loudness, pace, black frames and silence.
+It can't tell you whether the film is any good.
 
-`cutctl bench-people` gives an agent 25 plain requests, such as "the street shot is too dark, brighten it" or "make a
-12 second video that introduces the cafe", and checks the finished edit.
+## Small models keep up
+
+![Film strips with one lit frame for each edit that passed every check](https://kirasvg.github.io/cutctl/film/readme-models.jpg)
+
+`cutctl bench-people` gives an agent 25 plain requests, such as "the street shot is too dark, brighten
+it", and checks the finished edit. The strips show 18 single changes and 4 whole videos.
+
+<details><summary>The numbers, and how far to trust them</summary>
 
 | Edits with every check right | 18 single changes | 4 whole videos |
 |---|---|---|
@@ -73,10 +62,50 @@ reference videos you admire (`teardown --profile`).
 | Qwen3.5 4B on an 8 GB Mac, offline, with the plain steps | 17 | 2 (2 on a repeat) |
 | Qwen3.5 4B, after `new_video` and the fixes in the guide | 18 | 4 |
 
-Read this as a direction, not a ranking. The footage is generated, most requests ran once, the scorer is ours, and
-some steps were improved after seeing these requests, the whole-video ones included. The scores say the edit does
-what was asked and avoids measured faults; they don't say it is good. On the last
-run every 4B edit took between 24 seconds and about two minutes.
+A direction, not a ranking. The footage is generated, most requests ran once, the scorer is ours, and
+some steps were improved after seeing these requests. On three whole videos asked for later, the offline
+model got two right. The scores say an edit does what was asked and avoids measured faults; they don't
+say it is good. More in [editing with any model](guides/any-model.md).
+
+</details>
+
+`mcp --pack plain` gives a model 19 editing steps in seconds and names instead of the edit format.
+cutctl puts the cuts on whole words and beats, and a request isn't finished while a fault can still
+be measured. `cutctl assist` runs the same steps with a model on your computer or any
+OpenAI-compatible server.
+
+## Point at the frame
+
+![The review page: the launch film, its timeline, one note to change and one to keep](https://kirasvg.github.io/cutctl/film/review.jpg)
+
+`cutctl review` opens the edit in your browser. Watch it change, mark a moment and say what you want;
+the agent gets the exact shot. Mark it Keep, and it stays the way it is until you say so.
+
+## The commands
+
+| | |
+|---|---|
+| `perceive` | Finds the shots, motion, people, speech and beat in your footage |
+| `check` | Finds mistakes before anything renders |
+| `render` | Makes the video. The same edit always gives the same frames |
+| `critic` | Measures the export and lists what to fix |
+| `review` | Opens it in your browser for notes |
+| `deliver` | Reels, TikTok, Shorts, YouTube, WhatsApp, a ProRes master, subtitles and a cover |
+| `resolve` | Carries on in DaVinci Resolve, or any editor that reads OpenTimelineIO |
+
+There is more when you need it: find a moment by describing it (`find`), long-form to vertical shorts
+(`shorts`), cleaning up a talking head by its words (`talk-edit`), two-camera sync (`multicam`) and
+matching the pace of videos you admire (`teardown --profile`). `cutctl help WORDS` finds a command by
+what it does.
+
+## Built for agents
+
+- **A small tool list.** 14 core tools, about 7 KB of schema. Add
+  `--pack footage,shorts,multicam,resolve,…` or `--full` (88 tools) for more.
+- **Errors that carry the fix.** A refused edit returns the failing path, the allowed values, a
+  "did you mean" and a corrected operation.
+- **Guarded edits.** Every change checks the revision it was based on. Undo restores the exact bytes.
+- **No hung sessions.** Long calls stop with a structured timeout, and long renders run in the background.
 
 ## Requirements
 
@@ -92,7 +121,9 @@ macOS (Swift and Apple Vision). Cutting out a person uses Apple Vision on a Mac 
 - [Stability and the 1.0 promise](STABILITY.md), [changelog](CHANGELOG.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md)
 
 cutctl was called Zoetro until 0.2.0. The `zoetro` and `studio` commands, and the
-`zoetro_*` and `studio_*` MCP tool names, still work. Apache-2.0. Bundled fonts and other
+`zoetro_*` and `studio_*` MCP tool names, still work.
+
+Apache-2.0. The launch footage and sound are NASA's, public domain; NASA has no part in cutctl. Bundled fonts and other
 third-party material are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 <!-- mcp-name: io.github.kirasvg/cutctl -->

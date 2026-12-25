@@ -1,0 +1,127 @@
+{
+ "spine": "A countdown in the dark, then night turns to day and the rocket shrinks to one point of light.",
+ "feeling": "quiet, then enormous",
+ "ideas": [
+  "Stillness, and one number",
+  "The arm still holds on",
+  "Looking down as the engines light",
+  "Red, then orange, on 'stage engines start'",
+  "Smoke rolls out from under the deck",
+  "The whole rocket, waiting",
+  "The tower glows",
+  "Metal, very close",
+  "Fire breaks out below",
+  "White heat, held still",
+  "The one word the film needs",
+  "Sparks around the tower",
+  "The ground falls away",
+  "Sparks in the lens",
+  "Weight: the cloud fills the frame",
+  "From above, the pad is a small glow",
+  "One point of light, then nothing"
+ ],
+ "shots": [
+  {
+   "name": "seven",
+   "ideas": [
+    "Stillness, and one number"
+   ]
+  },
+  {
+   "name": "six",
+   "ideas": [
+    "The arm still holds on"
+   ]
+  },
+  {
+   "name": "five",
+   "ideas": [
+    "Looking down as the engines light"
+   ]
+  },
+  {
+   "name": "engines",
+   "ideas": [
+    "Red, then orange, on 'stage engines start'"
+   ]
+  },
+  {
+   "name": "smoke",
+   "ideas": [
+    "Smoke rolls out from under the deck"
+   ]
+  },
+  {
+   "name": "three",
+   "ideas": [
+    "The whole rocket, waiting"
+   ]
+  },
+  {
+   "name": "two",
+   "ideas": [
+    "The tower glows"
+   ]
+  },
+  {
+   "name": "one",
+   "ideas": [
+    "Metal, very close"
+   ]
+  },
+  {
+   "name": "boosters",
+   "ideas": [
+    "Fire breaks out below"
+   ]
+  },
+  {
+   "name": "ignition",
+   "ideas": [
+    "White heat, held still"
+   ]
+  },
+  {
+   "name": "liftoff",
+   "ideas": [
+    "The one word the film needs"
+   ]
+  },
+  {
+   "name": "we rise",
+   "ideas": [
+    "Sparks around the tower"
+   ]
+  },
+  {
+   "name": "the moon",
+   "ideas": [
+    "The ground falls away"
+   ]
+  },
+  {
+   "name": "beyond",
+   "ideas": [
+    "Sparks in the lens"
+   ]
+  },
+  {
+   "name": "steam",
+   "ideas": [
+    "Weight: the cloud fills the frame"
+   ]
+  },
+  {
+   "name": "the ground",
+   "ideas": [
+    "From above, the pad is a small glow"
+   ]
+  },
+  {
+   "name": "last light",
+   "ideas": [
+    "One point of light, then nothing"
+   ]
+  }
+ ]
+}

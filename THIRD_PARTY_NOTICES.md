@@ -38,3 +38,9 @@ The pinned excerpt was converted to mono PCM. See its
 [provenance](protocol/fixtures/asr/PROVENANCE.json).
 The astronaut test photograph is NASA public-domain material. See its
 [provenance](protocol/fixtures/native/astronaut.PROVENANCE.json).
+
+The film, stills and sound on the project page (`docs/film/`) come from NASA's
+"Artemis I Isolated Launch Views" (16 November 2022), public-domain material. NASA does
+not endorse cutctl. See [docs/film/README.md](docs/film/README.md). The page's fonts in
+`docs/fonts/` are Anton, Covered By Your Grace and IBM Plex, all under the SIL Open Font
+License 1.1; the licence texts are beside them.

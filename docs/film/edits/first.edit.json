@@ -1,0 +1,618 @@
+{
+ "canvas": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30
+ },
+ "seed": 11,
+ "profile": "hype",
+ "platform": "16:9",
+ "sources": {
+  "pad": "footage/pad.mp4",
+  "arm": "footage/arm.mp4",
+  "core": "footage/core.mp4",
+  "mlp": "footage/mlp.mp4",
+  "tower": "footage/tower.mp4",
+  "liftoff": "footage/liftoff.mp4",
+  "steam": "footage/steam.mp4",
+  "rocketcam": "footage/rocketcam.mp4",
+  "embers": "footage/embers.mp4"
+ },
+ "shots": [
+  {
+   "name": "seven",
+   "note": "Stillness, and one number",
+   "frames": 37,
+   "source": "pad",
+   "in_s": 8,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.0,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.0,
+      "to": 1.03,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "layers": [
+    {
+     "type": "text",
+     "text": "7",
+     "font": "anton",
+     "size": 0.5,
+     "at": [
+      0.2,
+      0.5
+     ],
+     "color": "#f6f1e7",
+     "read": false,
+     "in": {
+      "type": "pop",
+      "frames": 3
+     },
+     "start": 9
+    }
+   ]
+  },
+  {
+   "name": "six",
+   "note": "The arm still holds on",
+   "frames": 30,
+   "source": "arm",
+   "in_s": 3,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.2,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.44,
+      "to": 1.5,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ],
+   "layers": [
+    {
+     "type": "text",
+     "text": "6",
+     "font": "anton",
+     "size": 0.5,
+     "at": [
+      0.2,
+      0.5
+     ],
+     "color": "#f6f1e7",
+     "read": false,
+     "in": {
+      "type": "pop",
+      "frames": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "five",
+   "note": "Looking down as the engines light",
+   "frames": 41,
+   "source": "core",
+   "in_s": 0.6,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.15,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.44,
+      "to": 1.5,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ],
+   "layers": [
+    {
+     "type": "text",
+     "text": "5",
+     "font": "anton",
+     "size": 0.5,
+     "at": [
+      0.2,
+      0.5
+     ],
+     "color": "#f6f1e7",
+     "read": false,
+     "in": {
+      "type": "pop",
+      "frames": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "engines",
+   "note": "Red, then orange, on 'stage engines start'",
+   "frames": 32,
+   "source": "mlp",
+   "in_s": 1.7,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.15,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.44,
+      "to": 1.5,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ]
+  },
+  {
+   "name": "smoke",
+   "note": "Smoke rolls out from under the deck",
+   "frames": 25,
+   "source": "mlp",
+   "in_s": 4.4,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.1,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.7,
+      "to": 1.8,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ]
+  },
+  {
+   "name": "three",
+   "note": "The whole rocket, waiting",
+   "frames": 21,
+   "source": "liftoff",
+   "in_s": 0.9,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.05,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.03,
+      "to": 1.06,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "layers": [
+    {
+     "type": "text",
+     "text": "3",
+     "font": "anton",
+     "size": 0.5,
+     "at": [
+      0.2,
+      0.5
+     ],
+     "color": "#f6f1e7",
+     "read": false,
+     "in": {
+      "type": "pop",
+      "frames": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "two",
+   "note": "The tower glows",
+   "frames": 24,
+   "source": "tower",
+   "in_s": 2.9,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.2,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.44,
+      "to": 1.4,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ],
+   "layers": [
+    {
+     "type": "text",
+     "text": "2",
+     "font": "anton",
+     "size": 0.5,
+     "at": [
+      0.2,
+      0.5
+     ],
+     "color": "#f6f1e7",
+     "read": false,
+     "in": {
+      "type": "pop",
+      "frames": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "one",
+   "note": "Metal, very close",
+   "frames": 23,
+   "source": "arm",
+   "in_s": 7.2,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.0,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.44,
+      "to": 1.4,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ],
+   "layers": [
+    {
+     "type": "text",
+     "text": "1",
+     "font": "anton",
+     "size": 0.5,
+     "at": [
+      0.2,
+      0.5
+     ],
+     "color": "#f6f1e7",
+     "read": false,
+     "in": {
+      "type": "pop",
+      "frames": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "boosters",
+   "note": "Fire breaks out below",
+   "frames": 35,
+   "source": "core",
+   "in_s": 4.7,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.0,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.44,
+      "to": 1.6,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ]
+  },
+  {
+   "name": "ignition",
+   "note": "White heat",
+   "frames": 28,
+   "source": "steam",
+   "in_s": 0.1,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 0.9,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.44,
+      "to": 1.5,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ],
+   "post": [
+    {
+     "type": "shake",
+     "amount": 0.008,
+     "decay": 1.5
+    }
+   ]
+  },
+  {
+   "name": "liftoff",
+   "note": "The one word the film needs",
+   "frames": 63,
+   "source": "liftoff",
+   "in_s": 3.2,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.0,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.0,
+      "to": 1.08,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "layers": [
+    {
+     "type": "text",
+     "text": "LIFTOFF",
+     "font": "anton",
+     "fit": 0.3,
+     "at": [
+      0.78,
+      0.44
+     ],
+     "color": "#fff6e6",
+     "shadow": {
+      "color": "#1a0a04",
+      "opacity": 0.7,
+      "blur": 0.012,
+      "offset": [
+       0,
+       0.003
+      ]
+     },
+     "start": 7,
+     "end": 56,
+     "in": {
+      "type": "slam",
+      "frames": 4
+     },
+     "out": {
+      "type": "fade",
+      "frames": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "we rise",
+   "note": "Sparks around the tower",
+   "frames": 46,
+   "source": "tower",
+   "in_s": 5.7,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.0,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.44,
+      "to": 1.4,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ]
+  },
+  {
+   "name": "the moon",
+   "note": "The ground falls away",
+   "frames": 36,
+   "source": "rocketcam",
+   "in_s": 9,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.15,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.08,
+      "to": 1.02,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "name": "beyond",
+   "note": "Sparks in the lens",
+   "frames": 60,
+   "source": "embers",
+   "in_s": 11.6,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.05,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.0,
+      "to": 1.06,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "name": "steam",
+   "note": "Weight: the cloud fills the frame",
+   "frames": 60,
+   "source": "steam",
+   "in_s": 5.2,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 0.85,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.5,
+      "to": 1.44,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": -0.15
+    }
+   ]
+  },
+  {
+   "name": "the ground",
+   "note": "From above, the pad is a small glow",
+   "frames": 60,
+   "source": "rocketcam",
+   "in_s": 14,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.15,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.0,
+      "to": 1.05,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "name": "last light",
+   "note": "One point of light, then nothing",
+   "frames": 99,
+   "source": "embers",
+   "in_s": 25,
+   "fx": [
+    {
+     "type": "grade",
+     "exposure": 1.05,
+     "saturation": 1.1,
+     "contrast": 1.06
+    },
+    {
+     "type": "transform",
+     "zoom": {
+      "from": 1.3,
+      "to": 1.1,
+      "ease": "linear"
+     },
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "post": [
+    {
+     "type": "grade",
+     "exposure": {
+      "from": 1,
+      "to": 0.0,
+      "ease": "in_quad",
+      "over": 30,
+      "delay": 66
+     }
+    }
+   ]
+  }
+ ],
+ "audio": {
+  "music": {
+   "file": "footage/voice.wav",
+   "in_s": 5.7,
+   "start_s": 0,
+   "fade_in_s": 0.1,
+   "fade_out_s": 2.5
+  },
+  "target_lufs": -14
+ }
+}

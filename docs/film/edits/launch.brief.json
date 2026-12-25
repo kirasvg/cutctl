@@ -1,0 +1,14 @@
+{
+ "purpose": "Show on the project page what an edit made with cutctl looks like",
+ "audience": "Editors and developers seeing cutctl for the first time",
+ "platform": "16:9",
+ "tone": "quiet, then enormous",
+ "length_s": 24.0,
+ "must_include": [],
+ "never_include": [
+  "AI-generated video"
+ ],
+ "names": [
+  "Artemis"
+ ]
+}

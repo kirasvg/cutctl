@@ -40,7 +40,7 @@ PACKS = {
 
 
 PACKS["plain"] = ("open_edit", "add_shot", "add_speech", "change_shot", "remove_shot", "set_look", "replace_background", "add_text", "change_text", "cover_speech", "polish",
-                  "add_captions", "cut_to_beat", "set_music", "add_sound", "new_video", "find_moment", "undo_change", "finish")
+                  "add_captions", "cut_to_beat", "set_music", "add_sound", "new_video", "find_moment", "undo_change", "finish", "set_shape")
 PACKS["review"] = ("guide", "check", "notes", "perceive", "sheet", "catalog")
 # With the plain steps a model needs nothing else to edit, so the operation tools are left out.
 PLAIN_CORE = ("render", "critic", "deliver")

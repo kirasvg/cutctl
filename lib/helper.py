@@ -24,6 +24,8 @@ import numpy as np
 from . import fsutil, rhythm, runtime
 
 SIZES = {"small": .036, "medium": .05, "large": .068, "huge": .095}
+RESIZE = tuple(SIZES) + ("bigger", "much bigger", "smaller")
+SHAPES = {"vertical": (9, 16), "square": (1, 1), "portrait": (4, 5), "wide": (16, 9)}
 PLACES = {"top": .2, "middle": .46, "bottom": .68}
 COLORS = {"white": "#ffffff", "black": "#111111", "red": "#ff3b30", "orange": "#ff8a1f", "yellow": "#ffd60a", "green": "#34c759", "teal": "#30b0a8",
           "blue": "#2f7bff", "purple": "#a259ff", "pink": "#ff4fa3", "brown": "#8a5a34", "gray": "#9a9a9a", "grey": "#9a9a9a", "cream": "#fff3d6", "gold": "#e8b93c"}
@@ -456,9 +458,8 @@ class Desk:
     def _behind(L):
         return L.get("type") == "panel" and L.get("behind_subject") and L.get("box") == [0, 0, 1, 1]
 
-    @staticmethod
-    def _size(L):
-        size = L.get("size", .05)
+    def _size(self, L):
+        size = self._px(L)
         return min(SIZES, key=lambda k: abs(SIZES[k] - size)) if isinstance(size, (int, float)) else "medium"
 
     @staticmethod
@@ -788,6 +789,33 @@ class Desk:
                 return "\n".join(lines), round(size, 4)
             size *= .93
 
+    def _px(self, L):
+        """How tall the letters are now, as a fraction of the frame height, also for text that was sized by its width."""
+        size = L.get("size", .05)
+        if L.get("fit") and isinstance(L["fit"], (int, float)):
+            from PIL import ImageFont
+            from . import layers
+            font = L.get("font", "anton")
+            wide = max(ImageFont.truetype(layers.FONTS.get(font) or font, 200).getlength(x) for x in str(L.get("text", "")).split("\n"))
+            if wide:
+                return 200. * L["fit"] * self.E["canvas"]["width"] / wide / self.E["canvas"]["height"]
+        return size if isinstance(size, (int, float)) else .05
+
+    def _inside(self, L):
+        """Move a text sideways when its new size would run off the frame."""
+        from PIL import ImageFont
+        from . import layers
+        at, font = L.get("at"), L.get("font", "anton")
+        if not (isinstance(at, list) and len(at) == 2 and isinstance(at[0], (int, float))) or L.get("align") in ("left", "right"):
+            return
+        H, W = self.E["canvas"]["height"], self.E["canvas"]["width"]
+        f = ImageFont.truetype(layers.FONTS.get(font) or font, max(8, int(self._px(L) * H)))
+        half = max(f.getlength(x) for x in str(L.get("text", "")).split("\n")) / W / 2
+        lo, hi = .06 + half, .94 - half
+        x = .5 if lo > hi else round(min(hi, max(lo, at[0])), 3)
+        if x != at[0]:
+            L["at"] = [x, at[1]]
+
     def _find_text(self, words):
         rows = [(s, L) for s in self.E["shots"] for L in s.get("layers", []) if L.get("type") == "text"]
         said = [L["text"].replace("\n", " ") for _, L in rows]
@@ -842,6 +870,56 @@ class Desk:
         s.setdefault("layers", []).append(L)
         return 'Added "%s" to %s, from %s to %s s in the shot.%s%s' % (words, s["name"], _s(a), _s(b), note, moved)
 
+    def _asked_bigger(self):
+        return bool(re.search(r"\b(bigger|larger|enlarge|increase the size)\b", self.asked, re.I)) and not re.search(r"\b(smaller|shrink|reduce)\b", self.asked, re.I)
+
+    @step(shape=("string", "vertical for Reels, TikTok and Shorts; square; portrait for a 4:5 feed post; wide for YouTube.", tuple(SHAPES)))
+    def set_shape(self, shape):
+        """Change the shape of the whole video, such as vertical for Reels. Every shot, cut and sound stays; the picture is cropped around its middle and the texts are kept in the frame."""
+        shape = {"tall": "vertical", "9:16": "vertical", "reels": "vertical", "tiktok": "vertical", "shorts": "vertical", "1:1": "square", "4:5": "portrait", "16:9": "wide", "landscape": "wide",
+                 "horizontal": "wide", "youtube": "wide"}.get(str(shape).strip().lower(), shape)
+        shape = self._choice(shape, SHAPES, "shape")
+        C, (a, b) = self.E["canvas"], SHAPES[shape]
+        W, H = C["width"], C["height"]
+        if abs(W / H - a / b) < .01:
+            raise Wrong("The video is already %s (%d x %d)." % (shape, W, H))
+        if self._kept():
+            raise Wrong("Some shots are marked Keep, and a new shape would change them. Ask the person first.")
+        unit = min(W, H) / min(a, b)
+        w, h = (int(round(unit * k / 2)) * 2 for k in (a, b))
+        texts = [L for s in self.E["shots"] for L in s.get("layers", []) if L.get("type") == "text"]
+        tall = [self._px(L) * H for L in texts]                 # letters keep their height in pixels
+        C["width"], C["height"] = w, h
+        for L, px in zip(texts, tall):
+            L.pop("fit", None)
+            at = L.get("at")
+            L["text"], L["size"] = self._wrap(L["text"].replace("\n", " "), px / h, L.get("font", "anton"))
+            if isinstance(at, list) and len(at) == 2 and all(isinstance(v, (int, float)) for v in at):
+                L["at"] = [.5 if h > w else at[0], min(.72, max(.18, at[1]))]
+                self._inside(L)
+        if isinstance((self.E.get("captions") or {}).get("size"), (int, float)):
+            self.E["captions"]["size"] = round(self.E["captions"]["size"] * H / h, 4)
+        said = re.search(r"\b(reels|tiktok|shorts)\b", self.asked, re.I)
+        self.E["platform"] = {"vertical": said.group(1).lower() if said else "any", "square": "1:1", "portrait": "4:5", "wide": "16:9"}[shape]
+        return "The video is now %s, %d x %d. Every shot kept its place and length. Only the middle of a %s picture fits, so tell the person to check that nothing important is cut off." % (shape, w, h, "wide" if w / h < W / H else "tall")
+
+    def _brief_follows(self, done=False):
+        """The brief names the platform and the length too, and a render refuses when they disagree with the edit."""
+        from . import project
+        p = project.paths(self.path)["brief"]
+        try:
+            B = json.loads(p.read_text())
+        except (OSError, ValueError):
+            return
+        was = json.dumps(B)
+        if self.E.get("platform") and "platform" in B:
+            B["platform"] = self.E["platform"]
+        long = lambda E: sum(s["frames"] for s in E["shots"]) / self.fps
+        if done and isinstance(B.get("length_s"), (int, float)) and abs(B["length_s"] - long(self.first)) < 1.01 / self.fps:     # it matched before this request
+            B["length_s"] = round(long(self.E), 3)
+        if json.dumps(B) != was:
+            fsutil.atomic_write(p, (json.dumps(B, indent=1, ensure_ascii=False) + "\n").encode())
+
     @staticmethod
     def _choice(v, allowed, what):
         v = str(v).strip().lower()
@@ -850,7 +928,7 @@ class Desk:
             raise Wrong("%s must be one of: %s." % (what, ", ".join(allowed)))
         return v
 
-    @step(words=("string", "The words it shows now."), new_words=("string", "Different words."), size=("string", "How big.", SIZES), place=("string", "Where.", PLACES),
+    @step(words=("string", "The words it shows now."), new_words=("string", "Different words."), size=("string", "How big. bigger and smaller are measured from the size it has now.", RESIZE), place=("string", "Where.", PLACES),
           color=("string", "Colour name or code."), start=("number", "Seconds after the shot begins."), seconds=("number", "How long it stays."),
           remove=("boolean", "true takes the text away."))
     def change_text(self, words, new_words=None, size=None, place=None, color=None, start=None, seconds=None, remove=False):
@@ -859,14 +937,20 @@ class Desk:
         if _yes(remove):
             s["layers"].remove(L)
             return 'Removed "%s".' % L["text"].replace("\n", " ")
-        px = L.get("size", .05)
+        px = self._px(L)
         if size is not None:
-            want = SIZES[self._choice(size, SIZES, "size")]
+            size = " ".join(str(size).strip().lower().split())
+            grow = {"bigger": 1.4, "larger": 1.4, "much bigger": 2., "much larger": 2., "smaller": .7}.get(size)
+            want = max(.032, px * grow) if grow else SIZES[self._choice(size, SIZES, "size")]
+            if not grow and want <= px * 1.05 and self._asked_bigger():       # "bigger" can't end up smaller, whatever size was named
+                want = px * 1.4
             px = want
-        L.pop("fit", None)
+        if new_words or size is not None:
+            L.pop("fit", None)
         text = str(new_words).strip().strip('"') if new_words else L["text"].replace("\n", " ") if size is not None else L["text"]
         if new_words or size is not None:
             L["text"], L["size"] = self._wrap(text, px, L.get("font", "anton"))
+            self._inside(L)
         if place is not None:
             L["at"] = [.5, PLACES[self._choice(place, PLACES, "place")]]
         if color is not None:
@@ -1357,6 +1441,7 @@ class Desk:
         fsutil.atomic_write(self.path, self.undo_stack.pop())
         self._load()
         self._plan(now)
+        self._brief_follows()
         return "Took back the last change."
 
     # ---- is it good enough to hand over?
@@ -1421,7 +1506,9 @@ class Desk:
     def _changes(self):
         """The difference from the edit they had, in words, for checking against what they asked."""
         old, new = {s["name"]: s for s in self.first["shots"]}, {s["name"]: s for s in self.E["shots"]}
-        out = ["added shot %s" % n for n in new if n not in old] + ["removed shot %s" % n for n in old if n not in new]
+        size = lambda E: "%d x %d" % (E["canvas"]["width"], E["canvas"]["height"])
+        out = ["the video went from %s to %s" % (size(self.first), size(self.E))] if size(self.first) != size(self.E) else []
+        out += ["added shot %s" % n for n in new if n not in old] + ["removed shot %s" % n for n in old if n not in new]
         for n in new:
             if n in old and old[n] != new[n]:
                 a, b = old[n], new[n]
@@ -1463,6 +1550,7 @@ class Desk:
             return "Check before you hand it over. They asked: \"%s\"\nWhat changed: %s.\n%s\nIf a part of the request is missing or something changed that they didn't ask for, fix it now. If all of it is done, call finish again." % (
                 self.asked, "; ".join(changed) or "nothing", self.timeline())
         self.done = str(message).strip()
+        self._brief_follows(done=True)
         return "Finished."
 
     def call(self, name, given):
@@ -1490,6 +1578,8 @@ class Desk:
                 return text if name != "undo_change" else text + "\n" + self.timeline(), False
             before = json.loads(saved)
             self._write()
+            if name == "set_shape":
+                self._brief_follows()
             if json.loads(self.path.read_bytes()) == before:
                 self.failed.setdefault(key, "it changes nothing, the edit is already like that.")
                 return text + " Nothing is different from before.\n" + self.timeline(), False

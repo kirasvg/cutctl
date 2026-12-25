@@ -51,6 +51,56 @@ class Base(unittest.TestCase):
 
 
 class Steps(Base):
+    def wide(self):
+        """A landscape edit whose title is sized by its width and stands on the right."""
+        E = self.edit()
+        E["canvas"].update(width=1920, height=1080)
+        L = E["shots"][0]["layers"][0]
+        del L["size"]
+        L.update(text="LIFTOFF", fit=.3, at=[.78, .44])
+        self.path.write_text(json.dumps(E))
+
+    def test_a_title_sized_by_width_gets_bigger_when_asked(self):
+        for size in ("much bigger", "bigger", "huge"):
+            self.wide()
+            d = self.desk("make the liftoff title much bigger")
+            before = d._px(self.edit()["shots"][0]["layers"][0])
+            self.ok(d, "change_text", words="LIFTOFF", size=size)
+            L = self.edit()["shots"][0]["layers"][0]
+            self.assertGreater(L["size"], before * 1.2, size)
+            self.assertLess(L["at"][0], .78)         # moved in, so it doesn't run off the frame
+
+    def test_a_new_colour_leaves_the_size_alone(self):
+        self.wide()
+        self.ok(self.desk(), "change_text", words="LIFTOFF", color="orange")
+        self.assertEqual(self.edit()["shots"][0]["layers"][0]["fit"], .3)
+
+    def test_the_brief_follows_a_new_length(self):
+        long = lambda: sum(s["frames"] for s in self.edit()["shots"]) / 25
+        brief = self.path.with_name("a.brief.json")
+        for said, follows in ((long(), True), (60, False)):         # a brief that didn't match before is the person's own plan
+            brief.write_text(json.dumps({"length_s": said}))
+            d = self.desk("make the opening a bit shorter")
+            self.ok(d, "change_shot", shot="opening", seconds=1.6 if follows else 1.4)
+            for _ in range(4):
+                if d.done is None or not d.done:
+                    d.call("finish", {"message": "Shorter now."})
+            self.assertEqual(json.loads(brief.read_text())["length_s"], long() if follows else 60)
+
+    def test_vertical_keeps_every_shot(self):
+        self.wide()
+        brief = self.path.with_name("a.brief.json")
+        brief.write_text(json.dumps({"platform": "16:9"}))
+        d, was = self.desk("make it vertical for Instagram Reels"), self.edit()
+        self.assertIn("1080 x 1920", self.ok(d, "set_shape", shape="vertical"))
+        E = self.edit()
+        self.assertEqual((E["canvas"]["width"], E["canvas"]["height"], E["platform"]), (1080, 1920, "reels"))
+        self.assertEqual([(s["name"], s["frames"], s.get("in_s")) for s in E["shots"]], [(s["name"], s["frames"], s.get("in_s")) for s in was["shots"]])
+        self.assertEqual(E["shots"][0]["layers"][0]["at"][0], .5)
+        self.assertEqual(json.loads(brief.read_text())["platform"], "reels")
+        self.assertIn("1920 x 1080 to 1080 x 1920", " ".join(d._changes()))
+        self.assertTrue(d.call("set_shape", {"shape": "9:16"})[1])
+
     def test_names_and_numbers_are_forgiven(self):
         d = self.desk()
         self.ok(d, "change_shot", shot="the Opening shot", seconds="1.5 s")
@@ -371,7 +421,7 @@ class OverMcp(Base):
         names = mcp.selection(packs=("plain",))
         self.assertIn("add_speech", names)
         self.assertNotIn("apply_batch", names)
-        self.assertLessEqual(len(names), 22)
+        self.assertLessEqual(len(names), 23)
         self.assertNotIn("open_edit", mcp.selection())
         mcp._desk = None
         self.assertTrue(mcp.call("cutctl_remove_shot", {"shot": "maya"})[1])

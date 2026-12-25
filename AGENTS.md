@@ -44,7 +44,7 @@ drafts use `cutctl shorts`, and for two-camera sync and cuts use `cutctl multica
 Run `python3 -m lib.agent_docs --write` in the checkout to refresh this map.
 
 <!-- BEGIN GENERATED: command-and-tool-map -->
-cutctl has **77 top-level CLI commands** and **87 primary MCP tools** (**86** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
+cutctl has **77 top-level CLI commands** and **88 primary MCP tools** (**87** in a workspace). `cutctl mcp` lists the **14 core tools** by default; add `--pack NAME` or `--full` for the rest. Older `zoetro_*` and `studio_*` names still work when called but are not listed.
 
 | Everyday | What it does |
 |---|---|

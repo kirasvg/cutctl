@@ -10,350 +10,407 @@
 <meta property="og:title" content="cutctl · video editing for AI agents">
 <meta property="og:description" content="A local video editing engine and MCP server that renders the video itself, no editor app needed. Guarded edits, byte-exact undo, a critic on every export, review in the browser.">
 <meta property="og:url" content="https://kirasvg.github.io/cutctl/">
-<meta property="og:image" content="https://kirasvg.github.io/cutctl/demo-poster.jpg">
+<meta property="og:image" content="https://kirasvg.github.io/cutctl/film/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="dark">
+<meta name="twitter:image" content="https://kirasvg.github.io/cutctl/film/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#050506">
+<link rel="preload" href="fonts/Anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="film/night/00.webp" as="image" fetchpriority="high">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161618'/%3E%3Cpath d='M7 21c5-2 12-2 18-1' stroke='%23ff6a3d' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-@font-face{font-family:"Plex Sans";src:url(fonts/IBMPlexSans-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
-@font-face{font-family:"Plex Sans";src:url(fonts/IBMPlexSans-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
-@font-face{font-family:"Plex Mono";src:url(fonts/IBMPlexMono-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Anton;src:url(fonts/Anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Marker;src:url(fonts/CoveredByYourGrace.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Plex Sans";src:url(fonts/IBMPlexSans-Regular-Latin1.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url(fonts/IBMPlexSans-Medium-Latin1.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/IBMPlexMono-Regular-Latin1.woff2) format("woff2");font-display:swap}
+:root{--table:#f3f5f4;--ink:#131314;--soft:#4c4e51;--rule:#cfd3d1;--film:#0b0b0c;--edge:#e9b949;--mark:#e5391a;--markink:#c42c10;
+ --big:Anton,Impact,"Arial Narrow Bold",sans-serif;--hand:Marker,"Bradley Hand",cursive;--sans:"Plex Sans",ui-sans-serif,system-ui,sans-serif;--mono:"Plex Mono",ui-monospace,Menlo,monospace;
+ --pad:clamp(16px,4vw,64px);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;background:var(--table);color:var(--ink);font:400 18px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+code{font-family:var(--mono);font-size:.88em}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;color:#000;padding:8px 12px;z-index:9}
+.big{font-family:var(--big);font-weight:400;line-height:1.02;letter-spacing:-.005em;text-transform:uppercase}
+h2.big{font-size:clamp(44px,8.4vw,136px)}
+.say{max-width:34em;margin-top:20px;color:var(--soft)}
+.hand{font-family:var(--hand);color:var(--markink);line-height:1.05}
 
-:root{
-  --bg:#0f0f10; --raised:#141415; --panel:#19191b; --well:#232325;
-  --line:rgba(237,237,237,.08); --line-strong:rgba(237,237,237,.14);
-  --text:#ededed; --soft:#a1a1a6; --muted:#85858b;
-  --marker:#ff6a3d; --pass:#4cc38a; --warn:#e2b340; --fail:#e5484d;
-  --sans:"Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --ease:cubic-bezier(.22,1,.36,1);
+/* Night. Scrolling lights the engines */
+.launch{height:340vh;background:#050506;color:#f6f1e7}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .big{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:min(18.6vw,50vh);line-height:.98;transform:translateY(-52%);will-change:opacity,transform}
+.stage .big>span{display:block}
+.white{position:absolute;inset:0;background:var(--table);opacity:0}
+.bloom{position:absolute;left:54%;top:78%;width:40vmax;height:40vmax;margin:-20vmax;border-radius:50%;background:radial-gradient(closest-side,#fff 30%,rgba(255,246,226,.75) 55%,transparent);opacity:0}
+.nav{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:20px var(--pad);font-size:16px;color:#f6f1e7}
+.nav b{font:400 28px/1 var(--big)}.nav div{display:flex;gap:28px}.nav a{text-decoration:none}.nav div a:hover{text-decoration:underline;text-underline-offset:5px}
+.under{position:absolute;z-index:3;left:var(--pad);right:var(--pad);bottom:28px;display:flex;justify-content:space-between;align-items:end;gap:24px}
+.under p{font-size:17px;max-width:21em}.under .go{font:400 26px/1 var(--hand);color:#ff7a5c;white-space:nowrap}
+
+.pip{display:inline-flex;align-items:center;gap:16px;border:0;background:var(--ink);color:#fff;font:400 18px/1 var(--mono);padding:20px 24px;transition:background .15s}
+.pip:hover{background:#2c2c2f}.pip em{font:400 22px/1 var(--hand);color:#ff8a70}
+
+/* Day */
+.day{padding:4vh var(--pad) 0}
+.day .big{font-size:clamp(56px,13.4vw,236px)}
+.day .row{display:flex;flex-wrap:wrap;gap:24px 56px;align-items:center;margin-top:32px}
+.day .row p{max-width:30em;color:var(--soft)}
+.struck{position:relative;white-space:nowrap}.struck svg{position:absolute;left:-1%;bottom:.2em;width:102%;height:.16em;overflow:visible}
+.struck path,.ring path,.cross path{fill:none;stroke:var(--mark);stroke-linecap:round;stroke-linejoin:round}
+.struck path{stroke-width:7;vector-effect:non-scaling-stroke}
+
+section{padding:clamp(88px,12vw,184px) var(--pad) 0}
+
+/* The bench: film, requests, strip */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,440px);gap:clamp(24px,3.4vw,56px);margin-top:48px;align-items:center}
+.gate{position:relative;background:var(--film);padding:34px 14px;margin-left:calc(var(--pad)*-1)}
+.gate::before,.gate::after,.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,transparent 0 12px,var(--table) 12px 30px,transparent 30px 40px);border-radius:0}
+.gate::before{top:10px}.gate::after{bottom:10px}
+.screen{position:relative;aspect-ratio:16/9;background:#000 center/contain no-repeat;overflow:hidden}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}.screen video.on{opacity:1}
+.keys{position:absolute;left:0;bottom:0;display:flex}
+.keys button{height:48px;min-width:48px;padding:0 18px;border:0;background:rgba(11,11,12,.86);color:#fff;font-size:15px;font-weight:500}
+.keys button:hover{background:#2c2c2f}.keys #sound{background:var(--mark);color:#fff}.keys #sound:hover{background:var(--markink)}
+.cap{position:absolute;right:0;bottom:0;padding:0 18px;font:400 15px/48px var(--mono);color:var(--edge);background:rgba(11,11,12,.86)}
+.cap:empty{display:none}
+.asks{display:grid;gap:2px}
+.ask{position:relative;border:0;background:none;text-align:left;padding:11px 14px;font:400 clamp(25px,2.2vw,33px)/1.02 var(--hand);color:var(--ink);transition:color .15s}
+.ask:hover{color:var(--markink)}.ask[aria-pressed=true]{color:var(--markink)}
+.ring{position:absolute;inset:-4px -10px;width:calc(100% + 20px);height:calc(100% + 8px);pointer-events:none;overflow:visible;clip-path:inset(-10% 110% -10% -10%)}
+.ring path{stroke-width:3;vector-effect:non-scaling-stroke;}
+.ask[aria-pressed=true] .ring{clip-path:inset(-10% -10% -10% -10%);transition:clip-path .6s var(--ease)}
+.did{margin:24px 14px 0;padding-top:20px;border-top:2px solid var(--ink);font-size:16px;line-height:24px;min-height:176px}
+.did ul{margin-top:10px;font:400 14px/24px var(--mono);color:var(--soft)}.did li b{font-weight:400;color:var(--ink)}
+.reel{position:relative;background:var(--film);margin:0 calc(var(--pad)*-1);padding:32px 0;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.reel::before{top:9px}.reel::after{bottom:9px}
+.shots{display:flex;gap:3px;height:clamp(56px,7.6vw,124px)}
+.shot{position:relative;min-width:0;background:#222 center/cover;transition:flex-grow .5s var(--ease)}
+.shot.hit{outline:4px solid var(--mark);outline-offset:-1px;z-index:1}
+.wave{position:relative;margin:0 calc(var(--pad)*-1);height:52px}
+.wave svg{position:absolute;left:0;top:0;width:100%;height:52px}
+.tick{position:absolute;z-index:2;top:-10px;bottom:-52px;left:0;width:3px;background:var(--mark);pointer-events:none}
+.tick::before{content:"";position:absolute;left:-7px;top:-4px;border:8.5px solid transparent;border-top:12px solid var(--mark)}
+
+/* Prints on the table */
+.reads{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,88px);margin-top:56px;align-items:start}
+.strips{display:grid;gap:18px;margin-left:calc(var(--pad)*-1 - 20px)}
+.strips img{display:block;width:100%;height:auto;background:var(--film)}
+.strips img:nth-child(1){transform:rotate(-1.1deg)}.strips img:nth-child(2){transform:translateX(26px) rotate(.7deg)}.strips img:nth-child(3){transform:translateX(-14px) rotate(-.4deg)}.strips img:nth-child(4){transform:translateX(18px) rotate(1.2deg)}
+.reads pre{margin:0;white-space:pre-wrap;font:400 clamp(12.5px,1.02vw,15px)/1.62 var(--mono);color:var(--ink)}
+.reads .hand{font-size:30px;margin-bottom:16px}
+
+/* Critic */
+.proof{margin:56px calc(var(--pad)*-1) 0;display:grid;gap:56px}
+.take{position:relative}
+.take .reel{margin:0;cursor:default}.take .shots{height:clamp(48px,6.4vw,104px)}.take .shots div{flex:1;background:center/cover}
+.take .hand{font-size:clamp(28px,3.4vw,52px);padding:0 var(--pad);margin-bottom:14px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.take .hand small{font:400 16px/1.4 var(--sans);color:var(--soft);align-self:end}
+.take.good .hand{color:#14784a}
+.take svg.beat{display:block;width:100%;height:72px;margin-top:6px}
+.cross{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.cross path{stroke-width:9;vector-effect:non-scaling-stroke}
+.list{columns:2;column-gap:clamp(32px,6vw,104px);margin-top:72px}
+.list li{break-inside:avoid;border-top:2px solid var(--ink);padding:14px 0 26px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;font-size:16px;line-height:24px}
+.list b{font-weight:500;font-size:18px}.list span{color:var(--soft)}
+
+/* Models: 22 frames each, lit when the edit was right */
+.model{margin-top:30px}.model p{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
+.model b{font:400 clamp(24px,2.6vw,40px)/1.1 var(--big)}.model p span{color:var(--soft);font-size:16px;margin-left:12px}
+.model i{font:400 clamp(28px,2.6vw,40px)/1 var(--hand);color:var(--markink);white-space:nowrap}
+.frames{position:relative;background:var(--film);display:flex;gap:4px;padding:10px;margin-right:calc(var(--pad)*-1);padding-right:var(--pad)}
+.frames u{flex:1;height:clamp(26px,3.4vw,54px);background:#242427}.frames u.y{background:var(--table)}.frames u.gap{margin-left:18px}
+.model.old .frames u.y{background:#8d8f90}
+.fine{margin-top:32px;font-size:15px;line-height:24px;color:var(--soft);max-width:50em}
+
+/* Refusal, review */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,104px);align-items:end}
+.pair h2.big{font-size:clamp(40px,6vw,96px)}
+.pair pre,.cmd pre{margin:0;background:var(--film);color:#c9cacb;font:400 15px/1.75 var(--mono);padding:28px;overflow:auto}
+pre .r{color:#ff8a70}pre .g{color:#7ddba9}pre .w{color:#fff}
+.screenshot{margin:56px calc(var(--pad)*-1) 0;background:var(--film)}.screenshot img{display:block;width:100%;height:auto}
+
+/* Commands */
+.cmds{margin-top:40px}
+.cmds li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:center;border-top:2px solid var(--ink);padding:10px 0}
+.cmds b{font:400 clamp(52px,10vw,168px)/1.06 var(--big);text-transform:lowercase;transition:color .15s}
+.cmds li:hover b{color:var(--mark)}.cmds span{color:var(--soft)}
+
+/* Last light */
+.night{position:relative;margin-top:clamp(88px,12vw,184px);background:#0c0b0c;color:#f6f1e7;padding:54vh var(--pad) 40px}
+.night::before{content:"";position:absolute;inset:0 0 auto;height:72vh;background:url(film/last.jpg) center/cover;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+.night>*{position:relative}
+.night h2.big{font-size:clamp(48px,11vw,190px)}
+.cmd{position:relative;margin-top:16px}.cmd pre{background:rgba(255,255,255,.07);padding:24px 110px 24px 24px;font-size:16px;color:#fff}.cmd pre span{color:#a5a5a8}
+.cmd button{position:absolute;right:12px;top:12px;height:44px;padding:0 18px;border:0;background:#f6f1e7;color:#111;font-weight:500;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:36px}
+.tabs button{border:0;background:none;padding:8px 0;min-height:44px;color:#b9b9bb;border-bottom:3px solid transparent}.tabs button[aria-selected=true]{color:#fff;border-color:var(--mark)}
+.night .fine{color:#b9b9bb}
+footer{display:flex;flex-wrap:wrap;gap:20px 56px;justify-content:space-between;margin-top:96px;font-size:15px;line-height:24px;color:#b9b9bb}
+footer p{max-width:42em}footer nav{display:flex;flex-wrap:wrap;gap:8px 28px}
+
+@media(max-width:900px){
+ .stage .big{font-size:min(29vw,21vh);line-height:1}.stage .big>span>span{display:block}
+ .bench,.reads,.pair{grid-template-columns:minmax(0,1fr)}.gate{margin-right:calc(var(--pad)*-1)}
+ .did{min-height:0}.list{columns:1}.cmds li{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0 20px}.cmds b{font-size:21vw}
+ .shots{height:64px}.tick{bottom:-52px}
+ .nav .far{display:none}.strips{margin-left:-28px}
 }
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans);font-variant-numeric:tabular-nums}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--marker);outline-offset:3px;border-radius:4px}
-.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
-code,.mono{font-family:var(--mono);font-size:.9em}
-
-/* Navigation */
-nav{display:flex;align-items:center;justify-content:space-between;height:72px}
-.mark{font-weight:500;font-size:18px;text-decoration:none;letter-spacing:-.005em}
-.navlinks{display:flex;gap:24px;align-items:center;font-size:14px;color:var(--soft)}
-.navlinks a{text-decoration:none;transition:color .15s var(--ease)}
-.navlinks a:hover{color:var(--text)}
-.version{font-family:var(--mono);font-size:12px;color:var(--muted)}
-
-/* Hero */
-.hero{padding:48px 0 0}
-.hero-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end;margin-bottom:48px}
-h1{font-weight:500;font-size:56px;line-height:1.08;letter-spacing:-.02em;margin:0}
-.under{position:relative;white-space:nowrap}
-.under svg{position:absolute;left:-2%;bottom:-.2em;width:104%;height:.42em;overflow:visible}
-.under path{fill:none;stroke:var(--marker);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;animation:draw .7s .35s var(--ease) forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.lede{font-size:18px;line-height:1.6;color:var(--soft);margin:0 0 24px;max-width:30em}
-.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.install{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 8px 0 16px;border-radius:8px;background:var(--text);color:var(--bg);font-family:var(--mono);font-size:15px;border:0;cursor:pointer;transition:transform .12s var(--ease)}
-.install:active{transform:scale(.98)}
-.install .copy{font-family:var(--sans);font-size:12px;padding:4px 8px;border-radius:4px;background:rgba(15,15,16,.08);color:#3a3a3e}
-.ghost{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line-strong);text-decoration:none;font-size:15px;color:var(--text);transition:background .15s var(--ease)}
-.ghost:hover{background:var(--panel)}
-.fineprint{margin:16px 0 0;font-size:13px;color:var(--muted)}
-
-/* The monitor */
-.monitor{margin:0;background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:12px}
-.screen{position:relative;border-radius:4px;overflow:hidden;background:#000;aspect-ratio:16/9}
-.screen video,.screen img{display:block;width:100%;height:100%;object-fit:cover}
-.play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(15,15,16,.72);color:var(--text);font-size:0;cursor:pointer;display:none}
-.play::before{content:"";position:absolute;left:26px;top:21px;border-left:16px solid currentColor;border-top:11px solid transparent;border-bottom:11px solid transparent}
-.tape{display:flex;align-items:center;gap:12px;padding:12px 4px 0;font-family:var(--mono);font-size:12px;color:var(--muted)}
-.tape .tc{color:var(--text);font-size:13px;letter-spacing:.02em}
-.scrub{flex:1;height:2px;background:var(--well);border-radius:1px;overflow:hidden}
-.scrub i{display:block;height:100%;width:100%;background:var(--muted);transform-origin:left;transform:scaleX(0)}
-.monitor figcaption{padding:8px 4px 0;font-size:13px;color:var(--muted)}
-.hero + section{border-top:0}
-
-/* Sections */
-section{padding:96px 0;border-top:1px solid var(--line)}
-.eyebrow{font-family:var(--mono);font-size:13px;color:var(--muted);margin:0 0 12px}
-h2{font-weight:500;font-size:32px;line-height:1.2;letter-spacing:-.01em;margin:0 0 16px}
-.intro{color:var(--soft);font-size:17px;max-width:40em;margin:0 0 40px}
-
-/* EDL */
-.edl{background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:14px}
-.edl-head{display:flex;flex-wrap:wrap;gap:8px 32px;padding:16px 20px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
-.edl ol{list-style:none;margin:0;padding:8px 0}
-.edl li{display:grid;grid-template-columns:48px 112px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:12px 20px;transition:background .15s var(--ease)}
-.edl li:hover{background:var(--panel)}
-.edl .n{color:var(--muted)}
-.edl .cmd{color:var(--text)}
-.edl .what{color:var(--soft);font-family:var(--sans);font-size:15px}
-.edl .out{color:var(--muted);font-size:12px;white-space:nowrap}
-.edl .note{color:var(--marker)}
-
-/* Agents */
-.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:start}
-.split>*,.hero-top>*{min-width:0}
-pre{margin:0;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:20px 24px;overflow-x:auto;font:400 14px/1.75 var(--mono);color:var(--soft)}
-pre .k{color:var(--muted)} pre .s{color:var(--text)} pre .g{color:var(--pass)} pre .r{color:var(--fail)}
-.facts{list-style:none;margin:0;padding:0;display:grid;gap:28px}
-.facts strong{display:block;font-weight:500;font-size:17px;margin-bottom:4px}
-.facts span{color:var(--soft);font-size:15px}
-.figure{font-family:var(--mono);font-size:28px;color:var(--text);display:block;line-height:1.2;margin-bottom:6px}
-
-/* Critic: a report sheet, like the critic's own report.md */
-.sheet{background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.sheet-head{display:flex;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
-.sheet dl{margin:0;display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto}
-.sheet dt,.sheet dd{margin:0;padding:14px 20px;border-top:1px solid var(--line)}
-.sheet dl > :nth-child(-n+3){border-top:0}
-.sheet dt{font-weight:500;font-size:15px}
-.sheet dd{color:var(--soft);font-size:15px}
-.sheet dd.limit{font-family:var(--mono);font-size:13px;color:var(--text);text-align:right;white-space:nowrap}
-
-/* Start */
-.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
-.tab{height:36px;padding:0 14px;border-radius:6px;border:1px solid transparent;background:none;color:var(--soft);font:500 14px var(--sans);cursor:pointer;transition:background .15s var(--ease),color .15s var(--ease)}
-.tab:hover{color:var(--text)}
-.tab[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--text)}
-.cmd-row{position:relative}
-.cmd-row pre{padding-right:96px}
-.copybtn{position:absolute;top:12px;right:12px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--panel);color:var(--soft);font:500 13px var(--sans);cursor:pointer}
-.copybtn:hover{color:var(--text)}
-.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:32px}
-
-footer{border-top:1px solid var(--line);padding:40px 0 56px;color:var(--muted);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
-footer a{text-decoration:none;color:var(--soft)}
-footer a:hover{color:var(--text)}
-footer nav{height:auto;gap:24px;justify-content:flex-start}
-
-@media (max-width:960px){
-  .hero-top{grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
-  h1{font-size:44px}
-  .split{grid-template-columns:minmax(0,1fr)}
+@media(max-width:699px){.stage .big{text-align:left;left:var(--pad)}}
+@media(max-width:600px){
+ body{font-size:17px}.under{flex-direction:column;align-items:flex-start;gap:12px;bottom:20px}
+ .list li{grid-template-columns:minmax(0,1fr);gap:4px}.frames{gap:2px;padding:7px}.frames u.gap{margin-left:8px}
+ .take .shots div:nth-child(n+9){display:none}.pair pre{font-size:13px;padding:20px}.cmd pre{padding:20px 20px 72px;font-size:14px}.cmd button{top:auto;bottom:12px}
+ .gate{padding:28px 0}.gate::before{top:7px}.gate::after{bottom:7px}.cap{line-height:40px;top:0;bottom:auto}
+ .model p span{display:block;margin:2px 0 0}
 }
-@media (max-width:640px){
-  .wrap{padding:0 16px}
-  h1{font-size:36px}
-  .hero{padding-top:24px}
-  .hero-top{margin-bottom:32px}
-  .monitor{padding:8px;border-radius:12px}
-  .monitor figcaption{display:none}
-  h2{font-size:26px}
-  .navlinks .hide-sm{display:none}
-  .edl li{grid-template-columns:36px minmax(0,1fr);gap:4px 12px}
-  .edl .what{grid-column:2}
-  .edl .out{grid-column:2;white-space:normal}
-  .sheet dl{grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:row dense}
-  .sheet dt{grid-column:1;border-top:1px solid var(--line);padding:16px 0 4px 16px}
-  .sheet dd.limit{grid-column:2;border-top:1px solid var(--line);padding:16px 16px 4px 12px;font-size:12px}
-  .sheet dd:not(.limit){grid-column:1 / -1;border-top:0;padding:0 16px 16px;font-size:14px}
-  .sheet dl > :nth-child(-n+3){border-top:0}
-  .sheet-head{padding:12px 16px}
-  section{padding:64px 0}
-  pre{font-size:13px;padding:16px}
-}
-@media (prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important}
-  .under path{stroke-dashoffset:0}
-}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.launch{height:auto}.stage{position:relative}.under .go{display:none}*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav aria-label="Main">
-    <a class="mark" href="./">cutctl</a>
-    <div class="navlinks">
-      <a class="hide-sm" href="https://github.com/kirasvg/cutctl/blob/main/AGENTS.md">Agent guide</a>
-      <a class="hide-sm" href="https://github.com/kirasvg/cutctl/tree/main/recipes">Recipes</a>
-      <a href="https://github.com/kirasvg/cutctl">GitHub</a>
-      <span class="version">v0.2.2</span>
-    </div>
-  </nav>
+<a class="skip" href="#edit">Skip the launch</a>
+<header class="launch" id="launch">
+  <div class="stage">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <p class="big" id="night" role="heading" aria-level="1" aria-label="Agents can't watch video. cutctl lets them edit it anyway."><span><span>Agents</span> <span>can't</span></span><span><span>watch</span> <span>video</span></span></p>
+    <canvas id="front" aria-hidden="true"></canvas>
+    <div class="bloom" id="bloom"></div><div class="white" id="white"></div>
+    <nav class="nav" id="nav" aria-label="Main"><b>cutctl</b><div><a class="far" href="#critic">Critic</a><a class="far" href="#models">Models</a><a href="#install">Install</a><a href="https://github.com/kirasvg/cutctl">GitHub</a></div></nav>
+    <div class="under" id="under"><p>cutctl is a free video editing engine for AI agents. It runs on your own computer.</p><span class="go">scroll to light the engines</span></div>
+  </div>
+</header>
 
-  <header class="hero">
-    <div class="hero-top">
-      <h1>Agents can't watch video. cutctl lets them edit it <span class="under">anyway<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 40 6, 80 15, 118 9 S 172 7, 197 11"/></svg></span>.</h1>
-      <div>
-        <p class="lede">A local video editing engine and MCP server. The agent measures your footage and writes the edit as one JSON timeline. cutctl renders the video itself, frame-exact, and a critic checks it before you press play.</p>
-        <div class="actions">
-          <button class="install" type="button" data-copy="pip install cutctl" aria-label="Copy the install command: pip install cutctl">pip install cutctl <span class="copy">Copy</span></button>
-          <a class="ghost" href="https://github.com/kirasvg/cutctl">View on GitHub</a>
-        </div>
-        <p class="fineprint">No editor app, no account, no cloud. The picture always comes from your footage</p>
-      </div>
-    </div>
-
-    <figure class="monitor">
-      <div class="screen">
-        <video id="reel" src="demo.mp4" poster="demo-poster.jpg" muted loop playsinline preload="metadata"
-               aria-label="Demo: an agent runs cutctl demo, the critic checks the render, a bad edit comes back with its fix, and a person's note on the review page reaches the agent."></video>
-        <button class="play" id="play" type="button" aria-label="Play the demo">Play</button>
-      </div>
-      <div class="tape" aria-hidden="true">
-        <span class="tc" id="tc">00:00:00:00</span>
-        <span class="scrub"><i id="scrub"></i></span>
-        <span>readme.edit.json</span>
-      </div>
-      <figcaption>Cut with cutctl from a real render, the real critic report and the real review page.</figcaption>
-    </figure>
-  </header>
+<main>
+<div class="day">
+  <p class="big">cutctl lets them edit it <span class="struck">anyway<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14C38 5 82 15 120 9S172 6 198 12"/></svg></span></p>
+  <div class="row"><button class="pip" type="button" data-copy="pip install cutctl" aria-label="Copy the install command: pip install cutctl">pip install cutctl <em aria-live="polite">copy</em></button><p>Your agent writes the edit. cutctl renders it, checks it, and hands you a finished video. No editor app, no account, no cloud.</p></div>
 </div>
 
-<section aria-labelledby="how">
-  <div class="wrap">
-    <p class="eyebrow">How an edit happens</p>
-    <h2 id="how">An edit decision list, run by the agent</h2>
-    <p class="intro">Every step is a command or an MCP tool call. Each writes plain files you can open, diff and hand to another editor.</p>
-    <div class="edl">
-      <div class="edl-head"><span>TITLE: AN EDIT</span><span>FCM: NON-DROP FRAME</span><span>EVENTS: 006</span></div>
-      <ol>
-        <li><span class="n">001</span><span class="cmd">perceive</span><span class="what">Footage becomes shots, motion peaks, people, loudness, beat and a transcript, plus contact sheets</span><span class="out">footage.json</span></li>
-        <li><span class="n">002</span><span class="cmd">check</span><span class="what">The edit is validated before anything renders. Mistakes come back with their fix</span><span class="out">edit.json</span></li>
-        <li><span class="n">003</span><span class="cmd">render</span><span class="what">Deterministic frames with grades, type and masks, and the score, effects and location sound as stems</span><span class="out">export.mp4</span></li>
-        <li><span class="n">004</span><span class="cmd">critic</span><span class="what">Flashing, reading time, text size, contrast, safe zones, loudness and pace, measured on the export</span><span class="out">report.json</span></li>
-        <li><span class="n">005</span><span class="cmd">review</span><span class="what">You watch in the browser and mark frames. <span class="note">Keep</span> notes lock what you love</span><span class="out">notes.json</span></li>
-        <li><span class="n">006</span><span class="cmd">deliver</span><span class="what">Reels, TikTok, Shorts, YouTube, a ProRes master, SRT and a cover. Or hand off to DaVinci Resolve</span><span class="out">delivery/</span></li>
-      </ol>
-    </div>
+<section id="edit" aria-labelledby="edit-h">
+  <h2 class="big" id="edit-h">Ask for a change</h2>
+  <p class="say">We cut NASA's launch footage to the words of the countdown. Then a small model, running offline on a Mac with 8 GB of memory, took these four requests. Each one below is the video it made.</p>
+  <div class="bench">
+    <div class="gate"><div class="screen" id="screen" style="background-image:url(film/poster.jpg)">
+      <video id="va" muted loop playsinline preload="none" aria-label="A 24 second film of the Artemis I night launch, cut with cutctl"></video><video id="vb" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <div class="keys"><button id="sound" type="button">Play with sound</button><button id="play" type="button">Pause</button></div><div class="cap" id="cap" aria-hidden="true"></div>
+    </div></div>
+    <div><div class="asks" id="asks"></div><div class="did" id="did" aria-live="polite"></div></div>
+  </div>
+  <div class="reel" id="reel" style="margin-top:40px"><div class="shots" id="shots"></div><div class="tick" id="tick"></div></div>
+  <div class="wave" id="wave" aria-hidden="true"></div>
+</section>
+
+<section aria-labelledby="reads-h">
+  <h2 class="big" id="reads-h">You see fire.<br>It reads this</h2>
+  <p class="say">The model never gets a single frame. cutctl measures the footage and writes down what happens and when, and that page is all it needs.</p>
+  <div class="reads">
+    <div class="strips"><img src="film/strip1.jpg" width="1200" height="290" loading="lazy" alt="Film strip: the rocket at night, the access arm, the engines lighting"><img src="film/strip2.jpg" width="1200" height="290" loading="lazy" alt="Film strip: red light under the launch deck, sparks around the tower, liftoff"><img src="film/strip3.jpg" width="1200" height="290" loading="lazy" alt="Film strip: a column of fire and clouds of steam"><img src="film/strip4.jpg" width="1200" height="290" loading="lazy" alt="Film strip: the ground falling away under the rocket, and sparks in the lens"></div>
+    <div><p class="hand">this is what the model was given</p><pre tabindex="0">The edit now (24 s):
+1. seven: 0-1.23 s (1.23 s long), clip pad from 8 to 9.23 s, look adjusted, camera zooms, text "7" (huge, #f6f1e7) from 0.3 to 1.23 s
+2. six: 1.23-2.23 s (1 s long), clip arm from 3 to 4 s, look adjusted, camera zooms, text "6" (huge, #f6f1e7) from 1.23 to 2.23 s
+3. five: 2.23-3.6 s (1.37 s long), clip core from 0.6 to 1.97 s, look adjusted, camera zooms, text "5" (huge, #f6f1e7) from 2.23 to 3.6 s
+4. engines: 3.6-4.67 s (1.07 s long), clip mlp from 1.7 to 2.77 s, look adjusted, camera zooms
+5. smoke: 4.67-5.5 s (0.83 s long), clip mlp from 4.4 to 5.23 s, look adjusted, camera zooms
+6. three: 5.5-6.2 s (0.7 s long), clip liftoff from 0.9 to 1.6 s, look adjusted, camera zooms, text "3" (huge, #f6f1e7) from 5.5 to 6.2 s
+7. two: 6.2-7 s (0.8 s long), clip tower from 2.9 to 3.7 s, look adjusted, camera zooms, text "2" (huge, #f6f1e7) from 6.2 to 7 s
+8. one: 7-7.77 s (0.77 s long), clip arm from 7.2 to 7.97 s, look adjusted, camera zooms, text "1" (huge, #f6f1e7) from 7 to 7.77 s
+9. boosters: 7.77-8.93 s (1.17 s long), clip core from 4.75 to 5.92 s, look adjusted, camera zooms
+10. ignition: 8.93-9.87 s (0.93 s long), clip steam from 0.9 to 1.83 s, look adjusted, camera zooms
+11. liftoff: 9.87-11.97 s (2.1 s long), clip liftoff from 3.2 to 5.3 s, look adjusted, camera zooms, text "LIFTOFF" (huge, #fff6e6) from 10.1 to 11.73 s
+12. we rise: 11.97-13.5 s (1.53 s long), clip tower from 5.7 to 7.23 s, look adjusted, camera zooms
+13. the moon: 13.5-14.7 s (1.2 s long), clip rocketcam from 9 to 10.2 s, look adjusted, camera zooms
+14. beyond: 14.7-16.7 s (2 s long), clip embers from 11.6 to 13.6 s, look adjusted, camera zooms
+15. steam: 16.7-18.7 s (2 s long), clip steam from 5.5 to 7.5 s, look adjusted, camera zooms
+16. the ground: 18.7-20.7 s (2 s long), clip rocketcam from 14 to 16 s, look adjusted, camera zooms
+17. last light: 20.7-24 s (3.3 s long), clip embers from 25 to 28.3 s, look adjusted, camera zooms
+
+The clips:
+- pad: video, 17 s, dark. Something moves at 11.8-17 s
+- arm: video, 13 s. Something moves at 7.8-8.3 s, 9.2-9.8 s, 9.8-13 s
+- core: video, 9 s. Something moves at 4.5-8.3 s
+- mlp: video, 10 s. Something moves at 5.3-9 s
+- tower: video, 10 s. Something moves at 4.2-4.7 s, 6.3-8.3 s
+- liftoff: video, 17 s. Something moves at 5.3-5.8 s, 11.2-11.7 s
+- steam: video, 9 s
+- rocketcam: video, 20 s, dark. Something moves at 0-0.3 s, 0.3-0.8 s, 1.2-1.8 s, 2-2.8 s, 2.8-3.7 s, 3.7-4.3 s
+- embers: video, 45 s. Something moves at 0-6 s, 6-6.8 s, 6.8-9.7 s, 9.8-10.5 s, 10.5-11.8 s, 12-15.7 s</pre></div>
   </div>
 </section>
 
-<section aria-labelledby="harness">
-  <div class="wrap">
-    <p class="eyebrow">Any model</p>
-    <h2 id="harness">The model matters less</h2>
-    <p class="intro">cutctl can give a model plain steps in seconds and names instead of the edit format. It puts cuts on whole words and beats, and a request isn't done while a fault can still be measured. We gave agents 22 plain requests and scored the finished edits.</p>
-    <div class="sheet">
-      <div class="sheet-head"><span>bench-people · edits with every check right</span><span>18 changes · 4 whole videos</span></div>
-      <dl>
-        <dt>Haiku 5.5, before</dt><dd>Writing the edit file itself</dd><dd class="limit">13 of 18 · 1 of 4</dd>
-        <dt>Opus 5.6, before</dt><dd>Writing the edit file itself</dd><dd class="limit">16 of 18 · 3 of 4</dd>
-        <dt>Haiku 5.5, plain steps</dt><dd>A small model, with cutctl doing the timing and the checking</dd><dd class="limit">17 of 18 · 4 of 4</dd>
-        <dt>Opus 5.6, plain steps</dt><dd>The large model gains too</dd><dd class="limit">18 of 18 · 4 of 4</dd>
-        <dt>Qwen3.5 4B on a Mac</dt><dd>2.7 GB, offline, 8 GB of memory. Slower, and weaker on whole videos</dd><dd class="limit">17 of 18 · 2 of 4</dd>
-      </dl>
-    </div>
-    <p class="fineprint">Generated footage and mostly one run of each request, so read it as a direction, not a ranking. Some steps were improved after seeing these requests. Run it yourself with <code>cutctl bench-people</code>.</p>
+<section id="critic" aria-labelledby="critic-h">
+  <h2 class="big" id="critic-h">It caught what we missed</h2>
+  <p class="say">These are neighbouring frames from our own first render. The fire flickered ten times a second, which can trigger a seizure in some viewers, and it looked fine in every still. cutctl measures each export, so it was found before anyone pressed play.</p>
+  <div class="proof">
+    <div class="take"><p class="hand">10 flashes a second. Don't ship this <small>First render, 21% of the frame</small></p><div class="reel"><div class="shots" id="bad"></div><svg class="cross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M31 6C44 38 55 66 68 95M69 4C57 36 43 64 30 97"/></svg></div><svg class="beat" id="b1" viewBox="0 0 1000 72" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div class="take good"><p class="hand">steady. Good to go <small>After the fix: a darker grade and <code>"deflicker": true</code></small></p><div class="reel"><div class="shots" id="good"></div></div><svg class="beat" id="b2" viewBox="0 0 1000 72" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   </div>
+  <ul class="list">
+    <li><b>Reading time</b><span>Every line stays up long enough to read</span></li>
+    <li><b>Text</b><span>Big enough, and clear against the picture behind it</span></li>
+    <li><b>Safe zones</b><span>Nothing hides under the buttons in Reels, TikTok or Shorts</span></li>
+    <li><b>Sound</b><span>Loudness, peaks, and what survives on a phone speaker</span></li>
+    <li><b>Pace</b><span>Shots held too long, cuts off the beat, slow openings</span></li>
+    <li><b>Accidents</b><span>Black frames, frozen picture, silence, a clipped ending</span></li>
+    <li><b>Faces</b><span>No title across somebody's face</span></li>
+    <li><b>Not the idea</b><span>It can't tell you if the film is any good. That's your job</span></li>
+  </ul>
 </section>
 
-<section aria-labelledby="agents">
-  <div class="wrap split">
-    <div>
-      <p class="eyebrow">Built for any agent</p>
-      <h2 id="agents">Wrong edits come back with the fix</h2>
-      <p class="intro">A small local model can't guess a font list. So a refused edit names the field, the allowed values and a corrected operation the agent can send next. Every edit is checked against the revision it was based on, and undo restores the exact bytes.</p>
-<pre aria-label="Example repair payload"><span class="k">› apply_batch</span> <span class="s">text_edit font: "Arial"</span>
-<span class="r">× refused</span>
-{
-  <span class="k">"error_path":</span>   <span class="s">"ops[0].changes.font"</span>,
-  <span class="k">"allowed":</span>      <span class="s">["inter", "plex_mono", "anton", …]</span>,
-  <span class="k">"did_you_mean":</span> <span class="g">"inter"</span>,
-  <span class="k">"example_fix":</span>  <span class="s">{ "op": "text_edit", "changes": { "font": "inter" } }</span>
-}</pre>
-    </div>
-    <ul class="facts">
-      <li><span class="figure">14 of 85</span><strong>Tools listed by default</strong><span>The core editing loop. Add packs for shorts, multicam or Resolve when you need them.</span></li>
-      <li><span class="figure">7 KB</span><strong>Schema an agent loads at start</strong><span>Down from 118 KB in 0.1, so local models keep their context for the edit.</span></li>
-      <li><span class="figure">600 s</span><strong>Longest a call can block</strong><span>Then it stops with a structured timeout. Long renders run as background jobs.</span></li>
-    </ul>
-  </div>
+<section id="models" aria-labelledby="models-h">
+  <h2 class="big" id="models-h">Small models keep up</h2>
+  <p class="say">18 changes and 4 whole videos, asked in plain words. A lit frame is an edit that passed every check. With cutctl doing the timing and the checking, the size of the model matters far less.</p>
+  <div id="bench" style="margin-top:48px"></div>
+  <p class="fine">A direction, not a ranking: the footage is generated, most requests ran once, and we improved some steps after seeing these requests. On three videos we asked for later, the offline model got two right. Run it yourself with <code>cutctl bench-people</code> or read <a href="https://github.com/kirasvg/cutctl/blob/main/guides/any-model.md">how it works</a>.</p>
 </section>
 
-<section aria-labelledby="critic">
-  <div class="wrap">
-    <p class="eyebrow">The critic</p>
-    <h2 id="critic">Nothing ships unchecked</h2>
-    <p class="intro">The agent can't see the picture or hear the mix, so cutctl measures the export and says what failed and how to fix it. It never judges the idea; that part is yours.</p>
-    <div class="sheet">
-      <div class="sheet-head"><span>report.md · profile hype · platform reels</span><span>limit</span></div>
-      <dl>
-        <dt>Flashing</dt><dd>Flashes over a large part of the frame (WCAG 2.3.1)</dd><dd class="limit">≤ 3 a second</dd>
-        <dt>Reading time</dt><dd>Each line counted only while it is on screen and stands out</dd><dd class="limit">0.3 s a word</dd>
-        <dt>Text size</dt><dd>Every text layer, measured from the render</dd><dd class="limit">≥ 60 px at 1080</dd>
-        <dt>Contrast</dt><dd>Text against the picture behind it, frame by frame</dd><dd class="limit">per layer</dd>
-        <dt>Safe zones</dt><dd>Text and faces clear of each app's buttons and captions</dd><dd class="limit">per platform</dd>
-        <dt>Loudness and dynamics</dt><dd>EBU R128 loudness, true peak and loudness range, plus a phone-speaker check</dd><dd class="limit">−11 LUFS, −1 dBTP</dd>
-        <dt>Pace and hook</dt><dd>Longest shot, cuts per 10 seconds, events in the opening seconds</dd><dd class="limit">per profile</dd>
-      </dl>
-    </div>
-  </div>
+<section aria-labelledby="fix-h"><div class="pair">
+  <div><h2 class="big" id="fix-h">A wrong edit comes back with the fix</h2><p class="say">It names the mistake, lists what is allowed and gives a corrected version to send next. Undo restores the exact file.</p></div>
+<pre tabindex="0" aria-label="Example of a refused edit"><span class="w">text_edit font: "Arial"</span>
+<span class="r">refused</span>
+
+"error_path":   "ops[0].changes.font"
+"allowed":      ["inter", "plex_mono", "anton", …]
+"did_you_mean": <span class="g">"inter"</span>
+"example_fix":  <span class="g">{ "op": "text_edit",
+                  "changes": { "font": "inter" } }</span></pre>
+</div></section>
+
+<section aria-labelledby="review-h">
+  <h2 class="big" id="review-h">Point at the frame</h2>
+  <p class="say">Watch the edit change in your browser, mark a moment and say what you want. The agent gets the exact shot. Mark it Keep, and it stays the way it is until you say so.</p>
+  <figure class="screenshot"><img src="film/review.jpg" width="1280" height="800" loading="lazy" alt="cutctl's review page showing the launch film, its timeline and two notes"></figure>
 </section>
 
-<section aria-labelledby="start">
-  <div class="wrap">
-    <p class="eyebrow">Start</p>
-    <h2 id="start">From install to a first cut</h2>
-    <div class="steps">
-      <div class="cmd-row"><pre><span class="s">pip install cutctl</span>
-<span class="s">cutctl demo</span>               <span class="k"># render, critique and review a bundled edit</span>
-<span class="s">cutctl init my-project</span>    <span class="k"># folders, plus the MCP command for your agents</span></pre><button class="copybtn" type="button" data-copy="pip install cutctl&#10;cutctl demo">Copy</button></div>
-      <div>
-        <div class="tabs" role="tablist" aria-label="Agent">
-          <button class="tab" role="tab" aria-selected="true" data-cmd="claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Claude Code</button>
-          <button class="tab" role="tab" aria-selected="false" data-cmd="codex mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Codex</button>
-          <button class="tab" role="tab" aria-selected="false" data-cmd="gemini mcp add cutctl uvx cutctl mcp --workspace ~/my-project">Gemini CLI</button>
-        </div>
-        <div class="cmd-row" role="tabpanel"><pre><span class="s" id="agentcmd">claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project</span></pre><button class="copybtn" type="button" id="agentcopy" data-copy="claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Copy</button></div>
-      </div>
-    </div>
-  </div>
+<section aria-labelledby="how-h">
+  <h2 class="big" id="how-h" style="font-size:clamp(28px,3vw,44px)">Six commands</h2>
+  <ol class="cmds">
+    <li><b>perceive</b><span>Finds the shots, motion, people, speech and beat in your footage</span></li>
+    <li><b>check</b><span>Finds mistakes before anything renders</span></li>
+    <li><b>render</b><span>Makes the video. The same edit always gives the same frames</span></li>
+    <li><b>critic</b><span>Measures the export and lists what to fix</span></li>
+    <li><b>review</b><span>Opens it in your browser for notes</span></li>
+    <li><b>deliver</b><span>Reels, TikTok, Shorts, YouTube, WhatsApp, a ProRes master and subtitles. Or carry on in DaVinci Resolve</span></li>
+  </ol>
 </section>
+</main>
 
-<footer>
-  <div class="wrap">
-    <span>cutctl is Apache-2.0. Runs locally; picture always comes from your footage.</span>
-    <nav aria-label="Elsewhere">
-      <a href="https://github.com/kirasvg/cutctl">GitHub</a>
-      <a href="https://pypi.org/project/cutctl/">PyPI</a>
-      <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.kirasvg/cutctl">MCP Registry</a>
-      <a href="https://github.com/kirasvg/cutctl/blob/main/CHANGELOG.md">Changelog</a>
-    </nav>
+<div class="night" id="install">
+  <h2 class="big">Your turn</h2>
+  <div class="cmd"><pre>pip install cutctl
+cutctl demo               <span># makes and checks a short video, about a minute</span>
+cutctl init my-project    <span># a folder, and the line that connects your agent</span></pre><button type="button" data-copy="pip install cutctl&#10;cutctl demo&#10;cutctl init my-project">Copy</button></div>
+  <div class="tabs" role="tablist" aria-label="Agent">
+    <button role="tab" id="tab0" aria-controls="agent" aria-selected="true" data-cmd="claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Claude Code</button>
+    <button role="tab" id="tab1" aria-controls="agent" aria-selected="false" tabindex="-1" data-cmd="codex mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Codex</button>
+    <button role="tab" id="tab2" aria-controls="agent" aria-selected="false" tabindex="-1" data-cmd="gemini mcp add cutctl uvx cutctl mcp --workspace ~/my-project">Gemini CLI</button>
   </div>
-</footer>
+  <div class="cmd" role="tabpanel" id="agent" aria-labelledby="tab0"><pre id="agentcmd">claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project</pre><button type="button" id="agentcopy" data-copy="claude mcp add cutctl -- uvx cutctl mcp --workspace ~/my-project">Copy</button></div>
+  <p class="fine">You need Python 3.9 or newer and FFmpeg. Plain steps for small models and the live review page are newer than release 0.2.2; until the next one, install them with <code>pip install git+https://github.com/kirasvg/cutctl</code></p>
+  <footer><p>Free and Apache-2.0. Picture and sound: <a href="https://images.nasa.gov/details/KSC-20221116-MH-AJN01-0001-Artemis_I_Isolated_Launch_Views-3314595">NASA, Artemis I, 16 November 2022</a>, public domain. NASA has no part in cutctl. <a href="https://github.com/kirasvg/cutctl/tree/main/docs/film">How the film was made</a></p>
+  <nav aria-label="Elsewhere"><a href="https://github.com/kirasvg/cutctl">GitHub</a><a href="https://pypi.org/project/cutctl/">PyPI</a><a href="https://github.com/kirasvg/cutctl/tree/main/guides">Guides</a><a href="https://github.com/kirasvg/cutctl/blob/main/CHANGELOG.md">Changelog</a></nav></footer>
+</div>
 
+<script src="film/data.js"></script>
 <script>
 (function () {
-  // Copy buttons: say "Copied" briefly; fall back quietly where the clipboard is blocked.
-  document.querySelectorAll("[data-copy]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var label = button.querySelector(".copy") || button, before = label.textContent;
-      var done = function () { label.textContent = "Copied"; setTimeout(function () { label.textContent = before; }, 1400); };
-      if (navigator.clipboard) navigator.clipboard.writeText(button.getAttribute("data-copy")).then(done, function () {});
-    });
-  });
+  var D = window.FILM, $ = function (id) { return document.getElementById(id); }, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clamp = function (v) { return Math.min(1, Math.max(0, v)); }, ramp = function (p, a, b) { return clamp((p - a) / (b - a)); };
 
-  // Agent tabs.
-  var tabs = document.querySelectorAll(".tab"), cmd = document.getElementById("agentcmd"), copy = document.getElementById("agentcopy");
-  tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t === tab)); });
-      cmd.textContent = tab.dataset.cmd;
-      copy.setAttribute("data-copy", tab.dataset.cmd);
-    });
-  });
+  // The launch: 72 frames of the real footage, moved by the scroll.
+  var small = innerWidth < 700, N = 72, frames = [], sky = $("sky"), front = $("front"), rocket = new Image(), last = -1, W, H;
+  var src = function (i) { return "film/night/" + (small ? "s/" : "") + String(i).padStart(2, "0") + ".webp"; };
+  function place(img) {             // cover the screen, keeping the rocket in it
+    var iw = small ? 600 : 1600, ih = 900, k = Math.max(W / iw, H / ih), fx = small ? .5 : .56, x = Math.min(0, Math.max(W - iw * k, W / 2 - fx * iw * k));
+    if (small || W / iw >= H / ih) x = 0;
+    return { k: k, x: x, y: H - ih * k, w: iw * k, h: ih * k };
+  }
+  function paint(i) {
+    var j = i; while (j > 0 && !(frames[j] && frames[j].complete && frames[j].naturalWidth)) j--;
+    if (!frames[j] || !frames[j].naturalWidth) return;
+    var c = sky.getContext("2d"), q = place(); c.drawImage(frames[j], q.x, q.y, q.w, q.h);
+    var f = front.getContext("2d"); f.clearRect(0, 0, W, H);
+    if (rocket.naturalWidth) { var ox = small ? 840 - 564 : 840; f.drawImage(rocket, q.x + ox * q.k, q.y + 100 * q.k, 120 * q.k, 800 * q.k); }
+  }
+  function size() {
+    var r = Math.min(devicePixelRatio || 1, 2), s = sky.parentNode; W = s.clientWidth * r; H = s.clientHeight * r;
+    [sky, front].forEach(function (c) { c.width = W; c.height = H; }); last = -1; move();
+  }
+  function move() {
+    var box = $("launch").getBoundingClientRect(), p = calm ? 0 : clamp(-box.top / Math.max(1, box.height - innerHeight));
+    if (box.bottom < -50) return;
+    var i = Math.round(ramp(p, .04, .92) * (N - 1)), out = ramp(p, .1, .24);
+    if (i !== last) { last = i; paint(i); }
+    $("night").style.opacity = 1 - out; $("night").style.transform = "translateY(" + (-52 - out * 14) + "%)";
+    front.style.opacity = 1 - ramp(p, .1, .2); $("under").style.opacity = 1 - ramp(p, .02, .1);
+    var b = ramp(p, .62, .95); $("bloom").style.opacity = b; $("bloom").style.transform = "scale(" + (.3 + b * 4.2) + ")";
+    $("white").style.opacity = ramp(p, .8, .98); $("nav").style.opacity = 1 - ramp(p, .55, .7); $("nav").style.visibility = p > .7 ? "hidden" : "";
+  }
+  function load(i) { var m = new Image(); m.onload = function () { if (i <= last || last < 0) { paint(Math.max(last, 0)); } if (i + 4 < N && !calm) load(i + 4); }; m.src = src(i); frames[i] = m; }
+  rocket.onload = function () { paint(Math.max(last, 0)); }; rocket.src = "film/rocket.webp";
+  size(); load(0); if (!calm) { load(1); load(2); load(3); }
+  addEventListener("resize", size); addEventListener("scroll", function () { requestAnimationFrame(move); }, { passive: true });
 
-  // The monitor: tape timecode at the edit's 30 fps, and a scrub line.
-  var video = document.getElementById("reel"), tc = document.getElementById("tc"), scrub = document.getElementById("scrub"), play = document.getElementById("play");
-  var pad = function (n) { return String(n).padStart(2, "0"); };
-  function tick() {
-    var t = video.currentTime || 0, f = Math.floor(t * 30);
-    tc.textContent = "00:" + pad(Math.floor(f / 1800)) + ":" + pad(Math.floor(f / 30) % 60) + ":" + pad(f % 30);
-    if (video.duration) scrub.style.transform = "scaleX(" + (t / video.duration).toFixed(4) + ")";
+  // Copy, and the agent tabs.
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    var label = b.querySelector("em") || b, was = label.textContent;
+    b.addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () { label.textContent = was === "copy" ? "copied" : "Copied"; setTimeout(function () { label.textContent = was; }, 1400); }, function () {}); });
+  });
+  var tabs = [].slice.call(document.querySelectorAll("[role=tab]"));
+  function pick(t) { tabs.forEach(function (x) { x.setAttribute("aria-selected", String(x === t)); x.tabIndex = x === t ? 0 : -1; }); $("agentcmd").textContent = t.dataset.cmd; $("agentcopy").setAttribute("data-copy", t.dataset.cmd); $("agent").setAttribute("aria-labelledby", t.id); }
+  tabs.forEach(function (t, i) { t.onclick = function () { pick(t); }; t.onkeydown = function (e) { var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus(); } }; });
+
+  // Benchmarks and the critic's two takes.
+  D.bench.forEach(function (m) {
+    var h = ""; for (var i = 0; i < 22; i++) h += '<u class="' + ((i < 18 ? i < m.one : i - 18 < m.whole) ? "y" : "") + (i === 18 ? " gap" : "") + '"></u>';
+    var d = document.createElement("div"); d.className = "model" + (m.old ? " old" : "");
+    d.innerHTML = "<p><span style='margin:0;color:inherit;display:inline'><b>" + m.name + "</b><span>" + m.how + "</span></span><i>" + (m.one + m.whole) + ' of 22</i></p><div class="frames" role="img" aria-label="' + m.one + " of 18 single changes and " + m.whole + ' of 4 whole videos">' + h + "</div>";
+    $("bench").appendChild(d);
+  });
+  function take(id, svg, kind, v, color) {
+    for (var i = 0; i < 14; i++) { var d = document.createElement("div"); d.style.backgroundImage = "url(film/" + kind + i + ".jpg)"; $(id).appendChild(d); }
+    $(svg).innerHTML = '<path fill="none" stroke="' + color + '" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="' + v.map(function (n, i) { return (i ? "L" : "M") + (i / (v.length - 1) * 1000).toFixed(1) + " " + (68 - n * 64).toFixed(1); }).join("") + '"/>';
+  }
+  take("bad", "b1", "bad", D.flash.first, "#e5391a"); take("good", "b2", "good", D.flash.fixed, "#14784a");
+
+  // The film. Two players, so a new version is ready before the old one leaves.
+  var on = $("va"), off = $("vb"), now = null, turn = 0, loud = false, halted = calm, seen = false, RING = '<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 20C40 2 92 4 97 42 101 82 60 99 30 96 4 93-2 62 5 36 9 20 30 8 58 7"/></svg>';
+  function labels() { $("sound").textContent = loud ? "Mute" : "Play with sound"; $("play").textContent = halted ? "Play" : "Pause"; }
+  function go(v) { if (!halted && seen && v.src) v.play().catch(function (e) { if (e.name === "NotAllowedError") { halted = true; labels(); } }); }
+  function show(id) {
+    var v = D.versions[id], me = ++turn; now = v;
+    document.querySelectorAll(".ask").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.id === id)); });
+    $("did").innerHTML = "<p>" + v.says + "</p>" + (v.delta.length ? "<ul>" + v.delta.map(function (d) { return "<li>" + d[0] + ": " + d[1] + " → <b>" + d[2] + "</b></li>"; }).join("") + "</ul>" : "");
+    $("shots").innerHTML = v.shots.map(function (s) { return '<div class="shot' + (s.hit ? " hit" : "") + '" title="' + s.name + '" style="flex:' + s.frames + " 1 0;background-image:url(film/" + s.img + ')"></div>'; }).join("");
+    $("wave").innerHTML = '<svg viewBox="0 0 1000 52" preserveAspectRatio="none"><path fill="#131314" d="M0 26' + v.loud.map(function (n, i) { return "L" + (i / (v.loud.length - 1) * 1000).toFixed(1) + " " + (26 - n * 25).toFixed(1); }).join("") + v.loud.slice().reverse().map(function (n, i) { return "L" + (1000 - i / (v.loud.length - 1) * 1000).toFixed(1) + " " + (26 + n * 25).toFixed(1); }).join("") + 'z"/></svg>';
+    if (!seen && id === "launch") return;
+    film(v, me);
+  }
+  function film(v, me) {
+    var next = off; next.muted = !loud; next.preload = "auto"; next.src = "film/" + v.file;
+    var swap = function () { if (me !== turn) return; next.classList.add("on"); on.classList.remove("on"); on.pause(); on.setAttribute("aria-hidden", "true"); next.removeAttribute("aria-hidden"); off = on; on = next; $("screen").style.backgroundImage = "none"; go(on); };
+    next.addEventListener("loadeddata", function () { if (me !== turn) return; if (v.from) { next.addEventListener("seeked", swap, { once: true }); next.currentTime = v.from; } else swap(); }, { once: true });
+    next.load();
+  }
+  D.order.forEach(function (id) { var b = document.createElement("button"); b.className = "ask"; b.type = "button"; b.dataset.id = id; b.innerHTML = RING + "<span></span>"; b.lastChild.textContent = D.versions[id].ask; b.onclick = function () { seen = true; if (!calm) halted = false; labels(); show(id); }; $("asks").appendChild(b); });
+  $("play").onclick = function () { halted = !halted; if (halted) on.pause(); else go(on); labels(); };
+  $("sound").onclick = function () { loud = !loud; on.muted = !loud; if (loud) { on.currentTime = 0; halted = false; go(on); } labels(); };
+  var reel = $("reel"), drag = false, seek = function (e) { var r = reel.getBoundingClientRect(); if (on.duration) on.currentTime = clamp((e.clientX - r.left) / r.width) * (on.duration - .05); };
+  reel.onpointerdown = function (e) { drag = true; reel.setPointerCapture(e.pointerId); seek(e); }; reel.onpointermove = function (e) { if (drag) seek(e); }; reel.onpointerup = reel.onpointercancel = function () { drag = false; };
+  (function tick() {
+    if (seen && now) {
+      var t = on.currentTime || 0, say = -1; $("tick").style.transform = "translateX(" + t / now.seconds * (reel.clientWidth - 3) + "px)";
+      D.words.forEach(function (w, i) { if (t >= w[0] && t < w[1]) say = i; });
+      if (say !== tick.was) { tick.was = say; $("cap").textContent = say < 0 ? "" : D.words[say][2]; }
+    }
     requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (still) {
-    play.style.display = "block";
-  } else {
-    video.autoplay = true;
-    video.play().catch(function () { play.style.display = "block"; });
-  }
-  play.addEventListener("click", function () { play.style.display = "none"; video.play(); });
+  })();
+  labels(); show("launch");
+  new IntersectionObserver(function (r) { var first = !seen; seen = seen || r[0].isIntersecting; if (r[0].isIntersecting) { if (first) film(now, turn); else go(on); } else on.pause(); }, { rootMargin: "200px" }).observe($("screen"));
 })();
 </script>
 </body>
