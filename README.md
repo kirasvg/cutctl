@@ -71,11 +71,12 @@ reference videos you admire (`teardown --profile`).
 | Haiku 5.5 with the plain steps | 17 (18 on a repeat) | 4 |
 | Opus 5.6 with the plain steps | 18 | 4 |
 | Qwen3.5 4B on an 8 GB Mac, offline, with the plain steps | 17 | 2 (2 on a repeat) |
+| Qwen3.5 4B, after `new_video` and the fixes in the guide | 18 | 4 |
 
 Read this as a direction, not a ranking. The footage is generated, most requests ran once, the scorer is ours, and
 some steps were improved after seeing these requests, the whole-video ones included. The scores say the edit does
-what was asked and avoids measured faults; they don't say it is good. Most 4B edits took under two minutes, a few
-took four to seven.
+what was asked and avoids measured faults; they don't say it is good. On the last
+run every 4B edit took between 24 seconds and about two minutes.
 
 ## Requirements
 

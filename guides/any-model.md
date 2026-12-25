@@ -76,7 +76,8 @@ steps keep whatever is in the file.
 `cutctl bench-people --agent claude --model NAME --out runs/` gives an agent plain requests on generated
 footage with known answers and scores the finished edit, never what the agent says about it. The first set
 of nine was used while building the steps. `--set second` is nine more that were written afterwards.
-`--set whole` asks for four whole videos and scores the craft points above as well.
+`--set whole` asks for four whole videos and scores the craft points above as well. `--set fresh` is three more whole
+videos, written after `new_video`.
 
 | Edits with every check right | 18 single changes | 4 whole videos |
 |---|---|---|
@@ -85,12 +86,19 @@ of nine was used while building the steps. `--set second` is nine more that were
 | Haiku 5.5 with the plain steps | 17 (18 on a repeat) | 4 |
 | Opus 5.6 with the plain steps | 18 | 4 |
 | Qwen3.5 4B on an 8 GB Mac, offline, with the plain steps | 17 | 2 (2 on a repeat) |
+| Qwen3.5 4B, after `new_video` and the fixes below | 18 | 4 |
 
 Read this as a direction, not a ranking. The footage is generated, most requests ran once, the scorer is ours, and
 some steps were improved after seeing these requests, the whole-video ones included. The scores say the edit does
-what was asked and avoids measured faults; they don't say it is good. Most 4B edits took under two minutes, a few
-took four to seven.
+what was asked and avoids measured faults; they don't say it is good. On the last
+run every 4B edit took between 24 seconds and about two minutes.
 
 With the plain steps but without `cover_speech`, `polish` and the craft advice, Haiku got none of the four whole
-videos fully right, which is why those three exist. The 4B's whole-video misses were judgement: a stray extra shot,
-a piece of footage used twice, a picture held too long.
+videos fully right, which is why those three exist. The 4B's whole-video misses looked like judgement: a stray extra
+shot, a piece of footage used twice, a picture held too long. Reading its steps one by one showed that many were ours.
+It took a good first cut apart because `finish` asked it to look again, was told nothing had changed after it
+had moved a shot, and nudged lengths by hand because a cut was left off the beat. Those are fixed, and `new_video` makes the first cut.
+
+On the three `fresh` requests it got none fully right at first, and two or three of three after those fixes. A silent
+teaser still holds a picture too long on some runs. Since the fixes came from these requests, none of the 25 is unseen
+any more, and the larger models weren't run again with the new steps.
